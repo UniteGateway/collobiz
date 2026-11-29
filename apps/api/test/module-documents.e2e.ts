@@ -54,7 +54,8 @@ describe('Module documents', () => {
     const v2 = (await upload(t.uniteAdmin, { moduleKey: 'unite-solar', title: 'Unite Solar partner plans (Nov 2026)', kind: 'brochure', visibility: 'public', sortOrder: '1' }, PDF, 'plans-v2.pdf', `/v1/admin/documents/${brochure}`).expect(200)).body;
     expect(v2).toMatchObject({ version: 2, fileName: 'plans-v2.pdf' });
     await api(app).post(`/v1/admin/documents/${brochure}/status`).set(auth(t.uniteAdmin)).send({ status: 'archived' }).expect(200);
-    expect((await api(app).get('/v1/documents?module=unite-solar').expect(200)).body).toHaveLength(0);
+    // Only general (all-module) documents remain, e.g. the seeded "How COLLABIZ works" guide.
+    expect((await api(app).get('/v1/documents?module=unite-solar').expect(200)).body.filter((d: { moduleKey: string }) => d.moduleKey !== 'general')).toHaveLength(0);
     await api(app).get('/v1/admin/documents').set(auth(t.asha)).expect(403);
   });
 });
