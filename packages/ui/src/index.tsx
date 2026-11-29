@@ -55,10 +55,10 @@ export interface NavItem { href: string; label: string; screen?: string; icon?: 
 /** A titled section can be collapsed; items with children show an expandable sub-menu. Open/closed state is remembered. */
 export interface NavSection { title?: string; items: NavItem[]; collapsible?: boolean; /** Start folded (opens when one of its pages is open or the user unfolds it). */ collapsed?: boolean }
 export function AppShell({
-  topNav = [], sections, currentPath, userInitials, userMenu, children, brandLabel, logoSrc, product, tools, banner, sidebarFooter,
+  topNav = [], sections, currentPath, userInitials, userMenu, children, brandLabel, logoSrc, product, tools, banner, sidebarFooter, subbar,
 }: {
   topNav?: NavItem[]; sections: NavSection[]; currentPath: string; userInitials?: string; userMenu?: React.ReactNode;
-  children: React.ReactNode; brandLabel?: string; logoSrc?: string; product?: string; tools?: React.ReactNode; banner?: React.ReactNode; sidebarFooter?: React.ReactNode;
+  children: React.ReactNode; brandLabel?: string; logoSrc?: string; product?: string; tools?: React.ReactNode; banner?: React.ReactNode; sidebarFooter?: React.ReactNode; /** Full-width row under the header (e.g. mega menus). */ subbar?: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   const all = [...topNav, ...sections.flatMap((s) => s.items.flatMap((n) => [n, ...(n.children ?? [])]))].map((n) => n.href);
@@ -87,6 +87,7 @@ export function AppShell({
         {userMenu}
         {userInitials && !userMenu && <span className="cz-avatar" aria-hidden>{userInitials}</span>}
       </header>
+      {subbar}
       <div className="cz-layout">
         <div className="cz-scrim" data-open={open} onClick={() => setOpen(false)} aria-hidden />
         <aside id="cz-sidebar" className="cz-sidebar" data-open={open} aria-label="Section navigation">

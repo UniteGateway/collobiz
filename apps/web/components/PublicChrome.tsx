@@ -5,31 +5,21 @@ import { usePathname } from 'next/navigation';
 import { useSession } from '@/lib/session';
 import { GuideChat } from './GuideChat';
 import { PageVideos, SocialIcons } from './SiteKit';
+import { MegaAccordion, MegaNav, PUBLIC_MENUS } from './MegaMenu';
 
-/** Five destinations only; everything else is one click away in the footer. */
-const NAV = [
-  { href: '/businesses', label: 'Unite businesses' },
-  { href: '/partner-with-unite', label: 'Sell Unite products' },
-  { href: '/club', label: 'Industry Club' },
-  { href: '/opportunities/public', label: 'Opportunities' },
-  { href: '/how-it-works', label: 'How it works' },
-];
-
+/** Full-width mega menus with thumbnails (components/MegaMenu.tsx); an accordion of the same menus on phones. */
 export function PublicHeader() {
-  const path = usePathname();
   const { me } = useSession();
   return (
     <>
       <a href="#main" className="cz-skip">Skip to content</a>
-      <header className="cz-topbar">
+      <header className="cz-topbar cz-topbar-mega">
         <details className="cz-public-menu">
           <summary aria-label="Open menu">Menu</summary>
-          <nav aria-label="Mobile">{NAV.map((n) => <Link key={n.href} href={n.href}>{n.label}</Link>)}{!me && <><Link href="/start">Get started</Link><Link href="/login">Sign in</Link></>}</nav>
+          <nav aria-label="Mobile"><MegaAccordion menus={PUBLIC_MENUS} />{me ? <Link href="/dashboard" className="cz-btn cz-btn-accent">My dashboard</Link> : <><Link href="/start" className="cz-btn cz-btn-accent">Get started</Link><Link href="/login" className="cz-btn cz-btn-ghost">Sign in</Link></>}</nav>
         </details>
         <Link href="/" className="cz-brand" aria-label="COLLABIZ home"><img src="/brand/collabiz-mark.svg" alt="" width={30} height={30} /><span>collabiz</span></Link>
-        <nav aria-label="Primary">
-          {NAV.map((n) => <Link key={n.href} href={n.href} aria-current={path === n.href ? 'page' : undefined}>{n.label}</Link>)}
-        </nav>
+        <MegaNav menus={PUBLIC_MENUS} />
         <div className="cz-spacer" />
         {me ? <Link href="/dashboard" className="cz-btn cz-btn-accent cz-btn-sm">My dashboard</Link> : (
           <>
@@ -42,10 +32,19 @@ export function PublicHeader() {
   );
 }
 
-export function PublicFooter() {
+/** Unite business logos along the top of the footer (each links to the business page). */
+const FOOT_BRANDS: [string, string][] = [['sunx', 'SunX'], ['sungate', 'SUNGATE'], ['roofz', 'ROOFZ'], ['unite-powertek', 'Unite Powertek'], ['bizo', 'BIZO'], ['nano-bazar', 'Nano Bazar'],
+  ['unite-learning', 'Unite Learning'], ['u-meet', 'U meet'], ['real-bricks', 'Real Bricks'], ['ev-saathi', 'EV Saathi'], ['green-wallet', 'Green Wallet'], ['vidplay', 'VidPlay']];
+
+/** Large footer on every page, before and after sign-in. Social icons show the links Unite admins set (Admin → Website content). */
+export function SiteFooter() {
+  const { me } = useSession();
   return (
     <footer className="cz-bigfoot" data-footer>
       <div className="cz-container">
+        <div className="cz-bigfoot-brands" aria-label="Unite businesses">
+          {FOOT_BRANDS.map(([slug, name]) => <Link key={slug} href={`/businesses/${slug}`} title={name}><img src={`/brands/${slug}.png`} alt={name} loading="lazy" decoding="async" /></Link>)}
+        </div>
         <div className="cz-bigfoot-top">
           <div className="cz-bigfoot-brand">
             <span className="cz-bigfoot-logo"><img src="/brand/collabiz-mark.svg" alt="" />COLLABIZ</span>
@@ -57,10 +56,11 @@ export function PublicFooter() {
             <Link href="/start" className="cz-btn cz-btn-accent">Get started free</Link>
           </div>
         </div>
-        <div className="cz-bigfoot-grid">
+        <div className="cz-bigfoot-grid" data-cols={me ? 5 : 4}>
           <nav aria-label="Get started"><h4>Get started</h4><Link href="/businesses">Buy from Unite</Link><Link href="/partner-with-unite">Sell Unite products</Link><Link href="/join">Grow my business</Link><Link href="/signup">Earn as a partner</Link></nav>
           <nav aria-label="Explore"><h4>Explore</h4><Link href="/how-it-works">How it works</Link><Link href="/opportunities/public">Opportunities</Link><Link href="/club">Industry Club</Link><Link href="/unite-club">Unite Club</Link><Link href="/catalogue">Catalogue</Link><Link href="/store">Store</Link><Link href="/membership">Membership</Link></nav>
           <nav aria-label="Company"><h4>Company</h4><Link href="/about">About</Link><Link href="/group-companies">Unite Group</Link><Link href="/success-stories">Success stories</Link><Link href="/locations">Partner locations</Link><Link href="/umeet">U meet</Link></nav>
+          {me && <nav aria-label="Your account"><h4>Your account</h4><Link href="/dashboard">Dashboard</Link><Link href="/action-os">My tasks</Link><Link href="/inbox">Messages</Link><Link href="/earnings">Earnings</Link><Link href="/profile">Settings</Link></nav>}
           <nav aria-label="Support"><h4>Support</h4><Link href="/support/contact">Contact &amp; FAQs</Link><Link href="/club/terms">Terms</Link><Link href="/club/legal">Legal documents</Link><Link href="/verify-certificate">Verify a certificate</Link><Link href="/settings/privacy">Privacy &amp; data rights</Link></nav>
         </div>
         <div className="cz-bigfoot-legal">
@@ -74,12 +74,43 @@ export function PublicFooter() {
     </footer>
   );
 }
+export const PublicFooter = SiteFooter;
+
+/**
+ * Photo band with breadcrumbs for public pages that have no hero of their own (terms, legal, registry, detail pages…).
+ * Longest matching path prefix wins; pages with their own hero are not listed.
+ */
+const BANDS: [string, string, [string, string][]][] = [
+  ['/club/terms', 'deal-signing', [['/club', 'Industry Club'], ['', 'Terms']]],
+  ['/club/legal', 'finance-report', [['/club', 'Industry Club'], ['', 'Legal documents']]],
+  ['/club/m', 'industry-engineer', [['/club', 'Industry Club'], ['', 'Member']]],
+  ['/catalogue/', 'trade-warehouse', [['/catalogue', 'Catalogue'], ['', 'Product']]],
+  ['/rfq/new', 'person-laptop', [['/opportunities/public', 'Opportunities'], ['', 'Post a requirement']]],
+  ['/registry', 'office-open', [['', 'Business registry']]],
+  ['/store/offers', 'unieco-packs', [['/store', 'Store'], ['', 'Offers']]],
+  ['/verify-certificate', 'deal-signing', [['', 'Verify a certificate']]],
+  ['/refer', 'team-handshake', [['', 'Referral']]],
+  ['/unsubscribe', 'office-loft', [['', 'Email preferences']]],
+];
+function PathBand() {
+  const path = usePathname() ?? '/';
+  const hit = BANDS.filter(([p]) => (p.endsWith('/') ? path.startsWith(p) : path === p || path.startsWith(p + '/'))).sort((a, b) => b[0].length - a[0].length)[0];
+  if (!hit) return null;
+  const [, photo, crumbs] = hit;
+  return (
+    <div className="cz-pathband" data-pathband>
+      <img src={`/photos/${photo}.webp`} alt="" fetchPriority="high" />
+      <div className="cz-container"><nav aria-label="Breadcrumb"><Link href="/">Home</Link>{crumbs.map(([h, l]) => <React.Fragment key={l}><span aria-hidden>/</span>{h ? <Link href={h}>{l}</Link> : <span aria-current="page">{l}</span>}</React.Fragment>)}</nav></div>
+    </div>
+  );
+}
+
 export function PublicPage({ children }: { children: React.ReactNode }) {
   return (
     <>
       <PublicHeader />
-      <main id="main">{children}<PageVideos /></main>
-      <PublicFooter />
+      <main id="main"><PathBand />{children}<PageVideos /></main>
+      <SiteFooter />
       <GuideChat />
     </>
   );

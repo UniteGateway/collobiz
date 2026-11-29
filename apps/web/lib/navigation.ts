@@ -92,6 +92,15 @@ function eb5Section(e?: Eb5Me | null): NavSection | null {
   return { title: 'GO EB5', collapsible: true, items: items.filter((i) => i.show).map(({ href, label, icon }) => ({ href, label, icon })) };
 }
 
+/** Module groups, shared by the sidebar and the signed-in mega menu: [title, module keys, folded by default]. */
+export const NAV_GROUPS: [string, string[], boolean][] = [
+  ['Find & win business', ['opportunities', 'comearn', 'venture-ai', 'powertrade', 'leads', 'business-offers', 'tenders'], false],
+  ['Unite', ['ventures', 'dealer', 'board', 'unite-solar', 'energy', 'powertek'], false],
+  ['Money', ['earnings', 'books', 'proof'], false],
+  ['Work together', ['collab', 'collaboration', 'projects', 'micro', 'capacity', 'trading', 'pools', 'commit', 'launch', 'invest'], true],
+  ['Network', ['unite-club', 'community', 'global', 'growth'], true],
+];
+
 export function partnerNav(me: Me | null, counts: { alerts?: number } = {}, eb5?: Eb5Me | null): NavSection[] {
   const verified = me?.activeOrg?.verificationStatus === 'verified';
   const sections: NavSection[] = [];
@@ -101,16 +110,9 @@ export function partnerNav(me: Me | null, counts: { alerts?: number } = {}, eb5?
   const byKey = Object.fromEntries(MODULES.map((m) => [m.key, m]));
   const item = (k: string) => { const m = byKey[k]; return { href: m.home, label: m.label, icon: m.icon, children: m.tabs?.filter(([h]) => h !== m.home).map(([href, label]) => ({ href, label })) }; };
   // Everyday things first; the long tail of tools sits in folded groups so the menu stays short.
-  const GROUPS: [string, string[], boolean][] = [
-    ['Find & win business', ['opportunities', 'comearn', 'venture-ai', 'powertrade', 'leads', 'business-offers', 'tenders'], false],
-    ['Unite', ['ventures', 'dealer', 'board', 'unite-solar', 'energy', 'powertek'], false],
-    ['Money', ['earnings', 'books', 'proof'], false],
-    ['Work together', ['collab', 'collaboration', 'projects', 'micro', 'capacity', 'trading', 'pools', 'commit', 'launch', 'invest'], true],
-    ['Network', ['unite-club', 'community', 'global', 'growth'], true],
-  ];
   sections.push({ items: [item('home'), item('action-os'), item('messages')] });
   const eb = eb5Section(eb5); if (eb) sections.push(eb);
-  for (const [title, keys, collapsed] of GROUPS) sections.push({ title, collapsible: true, collapsed, items: keys.filter((k) => byKey[k]).map(item) });
+  for (const [title, keys, collapsed] of NAV_GROUPS) sections.push({ title, collapsible: true, collapsed, items: keys.filter((k) => byKey[k]).map(item) });
   if (me?.capabilities.includes('commission.approve')) sections.push({ title: 'Finance', items: [{ href: '/commissions/approvals', label: 'Commission approvals', icon: 'verify' }] });
   sections.push({ title: 'Account', collapsible: true, items: [{ href: '/library', label: 'Catalogues & documents', icon: 'package' }, { href: '/vault', label: 'My documents', icon: 'documents' }, { href: '/profile', label: 'Settings', icon: 'settings' }, { href: '/help', label: 'Help & support', icon: 'help' }] });
   void counts;

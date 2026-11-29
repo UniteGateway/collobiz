@@ -8,7 +8,11 @@ import { useSession } from '@/lib/session';
 import { api } from '@/lib/api';
 import { openLiveStream, useLive } from '@/lib/live';
 import { GuideChat } from './GuideChat';
-import { AppFooter, PageVideos } from './SiteKit';
+import { PageVideos } from './SiteKit';
+import { SiteFooter } from './PublicChrome';
+import { MegaNav, appMenus } from './MegaMenu';
+
+const APP_MENUS = appMenus();
 
 export function DemoRibbon() {
   const f = useQuery<{ demoMode?: boolean }>('/meta/features');
@@ -65,13 +69,13 @@ export function PartnerShell({ children }: { children: React.ReactNode }) {
     </div>
   ) : null;
   return (
-    <AppShell sections={partnerNav(me, {}, eb5.data)} currentPath={path} product="Partner" tools={tools} userMenu={menu} banner={<DemoRibbon />}
+    <AppShell sections={partnerNav(me, {}, eb5.data)} currentPath={path} product="Partner" tools={tools} userMenu={menu} banner={<DemoRibbon />} subbar={me ? <div className="cz-mm-bar"><MegaNav menus={APP_MENUS} label="Explore" /></div> : undefined}
       sidebarFooter={me ? <><div className="cz-sidebar-user"><span className="cz-avatar" aria-hidden>{initials}</span><span><strong>{me.fullName}</strong><span>{me.activeOrg?.name ?? 'No organization yet'}</span></span></div><button type="button" className="cz-sidebar-signout" onClick={logout}><Icon name="logout" size={16} />Sign out</button></> : undefined}>
       {children}
       <PageVideos app heading="Videos" />
-      <AppFooter />
       <GuideChat />
       <div className="cz-toast-wrap" aria-live="polite">{toast && <UiLink href={toast.link ?? '/notifications'} className="cz-toast" onClick={() => setToast(null)}><Icon name="bell" size={16} />{toast.title}</UiLink>}</div>
+      <div className="cz-app-bigfoot"><SiteFooter /></div>
     </AppShell>
   );
 }
