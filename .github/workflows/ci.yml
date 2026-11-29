@@ -24,7 +24,9 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: pnpm }
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @collabiz/types build
+      # Shared packages (types, power-engine) and the power app's Prisma client must exist before typecheck and tests.
+      - run: pnpm --filter "./packages/*" build
+      - run: pnpm --filter @unite/power exec prisma generate
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
