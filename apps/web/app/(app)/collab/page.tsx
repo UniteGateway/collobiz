@@ -27,6 +27,9 @@ export default function Collab() {
   const p = useQuery<Profile>('/collab/profile');
   const m = useQuery<Matches>('/collab/matches');
   const inv = useQuery<{ received: Invitation[]; sent: Invitation[] }>('/collab/invitations');
+  const ws = useQuery<{ items: { side: string; stage: string; waitingOnYou: boolean }[] }>('/collab/workspace');
+  const live = useQuery<{ items: unknown[]; total?: number }>('/business-offers');
+  const mine = useQuery<unknown[]>('/business-offers/mine');
   const [assetKind, setAssetKind] = useState<AssetKind | null>(null);
   const [needOpen, setNeedOpen] = useState(false);
   const reload = () => { p.reload(); m.reload(); };
@@ -34,11 +37,23 @@ export default function Collab() {
   const d = p.data;
   return (
     <Screen page={{ key: 'collab', title: 'Collab', access: 'partner' }} eyebrow="COLLAB"
-      description="Your space. Your skills. Your resources. Tell COLLABIZ what you have and what you need — we show who you could work with, and why.">
+      description="Your space. Your skills. Your resources. Our network. Tell COLLABIZ what you have and what you need — we find businesses, offers and programmes that fit."
+      actions={<><ButtonLink href="/collab/matches" variant="accent">See matches</ButtonLink><ButtonLink href="/business-offers/new" variant="secondary">Post an offer</ButtonLink></>}>
       {p.error ? <ApiErrorView error={p.error} onRetry={p.reload} /> : !d ? <LoadingState /> : (
         <div className="cz-stack" style={{ gap: 20 }}>
           {!d.canEdit && <Alert tone="info">Only your business owner or an admin can change what it offers and needs. You can still browse matches.</Alert>}
           {archive.error && <Alert tone="danger">{archive.error}</Alert>}
+
+          <nav className="cz-pathways" aria-label="Ways to start">
+            {([['/collab', 'Pathway 1', 'Find a collaboration', 'Tell us what you have and need — get matched with businesses and programmes.', true],
+              ['/business-offers', 'Pathway 2', 'Explore business offers', 'Partnerships, franchises, contracts, idle capacity and businesses for sale.', false],
+              ['/launch', 'Pathway 3', 'Start a business with what I have', 'Turn your space, team, machines or skills into a business model — and track it until it earns.', false]] as const).map(([h, k, t, x, here]) => (
+              <Link key={k} href={h} className="cz-pathway" aria-current={here ? 'page' : undefined}><span>{k}</span><strong>{t}</strong><small>{x}</small></Link>
+            ))}
+          </nav>
+
+          <CollabJourney assets={d.assets.length} needs={d.needs.length} matched={!!m.data && !m.data.empty}
+            items={ws.data?.items ?? []} liveOffers={live.data ? (live.data.total ?? live.data.items.length) : null} myOffers={mine.data ? mine.data.length : null} />
           {(inv.data?.received ?? []).some((i) => i.status === 'sent') && (
             <section className="cz-collab-step" aria-labelledby="inv-h">
               <header><span className="cz-collab-num">✉</span><div><h2 id="inv-h">You are invited</h2><p className="cz-muted">Publishers who think you would fit their offer.</p></div></header>
@@ -49,8 +64,10 @@ export default function Collab() {
             </section>
           )}
 
+          <div className="cz-collab-two">
           <section className="cz-collab-step" aria-labelledby="have-h">
-            <header><span className="cz-collab-num">1</span><div><h2 id="have-h">What do you have?</h2><p className="cz-muted">A store, an office and team, machinery, land, skills, customers — anything you can put to work.</p></div></header>
+            <header><div><h2 id="have-h">What I have</h2><p className="cz-muted">Resources you can put to work — a store, an office and team, machinery, land, skills, customers.</p></div>
+              {d.canEdit && <Button size="sm" variant="secondary" onClick={() => setAssetKind('office')} aria-label="Add something I have">+ Add</Button>}</header>
             {d.canEdit && (
               <div className="cz-row" style={{ gap: 8, flexWrap: 'wrap' }} role="group" aria-label="Add a resource">
                 {QUICK.map((k) => <button key={k} type="button" className="cz-chip" onClick={() => setAssetKind(k)}>+ {ASSET_LABELS[k]}</button>)}
@@ -70,8 +87,8 @@ export default function Collab() {
           </section>
 
           <section className="cz-collab-step" aria-labelledby="need-h">
-            <header><span className="cz-collab-num">2</span><div><h2 id="need-h">What do you need?</h2><p className="cz-muted">Customers, a partner, contracts, a franchise, suppliers, finance or extra income from what you have.</p></div>
-              {d.canEdit && <Button size="sm" variant="secondary" onClick={() => setNeedOpen(true)}>Add a need</Button>}</header>
+            <header><div><h2 id="need-h">What I need</h2><p className="cz-muted">What would grow your business — customers, a partner, contracts, suppliers, finance.</p></div>
+              {d.canEdit && <Button size="sm" variant="secondary" onClick={() => setNeedOpen(true)} aria-label="Add a need">+ Add</Button>}</header>
             {d.needs.length ? (
               <ul className="cz-collab-items">{d.needs.map((n) => (
                 <li key={n.id} data-need={n.kind}>
@@ -82,12 +99,13 @@ export default function Collab() {
               ))}</ul>
             ) : <p className="cz-muted" style={{ margin: 0 }}>Tell us what you are looking for to see better matches.</p>}
           </section>
+          </div>
 
           <section className="cz-collab-step" aria-labelledby="match-h">
-            <header><span className="cz-collab-num">3</span><div><h2 id="match-h">Who you could work with</h2><p className="cz-muted">{m.data?.note ?? 'Matches are suggestions from the rules shown with each one.'}</p></div>
+            <header><div><h2 id="match-h">Top matches right now</h2><p className="cz-muted">{m.data?.note ?? 'Suggestions from what you and others have declared — check the details before you commit.'}</p></div>
               <ButtonLink href="/business-offers" variant="secondary" size="sm">Browse all offers</ButtonLink></header>
             {m.error ? <ApiErrorView error={m.error} onRetry={m.reload} /> : !m.data ? <LoadingState /> : m.data.empty ? (
-              <EmptyState icon="teams" title="Start with step 1 or 2">Add something you have or something you need and your matches appear here.</EmptyState>
+              <EmptyState icon="teams" title="Add what you have or need">Add something you have or something you need and your matches appear here.</EmptyState>
             ) : (
               <div className="cz-stack" style={{ gap: 16 }}>
                 <div>
@@ -129,6 +147,25 @@ export default function Collab() {
         </div>
       )}
     </Screen>
+  );
+}
+
+const JOURNEY = ['What I have', 'What I need', 'Matching opportunities', 'Application', 'Commercial proposal', 'Agreement', 'Business execution', 'Earnings'];
+/** Where this business is on the collaboration journey, from its own records. */
+function CollabJourney({ assets, needs, matched, items, liveOffers, myOffers }: { assets: number; needs: number; matched: boolean; items: { stage: string; waitingOnYou: boolean }[]; liveOffers: number | null; myOffers: number | null }) {
+  const has = (...st: string[]) => items.some((i) => st.includes(i.stage));
+  const done = [assets > 0, needs > 0, matched, has('application', 'shortlisted', 'proposal', 'agreement', 'agreement_signed', 'execution'), has('proposal', 'agreement', 'agreement_signed', 'execution'), has('agreement_signed', 'execution'), has('execution'), false];
+  const current = done.findIndex((x) => !x);
+  const waiting = items.filter((i) => i.waitingOnYou).length;
+  const talking = items.filter((i) => ['proposal', 'agreement', 'agreement_signed'].includes(i.stage)).length;
+  return (
+    <section className="cz-card cz-journey" aria-labelledby="journey-h" data-journey>
+      <h2 id="journey-h">Your collaboration journey</h2>
+      <p className="cz-muted">From what you have to what you earn</p>
+      <ol className="cz-journey-steps">{JOURNEY.map((t, i) => <li key={t} data-state={done[i] ? 'done' : i === current ? 'current' : 'todo'} aria-current={i === current ? 'step' : undefined}><span className="cz-journey-dot" />{t}</li>)}</ol>
+      <p className="cz-journey-counts"><span><strong>{waiting}</strong> waiting for your reply</span><span><strong>{talking}</strong> in discussion or agreed</span>
+        {liveOffers != null && <span><strong>{liveOffers}</strong> live business offers</span>}{myOffers != null && <span><strong>{myOffers}</strong> offers you posted</span>}</p>
+    </section>
   );
 }
 

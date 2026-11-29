@@ -84,3 +84,18 @@ describe('AppShell grouped navigation', () => {
     expect(screen.getByRole('link', { name: 'Earnings' }).getAttribute('aria-current')).toBe('page');
   });
 });
+
+import { sentenceCase } from './index';
+describe('sentenceCase', () => {
+  it('lowercases ordinary words but keeps acronyms, names and the word after Unite', () => {
+    expect(sentenceCase('Partner Earnings Overview')).toBe('Partner earnings overview');
+    expect(sentenceCase('Sales Pipeline Kanban')).toBe('Sales pipeline Kanban');
+    expect(sentenceCase('Tender & RFQ Dashboard')).toBe('Tender & RFQ dashboard');
+    expect(sentenceCase('Location-Based Opportunities Map')).toBe('Location-based opportunities map');
+    expect(sentenceCase('Unite Solar partner plans')).toBe('Unite Solar partner plans');
+    expect(sentenceCase('My Unite Solar Partnership')).toBe('My Unite Solar partnership');
+    expect(sentenceCase('Quick Actions & Activity Center')).toBe('Quick actions & activity center');
+    expect(sentenceCase('GST e-Invoice Export')).toBe('GST e-invoice export');
+    expect(sentenceCase('COLLABIZ ONE')).toBe('COLLABIZ ONE');
+  });
+});

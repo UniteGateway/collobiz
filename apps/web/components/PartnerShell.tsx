@@ -11,6 +11,7 @@ import { GuideChat } from './GuideChat';
 import { PageVideos } from './SiteKit';
 import { SiteFooter } from './PublicChrome';
 import { MegaNav, appMenus } from './MegaMenu';
+import { AccountMenu, AiAssistant, AppsMenu, NewMenu, TopSearch } from './AppChrome';
 
 const APP_MENUS = appMenus();
 
@@ -47,29 +48,16 @@ export function PartnerShell({ children }: { children: React.ReactNode }) {
   });
   const tools = me ? (
     <>
-      <UiLink href="/search" className="cz-icon-btn" aria-label="Search"><Icon name="search" /></UiLink>
+      <AiAssistant />
+      <UiLink href="/search" className="cz-icon-btn cz-search-mobile" aria-label="Search"><Icon name="search" /></UiLink>
       <UiLink href="/notifications" className="cz-icon-btn" aria-label={unread ? `${unread} unread notifications` : 'Notifications'}><Icon name="bell" />{unread > 0 && <span className="cz-dot">{unread > 99 ? '99+' : unread}</span>}</UiLink>
+      <AppsMenu />
     </>
   ) : null;
-  const menu = me ? (
-    <div className="cz-row" style={{ gap: 10, flexWrap: 'nowrap' }}>
-      {orgs.length > 1 && (
-        <label style={{ fontSize: 13 }}>
-          <span className="cz-sr-only">Active organization</span>
-          <select className="cz-select" style={{ minHeight: 34, padding: '4px 30px 4px 10px', width: 190, fontSize: 13 }} value={me.activeOrg?.id ?? ''} onChange={(e) => switchOrg(e.target.value)}>
-            {orgs.map((o) => <option key={o.organizationId} value={o.organizationId}>{o.orgName}</option>)}
-          </select>
-        </label>
-      )}
-      <div className="cz-user">
-        <div className="cz-user-text"><strong>{me.fullName}</strong><span>{me.activeOrg?.name ?? 'No organization yet'}</span></div>
-        <span className="cz-avatar" aria-hidden>{initials}</span>
-      </div>
-      <Button variant="ghost" size="sm" onClick={logout} aria-label="Sign out" className="cz-hide-sm"><Icon name="logout" size={16} /><span className="cz-sr-only">Sign out</span></Button>
-    </div>
-  ) : null;
+  const menu = me ? <AccountMenu me={me} logout={logout} switchOrg={switchOrg} /> : null;
   return (
     <AppShell sections={partnerNav(me, {}, eb5.data)} currentPath={path} product="Partner" tools={tools} userMenu={menu} banner={<DemoRibbon />} subbar={me ? <div className="cz-mm-bar"><MegaNav menus={APP_MENUS} label="Explore" /></div> : undefined}
+      search={me ? <TopSearch /> : undefined} sidebarHeader={me ? <NewMenu /> : undefined} railable
       sidebarFooter={me ? <><div className="cz-sidebar-user"><span className="cz-avatar" aria-hidden>{initials}</span><span><strong>{me.fullName}</strong><span>{me.activeOrg?.name ?? 'No organization yet'}</span></span></div><button type="button" className="cz-sidebar-signout" onClick={logout}><Icon name="logout" size={16} />Sign out</button></> : undefined}>
       {children}
       <PageVideos app heading="Videos" />

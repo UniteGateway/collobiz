@@ -5,6 +5,7 @@
  */
 import React, { createContext, useContext, useEffect, useId, useRef, useState } from 'react';
 import {
+  LayoutGrid,
   AlertTriangle, ArrowRight, BadgeCheck, Bell, BookOpen, Briefcase, Building2, CalendarClock, ChartColumn, CheckCircle2, ChevronLeft, ChevronRight, CircleHelp, ClipboardList, FileSignature,
   FileText, FolderKanban, Gavel, Handshake, Inbox, Info, LayoutDashboard, Lock, LogOut, Map, Menu, MessageSquare, Package, Search, Settings, ShieldCheck, Store, Truck, Users, Wallet, X,
   Award, Bookmark, Building, Check, CircleAlert, Clock, Download, ExternalLink, Eye, IndianRupee, Layers, MapPin, Pencil, Plus, Share2, SlidersHorizontal, UserRound, XCircle,
@@ -18,7 +19,7 @@ export * from './tokens';
 // ---------------- Icons ----------------
 /** One curated, consistent icon set (lucide, 1.75 stroke). Navigation refers to icons by name. */
 export const ICONS = {
-  home: LayoutDashboard, opportunities: Store, leads: ShieldCheck, crm: ChartColumn, teams: Handshake, tenders: Gavel, contracts: FileSignature, projects: FolderKanban,
+  home: LayoutDashboard, grid: LayoutGrid, opportunities: Store, leads: ShieldCheck, crm: ChartColumn, teams: Handshake, tenders: Gavel, contracts: FileSignature, projects: FolderKanban,
   trading: Truck, earnings: Wallet, messages: MessageSquare, inbox: Inbox, settings: Settings, help: CircleHelp, users: Users, building: Building2, verify: BadgeCheck,
   audit: ClipboardList, documents: FileText, map: Map, calendar: CalendarClock, learning: BookOpen, briefcase: Briefcase, package: Package, lock: Lock, bell: Bell, search: Search,
   info: Info, warning: AlertTriangle, success: CheckCircle2, arrow: ArrowRight, logout: LogOut, menu: Menu, close: X, prev: ChevronLeft, next: ChevronRight,
@@ -31,7 +32,7 @@ export function Icon({ name, size = 18, className, label }: { name: IconName; si
   return <C size={size} className={`cz-icon${className ? ` ${className}` : ''}`} aria-hidden={label ? undefined : true} aria-label={label} role={label ? 'img' : undefined} />;
 }
 
-type LinkLike = React.ComponentType<{ href: string; className?: string; children?: React.ReactNode; 'aria-current'?: 'page' | undefined; onClick?: () => void }>;
+type LinkLike = React.ComponentType<{ href: string; className?: string; children?: React.ReactNode; 'aria-current'?: 'page' | undefined; onClick?: () => void; title?: string }>;
 const DefaultLink: LinkLike = ({ href, children, ...rest }) => <a href={href} {...rest}>{children}</a>;
 const LinkCtx = createContext<LinkLike>(DefaultLink);
 export const LinkProvider = ({ link, children }: { link: LinkLike; children: React.ReactNode }) => <LinkCtx.Provider value={link}>{children}</LinkCtx.Provider>;
@@ -55,12 +56,18 @@ export interface NavItem { href: string; label: string; screen?: string; icon?: 
 /** A titled section can be collapsed; items with children show an expandable sub-menu. Open/closed state is remembered. */
 export interface NavSection { title?: string; items: NavItem[]; collapsible?: boolean; /** Start folded (opens when one of its pages is open or the user unfolds it). */ collapsed?: boolean }
 export function AppShell({
-  topNav = [], sections, currentPath, userInitials, userMenu, children, brandLabel, logoSrc, product, tools, banner, sidebarFooter, subbar,
+  topNav = [], sections, currentPath, userInitials, userMenu, children, brandLabel, logoSrc, product, tools, banner, sidebarFooter, subbar, search, sidebarHeader, railable = false,
 }: {
   topNav?: NavItem[]; sections: NavSection[]; currentPath: string; userInitials?: string; userMenu?: React.ReactNode;
   children: React.ReactNode; brandLabel?: string; logoSrc?: string; product?: string; tools?: React.ReactNode; banner?: React.ReactNode; sidebarFooter?: React.ReactNode; /** Full-width row under the header (e.g. mega menus). */ subbar?: React.ReactNode;
+  /** Search field shown in the header. */ search?: React.ReactNode; /** Top of the sidebar (e.g. a New menu). */ sidebarHeader?: React.ReactNode; /** Desktop sidebar can fold to an icon rail. */ railable?: boolean;
 }) {
   const [open, setOpen] = useState(false);
+  // Desktop sidebar can fold to a slim icon rail; remembered per browser. Phones always use the drawer.
+  const [railPref, setRail] = useState(true);
+  useEffect(() => { try { setRail(localStorage.getItem('cz-rail') !== '0'); } catch { /* storage unavailable */ } }, []);
+  const rail = railable && railPref;
+  const toggleRail = () => setRail((r) => { try { localStorage.setItem('cz-rail', r ? '0' : '1'); } catch { /* ignore */ } return !r; });
   const all = [...topNav, ...sections.flatMap((s) => s.items.flatMap((n) => [n, ...(n.children ?? [])]))].map((n) => n.href);
   // Longest matching prefix wins, so /projects/123/milestones highlights "Projects", not "Home".
   const best = all.filter((h) => h === '/' ? currentPath === '/' : currentPath === h || currentPath.startsWith(h + '/')).sort((a, b) => b.length - a.length)[0];
@@ -75,8 +82,10 @@ export function AppShell({
       <a href="#main" className="cz-skip">Skip to content</a>
       {banner}
       <header className="cz-topbar">
+        {railable && <button type="button" className="cz-rail-btn" aria-controls="cz-sidebar" aria-expanded={!rail} aria-label={rail ? 'Expand menu' : 'Collapse menu'} title={rail ? 'Expand menu' : 'Collapse menu'} onClick={toggleRail}><Icon name="menu" size={18} /></button>}
         <button className="cz-menu-btn" aria-expanded={open} aria-controls="cz-sidebar" onClick={() => setOpen(!open)} aria-label="Menu"><Icon name={open ? 'close' : 'menu'} size={16} /><span className="cz-menu-label">Menu</span></button>
         <Logo label={brandLabel} src={logoSrc} product={product} />
+        {search && <div className="cz-topbar-search">{search}</div>}
         {topNav.length > 0 && (
           <nav aria-label="Primary">
             {topNav.map((n) => <UiLink key={n.href} href={n.href} aria-current={isActive(n.href) ? 'page' : undefined}>{n.label}</UiLink>)}
@@ -88,13 +97,14 @@ export function AppShell({
         {userInitials && !userMenu && <span className="cz-avatar" aria-hidden>{userInitials}</span>}
       </header>
       {subbar}
-      <div className="cz-layout">
+      <div className="cz-layout" data-rail={rail || undefined}>
         <div className="cz-scrim" data-open={open} onClick={() => setOpen(false)} aria-hidden />
-        <aside id="cz-sidebar" className="cz-sidebar" data-open={open} aria-label="Section navigation">
+        <aside id="cz-sidebar" className="cz-sidebar" data-open={open} data-rail={rail || undefined} aria-label="Section navigation">
           <div className="cz-drawer-head"><Logo label={brandLabel} src={logoSrc} product={product} /><button type="button" className="cz-drawer-close" onClick={() => setOpen(false)} aria-label="Close menu"><Icon name="close" size={18} /></button></div>
+          {sidebarHeader && <div className="cz-sidebar-head">{sidebarHeader}</div>}
           {sections.map((s, i) => {
             const sk = `s:${s.title ?? i}`;
-            const sOpen = !s.collapsible || s.items.some(holds) || (fold[sk] ?? !s.collapsed) !== false;
+            const sOpen = rail || !s.collapsible || s.items.some(holds) || (fold[sk] ?? !s.collapsed) !== false;
             return (
               <div key={i} className="cz-nav-sec" data-open={sOpen}>
                 {s.title && (s.collapsible
@@ -107,8 +117,8 @@ export function AppShell({
                   return (
                     <div key={it.href} className="cz-nav-item" data-holds={holds(it) || undefined}>
                       <div className="cz-nav-row">
-                        <UiLink href={it.href} aria-current={isActive(it.href) ? 'page' : undefined} onClick={() => setOpen(false)}>
-                          {it.icon && <Icon name={it.icon} />}{it.label}{it.count ? <span className="cz-count" aria-label={`${it.count} new`}>{it.count > 99 ? '99+' : it.count}</span> : null}
+                        <UiLink href={it.href} aria-current={isActive(it.href) ? 'page' : undefined} onClick={() => setOpen(false)} title={rail ? it.label : undefined}>
+                          {it.icon && <Icon name={it.icon} />}<span className="cz-nav-label">{it.label}</span>{it.count ? <span className="cz-count" aria-label={`${it.count} new`}>{it.count > 99 ? '99+' : it.count}</span> : null}
                         </UiLink>
                         {sub && <button type="button" className="cz-nav-exp" aria-expanded={iOpen} aria-label={iOpen ? 'Hide more pages' : 'Show more pages'} aria-controls={`sub-${it.href.replace(/\W/g, '')}`} onClick={() => toggle(ik, iOpen)}><Icon name="next" size={12} className="cz-nav-chev" /></button>}
                       </div>
@@ -125,6 +135,23 @@ export function AppShell({
       </div>
     </>
   );
+}
+
+/**
+ * Sentence case for screen titles ("Partner Earnings Overview" → "Partner earnings overview"). Keeps acronyms and
+ * names: all-caps words (CRM, RFQ, GST), words with digits, brand words, and the word after "Unite" (Unite Solar,
+ * Unite Club). Hyphenated words are handled part by part.
+ */
+const KEEP = new Set(['Unite', 'India', 'Indian', 'Powertek', 'COLLABIZ', 'Collab', 'Green', 'Park', 'Telangana', 'Hyderabad', 'Kanban', 'TReDS', 'WhatsApp', 'ERPNext', 'Tally', 'U', 'GO']);
+export function sentenceCase(title: string): string {
+  const isAcronym = (w: string) => w.length > 1 && w === w.toUpperCase() && /[A-Z]/.test(w);
+  const keep = (w: string) => KEEP.has(w) || /\d/.test(w) || isAcronym(w) || /[a-z][A-Z]/.test(w);
+  let afterUnite = false;
+  return title.split(' ').map((w, i) => {
+    const out = w.split('-').map((part, j) => ((i === 0 && j === 0) || (afterUnite && j === 0) || keep(part) ? part : part.toLowerCase())).join('-');
+    afterUnite = w === 'Unite';
+    return out;
+  }).join(' ');
 }
 
 /** Page header. Screen IDs are a development aid only (shown when showScreenId is set); never part of production chrome. */

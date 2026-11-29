@@ -67,7 +67,7 @@ suites.push({
     // Sunrise declares an office and a need, then publishes its seats as an offer.
     await webLogin(page, WEB, 'ravi@sunrise.example');
     await page.goto(WEB + '/collab');
-    await page.getByRole('heading', { name: 'What do you have?' }).waitFor();
+    await page.getByRole('heading', { name: 'What I have' }).waitFor();
     await page.getByRole('button', { name: '+ Office space' }).click();
     let dlg = page.locator('dialog[open]');
     await dlg.getByLabel('Short title').fill('Hyderabad office with 40 workstations');
@@ -1497,8 +1497,8 @@ suites.push({
     await visit('/onboarding/individual', 'Individual Partner Registration'); // 014
     await page.getByLabel('Name shown to partners').waitFor();
     await page.goto(WEB + '/dashboard'); // 023
-    await page.getByText(/^Good (morning|afternoon|evening), Asha/).first().waitFor();
-    await page.getByRole('heading', { level: 1, name: /A business network for/ }).waitFor();
+    await page.getByText(/Good (morning|afternoon|evening), Asha/).first().waitFor();
+    await page.getByRole('heading', { level: 1, name: /Turn resources into/ }).waitFor();
     await page.locator('.v5-tiles').getByRole('link', { name: /XCHANGE/ }).waitFor(); // module tiles
     await page.locator('.v5-figures').getByText('Open pipeline').waitFor(); // live figures
     await page.getByText('Needs your attention').waitFor();
@@ -3662,7 +3662,7 @@ suites.push({
     expect(await page.getByText('Verified partners', { exact: true }).count() === 0, 'no platform figures on the cover');
     await webLogin(page, WEB, 'asha@voltepc.example');
     await page.goto(WEB + '/dashboard');
-    await page.getByRole('heading', { level: 1, name: /A business network for/ }).waitFor();
+    await page.getByRole('heading', { level: 1, name: /Turn resources into/ }).waitFor();
     if (label === 'desktop') { await shot('home'); return; }
     await page.getByRole('button', { name: 'Menu' }).click();
     const drawer = page.locator('#cz-sidebar');

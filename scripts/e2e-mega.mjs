@@ -123,6 +123,32 @@ try {
   await ap.goto(WEB + '/earnings');
   await ap.locator('.cz-mm-bar').waitFor();
   check(await ap.locator('.cz-mm-trigger[data-active]', { hasText: 'Money' }).count() === 1, 'app: the current section is highlighted in the bar');
+  // Live-site updates: header tools, slim sidebar, dashboard, Collab start page, sentence case.
+  await ap.goto(WEB + '/dashboard'); await ap.locator('.v5-hero').waitFor();
+  check(await ap.locator('.cz-sidebar[data-rail]').count() === 1, 'live: sidebar starts as a slim icon rail');
+  await ap.locator('.cz-rail-btn').click();
+  check(await ap.locator('.cz-sidebar[data-rail]').count() === 0, 'live: rail button opens the full sidebar');
+  await ap.locator('.cz-rail-btn').click();
+  check(/Turn resources into/.test(await ap.locator('.v5-hero h1').innerText()), 'live: dashboard hero');
+  check(await ap.locator('.v5-plan').count() === 1 && await ap.locator('.v5-tiles').getByText('Launch').count() === 1, 'live: action plan and Launch tile');
+  await ap.locator('.v5-tile-more').click();
+  check(await ap.locator('.cz-apps-menu[open] .cz-apps-grid a').count() >= 10, 'live: More modules opens the apps grid');
+  await ap.keyboard.press('Escape');
+  await ap.locator('.cz-ai-btn').click(); await ap.locator('#cz-ai-q').fill('Buy cables together in bulk');
+  check((await ap.locator('.cz-ai-hint').innerText()).includes('Demand pool'), 'live: AI Assistant routes a request to the right tool');
+  await ap.locator('#cz-ai-q').press('Enter'); await ap.waitForURL(/\/pools\/new/);
+  await ap.locator('.cz-account > summary').click();
+  check(await ap.locator('.cz-account-panel').getByText('Sign out').count() === 1, 'live: account menu');
+  await ap.keyboard.press('Escape');
+  await ap.locator('.cz-new > summary').click();
+  check(await ap.locator('.cz-new-panel a').count() === 8, 'live: New menu lists 8 things to create');
+  await ap.keyboard.press('Escape');
+  await ap.goto(WEB + '/collab'); await ap.locator('[data-journey]').waitFor();
+  check(await ap.locator('.cz-pathway').count() === 3 && await ap.locator('.cz-journey-steps li').count() === 8, 'live: Collab pathways and journey');
+  await ap.goto(WEB + '/earnings'); await ap.locator('h1').first().waitFor();
+  check((await ap.locator('h1').first().innerText()) === 'Partner earnings overview', 'live: sentence-case headings');
+  await ap.locator('.cz-topsearch input').fill('solar'); await ap.keyboard.press('Enter'); await ap.waitForURL(/\/search\?q=solar/);
+  check(true, 'live: header search opens results');
   check(aerr.length === 0, `app: no page errors${aerr.length ? ` (${aerr.join('; ')})` : ''}`);
 } catch (e) { failed = true; console.log(`✗ ${e.message.split('\n').slice(0, 4).join(' | ')}`); }
 finally { await browser.close(); }

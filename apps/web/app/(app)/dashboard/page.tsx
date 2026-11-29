@@ -9,7 +9,7 @@ import { useSession } from '@/lib/session';
 import { AppsTray, InvestHighlight, LatestOpportunities, OnlineStrip } from '@/components/HomeExtras';
 import { NoticeBoard } from '@/components/ActionOS';
 import { BusinessNews, EnergyDesk, IntentBox, SetupChecklist } from '@/components/HomeLive';
-import { BusinessPerformance, EcosystemBrands, FeaturedOpportunities, HomeFigures, HomeHero, HomeTiles, MatchAgent } from '@/components/HomeCockpit';
+import { ActionPlan, BusinessPerformance, EcosystemBrands, FeaturedOpportunities, HomeFigures, HomeHero, HomeTiles, MatchAgent } from '@/components/HomeCockpit';
 import { AdCarousel, AreaChart, NewsCard, VideoCard, type Ad, type News, type Theme, type Video } from '@/components/DashboardKit';
 
 interface Home {
@@ -55,7 +55,7 @@ export default function DashboardPage() {
   const maxStage = Math.max(1, ...(d?.pipeline ?? []).map((p) => p.value));
   return (
     <Screen id="023" header={false} title={me && today ? `${today.greet}, ${me.fullName.split(' ')[0]}` : 'Welcome'}>
-      <HomeHero greet={today?.greet ?? 'Welcome'} name={me ? me.fullName.split(' ')[0] : ''} org={org && <>{org.name} <StatusBadge status={org.verificationStatus} label={org.verificationStatus === 'verified' ? 'Verified partner' : undefined} /></>} />
+      <HomeHero date={today?.date} greet={today?.greet ?? 'Welcome'} name={me ? me.fullName.split(' ')[0] : ''} org={org && <>{org.name} <StatusBadge status={org.verificationStatus} label={org.verificationStatus === 'verified' ? 'Verified partner' : undefined} /></>} />
       {me && !me.emailVerified && <Alert tone="warning" title="Verify your email.">Some actions stay locked until your email is verified. <Link href="/verify">Verify now</Link></Alert>}
       {me && !org ? (
         <div className="cz-card"><EmptyState icon="verify" title="Set up your partner account" action={<ButtonLink href="/onboarding/account-type" variant="accent">Get started</ButtonLink>}>Create your company profile to discover opportunities, register protected leads and collaborate with verified partners.</EmptyState></div>
@@ -65,8 +65,9 @@ export default function DashboardPage() {
       {org && <>
         <HomeTiles />
         <HomeFigures f={f} loading={!d} />
-        <div className="v5-row"><FeaturedOpportunities /><MatchAgent /></div>
-        <div className="v5-row"><BusinessPerformance f={f} trend={fd?.trend} /><EcosystemBrands /></div>
+        <div className="v5-row"><FeaturedOpportunities /><ActionPlan /></div>
+        <div className="v5-row"><BusinessPerformance f={f} trend={fd?.trend} /><MatchAgent /></div>
+        <EcosystemBrands />
         <h2 className="v5-section-title">Your workspace</h2>
         <div className="cz-home-start"><IntentBox /><SetupChecklist /></div>
       </>}

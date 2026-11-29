@@ -5,6 +5,8 @@
  * Every figure is the member's own live data — nothing is sample or projected.
  */
 import Link from 'next/link';
+import { useState } from 'react';
+import { api } from '@/lib/api';
 import { sectorName } from '@collabiz/types';
 import { Icon, Skeleton, type IconName } from '@collabiz/ui';
 import { useQuery } from '@/lib/hooks';
@@ -28,6 +30,7 @@ const TILES: { label: string; sub: string; href: string; icon: IconName; tone: s
   { label: 'Franchise', sub: 'Distribute · Partner · Grow', href: '/franchise', icon: 'building', tone: 'amber' },
   { label: 'Projects & Tenders', sub: 'EPC · Govt · Private', href: '/tenders', icon: 'factory', tone: 'sky' },
   { label: 'Investments', sub: 'Equity · JV · Funding', href: '/invest', icon: 'coins', tone: 'rose' },
+  { label: 'Launch', sub: 'New business', href: '/launch', icon: 'rocket', tone: 'violet' },
   { label: 'AI Match', sub: 'Smart partnering', href: '/ai/matching', icon: 'sparkles', tone: 'purple' },
 ];
 const QUICK: [string, string][] = [['I want to buy power', '/powertrade/power'], ['I want to sell my product', '/club/products'], ['I have a rooftop or land', '/businesses/roofz'], ['I am looking for investment', '/invest'], ['I want a business partner', '/collab']];
@@ -37,17 +40,17 @@ const BRANDS: [string, string, string][] = [['COMEARN', '/brands/comearn.png', '
 interface Opp { id: string; title: string; sector: string; city: string | null; estimatedValue: number | null; deadline: string | null }
 interface Trend { months: string[]; earnings: number[]; leads: number[]; deals: number[] }
 
-export function HomeHero({ greet, name, org }: { greet: string; name: string; org?: React.ReactNode }) {
+export function HomeHero({ greet, name, org, date }: { greet: string; name: string; org?: React.ReactNode; date?: string }) {
   return (
     <section className="v5-hero" aria-labelledby="v5-hero-h">
       <img className="v5-hero-img" src={photo('deal-handshake')} alt="" aria-hidden />
       <div className="v5-hero-text">
-        <p className="v5-hero-greet">{greet}, {name}{org ? <> · {org}</> : null}</p>
-        <h1 id="v5-hero-h">A business network for <span>growth, energy &amp; opportunity</span></h1>
-        <p className="v5-hero-sub">Collaborate · Trade · Grow · Save on power · Build together</p>
+        <p className="v5-hero-greet">{date ? `${date} · ` : ''}{greet}, {name}{org ? <> · {org}</> : null}</p>
+        <h1 id="v5-hero-h">Turn resources into <span>real business.</span></h1>
+        <p className="v5-hero-sub">Find partners, projects, investors, buyers and opportunities across industries — from ideas to execution.</p>
         <div className="v5-hero-ctas">
-          <Link href="/marketplace" className="v5-btn v5-btn-green">Find opportunities <Icon name="arrow" size={16} /></Link>
-          <Link href="/business-offers" className="v5-btn v5-btn-white">List your business</Link>
+          <Link href="/collab" className="v5-btn v5-btn-green"><Icon name="plus" size={16} />Post what I have</Link>
+          <Link href="/marketplace" className="v5-btn v5-btn-white"><Icon name="search" size={16} />Find what I need</Link>
         </div>
       </div>
       <ul className="v5-hero-goals" aria-label="What you can do">
@@ -66,6 +69,9 @@ export function HomeTiles() {
           <strong>{t.label}</strong><span>{t.sub}</span>
         </Link>
       ))}
+      <button type="button" className="v5-tile v5-tile-more" data-tone="grey" onClick={() => window.dispatchEvent(new Event('cz-open-apps'))}>
+        <span className="v5-tile-icon"><Icon name="grid" size={26} /></span><strong>More</strong><span>Modules</span>
+      </button>
     </nav>
   );
 }
@@ -98,7 +104,7 @@ export function FeaturedOpportunities() {
             <div className="v5-opp-img"><img src={photo(SECTOR_PIC[o.sector] ?? 'team-meeting')} alt="" loading="lazy" /><span>{sectorName(o.sector)}</span></div>
             <h3>{o.title}</h3>
             <p>{[o.city, o.estimatedValue ? inr(o.estimatedValue) : null].filter(Boolean).join(' · ') || ' '}</p>
-            <Link href={`/opportunities/${o.id}`} className="v5-btn v5-btn-outline">View details</Link>
+            <Link href={`/opportunities/${o.id}`} className="v5-btn v5-btn-outline" aria-label={`Explore: ${o.title}`}>Explore</Link>
           </article>
         ))}</div>
       )}
@@ -155,8 +161,41 @@ export function BusinessPerformance({ f, trend }: { f: Record<string, number>; t
 export function EcosystemBrands() {
   return (
     <section className="v5-card v5-brands" aria-labelledby="v5-br-h">
-      <div className="v5-card-head"><h2 id="v5-br-h"><Icon name="building" size={20} />Ecosystem &amp; brands</h2><Link href="/ventures">All <Icon name="arrow" size={14} /></Link></div>
+      <div className="v5-card-head"><div><p className="v5-eyebrow">Unite ecosystem</p><h2 id="v5-br-h">One platform. Many opportunities.</h2></div><Link href="/ventures">All Unite businesses <Icon name="arrow" size={14} /></Link></div>
       <div className="v5-brand-grid">{BRANDS.map(([n, src, h]) => <Link key={n} href={h} title={n}><img src={src} alt={n} loading="lazy" /></Link>)}</div>
+    </section>
+  );
+}
+
+/** "My Action Plan – This Week": the member's ACTION OS items due this week (and anything overdue). Ticking one marks
+ *  it done through ACTION OS, exactly as on the action board. */
+interface PlanItem { id: string; title: string; dueAt: string | null; band: string; recordUrl: string; status: string }
+export function ActionPlan() {
+  const q = useQuery<{ items: PlanItem[] }>('/action-os/dashboard');
+  const [busy, setBusy] = useState('');
+  const [err, setErr] = useState('');
+  const today = new Date(); const week = new Date(today.getTime() + 7 * 86400_000);
+  const due = (d: string | null) => {
+    if (!d) return { label: 'This week', tone: 'normal' };
+    const days = Math.floor((new Date(d).setHours(0, 0, 0, 0) - new Date(today).setHours(0, 0, 0, 0)) / 86400_000);
+    return days < 0 ? { label: 'Overdue', tone: 'over' } : days === 0 ? { label: 'Today', tone: 'soon' } : days === 1 ? { label: 'Tomorrow', tone: 'soon' } : { label: 'This week', tone: 'normal' };
+  };
+  const items = (q.data?.items ?? []).filter((n) => n.status !== 'done' && (!n.dueAt || new Date(n.dueAt) <= week)).slice(0, 5);
+  const done = async (id: string) => { setBusy(id); setErr(''); try { await api.post(`/action-os/notices/${id}/complete`, {}); q.reload(); } catch (e) { setErr((e as Error).message); } finally { setBusy(''); } };
+  return (
+    <section className="v5-card v5-plan" aria-labelledby="v5-plan-h">
+      <div className="v5-card-head"><h2 id="v5-plan-h"><Icon name="sparkles" size={20} />My action plan – this week</h2><span className="v5-plan-date">{today.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}</span></div>
+      {err && <p className="cz-muted" role="alert" style={{ color: '#B42318' }}>{err}</p>}
+      {!q.data ? <Skeleton height={180} /> : !items.length ? <p className="cz-muted">Nothing due this week. New deadlines, collections and approvals appear here as they happen.</p> : (
+        <ul className="v5-plan-list">{items.map((n) => { const d = due(n.dueAt); return (
+          <li key={n.id}>
+            <input type="checkbox" aria-label={`Mark done: ${n.title}`} disabled={busy === n.id} onChange={() => done(n.id)} />
+            <Link href={n.recordUrl || '/action-os'} title={n.title}>{n.title}</Link>
+            <span className="v5-plan-due" data-tone={d.tone}>{d.label}</span>
+          </li>
+        ); })}</ul>
+      )}
+      <Link href="/action-os" className="v5-btn v5-btn-navy v5-plan-all">View full action plan <Icon name="arrow" size={15} /></Link>
     </section>
   );
 }

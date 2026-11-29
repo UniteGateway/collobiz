@@ -2,7 +2,7 @@
 import React, { useEffect } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { ApiError, SCREENS, SCREEN_FAMILIES, type ScreenAccess } from '@collabiz/types';
-import { PageHeader, LoadingState, PermissionDenied, Alert, ButtonLink, ErrorState, EmptyState, UiLink } from '@collabiz/ui';
+import { PageHeader, sentenceCase, LoadingState, PermissionDenied, Alert, ButtonLink, ErrorState, EmptyState, UiLink } from '@collabiz/ui';
 import { moduleFor } from '@/lib/navigation';
 import { useSession, type Me } from '@/lib/session';
 import { isForbidden } from '@/lib/hooks';
@@ -62,7 +62,8 @@ export function Screen({ id, page, children, actions, description, title, eyebro
   return (
     <div data-screen={sid}>
       {header && (() => {
-        const head = <PageHeader title={title ?? def.title} screenId={sid} eyebrow={(() => { const e = eyebrow ?? mod?.label ?? (def.access === 'public' ? undefined : family); return e && e.toLowerCase() === (title ?? def.title).toLowerCase() ? undefined : e; })()} showScreenId={SHOW_IDS} actions={!denial ? actions : undefined} description={description} />;
+        const shown = title ?? sentenceCase(def.title);
+        const head = <PageHeader title={shown} screenId={sid} eyebrow={(() => { const e = eyebrow ?? mod?.label ?? (def.access === 'public' ? undefined : family); return e && e.toLowerCase() === shown.toLowerCase() ? undefined : e; })()} showScreenId={SHOW_IDS} actions={!denial ? actions : undefined} description={description} />;
         const pic = mod ? MODULE_PHOTO[mod.key] : undefined;
         if (extras) return <div className="cz-hero cz-hero-photo" data-palette={extras.palette}>{pic ? <img className="cz-hero-img" src={photo(pic)} alt="" aria-hidden /> : <HeroArt icon={extras.icon} />}{head}</div>;
         // Every other signed-in page gets a compact photo band behind the title (module photo, else by path).
