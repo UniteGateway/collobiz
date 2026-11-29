@@ -2815,7 +2815,7 @@ a.cz-card:hover, .cz-card[href]:hover, .cz-venture:hover, .cz-kpi:hover { box-sh
 .cz-hx-dark { max-width: 1240px; margin-top: clamp(56px, 8vw, 112px); padding: clamp(48px, 7vw, 88px) clamp(22px, 5vw, 64px); border-radius: 32px; background: radial-gradient(70% 90% at 0% 0%, #0B3D91 0%, transparent 60%), #011E48; color: #fff; }
 .cz-hx-dark h2, .cz-hx-dark h3 { color: #fff; }
 .cz-hx-dark .cz-hx-eyebrow { color: #8FD19E; }
-.cz-hx-trust { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+.cz-hx-trust { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
 .cz-hx-trust li { padding: 22px; border-radius: 22px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); }
 .cz-hx-trust h3 { margin: 14px 0 6px; font-size: 17px; font-weight: 700; letter-spacing: -0.015em; }
 .cz-hx-trust p { margin: 0; color: rgba(255,255,255,.8); font-size: 14.5px; line-height: 1.5; }
@@ -3739,3 +3739,25 @@ a.pt-widget:hover { border-color: #C9D6EA; }
 .cz-pathband nav a { color: #fff; text-decoration: none; font-weight: 550; } .cz-pathband nav a:hover { text-decoration: underline; }
 .cz-pathband nav [aria-current] { color: #A5D6A7; font-weight: 650; }
 @media (max-width: 640px) { .cz-pathband { height: 130px; } }
+
+/* ===================================================================== Home: "What can we build together?" and the journey */
+.cz-hx-pick { border-radius: var(--hx-r); background: var(--hx-soft); display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: start; gap: clamp(20px, 3vw, 40px); padding: clamp(24px, 3.5vw, 44px); }
+.cz-hx-pick h2 { letter-spacing: -.03em; margin: 0; font-size: clamp(26px, 3vw, 36px); font-weight: 700; line-height: 1.1; }
+.cz-hx-pick-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+.cz-hx-pick-chips button { min-height: 40px; color: var(--hx-ink); font: inherit; font-size: 15px; font-weight: 500; cursor: pointer; background: #fff; border: 0; border-radius: 999px; display: inline-flex; align-items: center; gap: 8px; padding: 0 16px; }
+.cz-hx-pick-chips button:hover { box-shadow: inset 0 0 0 2px #011E48; }
+.cz-hx-pick-chips button[aria-checked="true"] { color: #fff; background: #011E48; }
+.cz-hx-pick-list, .cz-hx-pick-list ul { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.cz-hx-pick-list > span { color: var(--hx-sub); font-size: 13px; font-weight: 600; }
+.cz-hx-pick-list li { background: #fff; border-radius: 20px; display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 14px; padding: 16px 18px; }
+.cz-hx-pick-list li em { color: #1F5A14; background: #E7F4E3; border-radius: 999px; grid-row: span 2; padding: 4px 10px; font-size: 12.5px; font-style: normal; font-weight: 600; }
+.cz-hx-pick-list strong { letter-spacing: -.01em; font-size: 16px; }
+.cz-hx-pick-list small { color: var(--hx-sub); font-size: 13.5px; }
+.cz-hx-pick-note { color: var(--hx-sub); margin: 4px 0 0; font-size: 12.5px; }
+.cz-hx-journey { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.cz-hx-journey li { border-radius: var(--hx-r); border: 1px solid var(--hx-line); display: flex; flex-direction: column; gap: 4px; padding: 22px 24px; }
+.cz-hx-journey li span { color: #2E7D32; font-variant-numeric: tabular-nums; font-size: 13px; font-weight: 700; }
+.cz-hx-journey li strong { letter-spacing: -.02em; color: var(--hx-ink); font-size: 18px; }
+.cz-hx-journey li small { color: var(--hx-sub); font-size: 14px; line-height: 1.45; }
+@media (max-width: 1080px) { .cz-hx-journey { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 760px) { .cz-hx-pick, .cz-hx-journey { grid-template-columns: 1fr; } }
