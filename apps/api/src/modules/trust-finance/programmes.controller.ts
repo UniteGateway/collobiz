@@ -45,6 +45,8 @@ export class ProgrammesController {
     const p = programmeByCode(code); if (!p) throw new NotFoundException('Programme not found');
     const [o] = await this.db.insert(programmeOpenings).values({ programme: code, openedBy: ctx.userId, approvalNote: b.approvalNote }).onConflictDoNothing().returning();
     if (!o) throw new BadRequestException('Already open');
+    // Keep the Smart Collab Finder in step: the same programme opens there too.
+    await this.db.execute(sql`update collab_programs set status = 'open', status_note = ${b.approvalNote}, updated_by = ${ctx.userId}::uuid, updated_at = now() where code = ${code}`);
     const users = await this.db.selectDistinct({ u: programmeWatchers.userId }).from(programmeWatchers).where(eq(programmeWatchers.programme, code));
     if (users.length) await this.db.insert(notifications).values(users.map((x) => ({ userId: x.u, kind: 'programme', title: `${p.title} is open`, body: `${p.company} has opened this programme. Apply from Collab → Unite programmes.`, link: '/collab/programs' })));
     await this.audit.record(ctx, { action: 'programme.opened', objectType: 'programme', objectId: code, after: { note: b.approvalNote, notified: users.length } });

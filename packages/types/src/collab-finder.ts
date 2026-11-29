@@ -307,7 +307,7 @@ export function readFreeText(text: string) {
 // ------------------------------------------------------------------ matching
 export interface FinderInput { businessTypes: readonly string[]; goals: readonly string[]; resources: readonly string[]; state?: string | null; verified?: boolean }
 export interface FinderWeights { type: number; goal: number; resource: number; location: number }
-export const DEFAULT_WEIGHTS: FinderWeights = { type: 30, goal: 25, resource: 20, location: 10 };
+export const FINDER_DEFAULT_WEIGHTS: FinderWeights = { type: 30, goal: 25, resource: 20, location: 10 };
 export interface FitReason { code: string; text: string; points: number }
 export interface ProgramFit {
   code: string; points: number; fit: 'strong' | 'good' | 'possible' | 'none'; reasons: FitReason[];
@@ -315,18 +315,18 @@ export interface ProgramFit {
 }
 type ProgramLike = Pick<FinderProgram, 'code' | 'businessTypes' | 'goals' | 'resources' | 'requires' | 'requiresVerified' | 'states'> & { status: ProgramStatus; published: boolean; weights?: Partial<FinderWeights> | null };
 const L = <T extends { code: string; label: string }>(list: readonly T[], c: string) => list.find((x) => x.code === c)?.label ?? c;
-export const businessTypeLabel = (c: string) => L(FINDER_BUSINESS_TYPES, c);
+export const finderTypeLabel = (c: string) => L(FINDER_BUSINESS_TYPES, c);
 export const goalLabel = (c: string) => L(FINDER_GOALS, c);
 export const resourceLabel = (c: string) => L(FINDER_RESOURCES, c);
 
 /** Layer 1 (eligibility) + ranking for one programme. Pure and deterministic. */
 export function fitProgram(p: ProgramLike, x: FinderInput): ProgramFit {
-  const w = { ...DEFAULT_WEIGHTS, ...(p.weights ?? {}) };
+  const w = { ...FINDER_DEFAULT_WEIGHTS, ...(p.weights ?? {}) };
   const reasons: FitReason[] = []; const blockers: string[] = []; const missing: string[] = [];
   const types = p.businessTypes.filter((t) => x.businessTypes.includes(t));
   const goals = p.goals.filter((g) => x.goals.includes(g));
   const res = p.resources.filter((r) => x.resources.includes(r));
-  if (types.length) reasons.push({ code: 'type', text: `For ${types.map(businessTypeLabel).join(', ').toLowerCase()} businesses`, points: w.type });
+  if (types.length) reasons.push({ code: 'type', text: `For ${types.map(finderTypeLabel).join(', ').toLowerCase()} businesses`, points: w.type });
   if (goals.length) reasons.push({ code: 'goal', text: `Matches your goal${goals.length > 1 ? 's' : ''}: ${goals.map(goalLabel).join(', ').toLowerCase()}`, points: Math.min(w.goal + (goals.length - 1) * 5, w.goal + 15) });
   if (res.length) reasons.push({ code: 'resource', text: `Uses what you have: ${res.map(resourceLabel).join(', ').toLowerCase()}`, points: Math.min(w.resource + (res.length - 1) * 5, w.resource + 10) });
   const relevant = types.length + goals.length + res.length > 0;

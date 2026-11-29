@@ -229,4 +229,22 @@ export const CONNECTORS: { key: string; app: string; label: string; collect: (db
       ];
     },
   },
+  {
+    key: 'collab_applications', app: 'collab', label: 'Collab programme applications',
+    async collect(db, p) {
+      const orgs = p.memberships.map((m) => m.orgId); if (!orgs.length) return [];
+      const mgr = p.memberships.filter((m) => MANAGER.includes(m.role)).map((m) => m.orgId);
+      const mine = await rows<{ id: string; code: string; status: string; org_id: string; title: string; note: string | null }>(db, sql`
+        select a.id, a.code, a.status, a.org_id, p.title, a.request_note as note from collab_applications a join collab_programs p on p.id = a.program_id
+        where a.status in ('documents_required', 'commercial_review', 'approved', 'draft') and a.org_id in (${list(orgs)})`);
+      const review = mgr.length ? await rows<{ id: string; code: string; status: string; org: string; title: string }>(db, sql`
+        select a.id, a.code, a.status, p.manager_org_id as org, p.title from collab_applications a join collab_programs p on p.id = a.program_id
+        where a.status in ('submitted', 'under_review') and p.manager_org_id in (${list(mgr)})`) : [];
+      const T: Record<string, [Candidate['kind'], string]> = { documents_required: ['missing_info', 'Send the documents requested for'], commercial_review: ['decision', 'Review the commercial terms for'], approved: ['follow_up', 'Sign the agreement for'], draft: ['task', 'Finish and submit your application to'] };
+      return [
+        ...mine.map((a) => c({ sourceApp: 'collab', sourceModule: 'applications', sourceRecordId: a.id, organizationId: a.org_id, kind: T[a.status][0], title: `${T[a.status][1]} ${a.title}`, summary: a.note ?? a.code, recordUrl: `/collab/applications/${a.id}`, blocker: a.status === 'documents_required', commitment: a.status === 'approved', sourceStatus: a.status })),
+        ...review.map((a) => c({ sourceApp: 'collab', sourceModule: 'programme-review', sourceRecordId: a.id, organizationId: a.org, kind: 'approval', title: `Review application ${a.code}`, summary: a.title, recordUrl: `/collab/applications/${a.id}`, sourceStatus: a.status })),
+      ];
+    },
+  },
 ];
