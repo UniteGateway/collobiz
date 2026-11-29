@@ -7,6 +7,7 @@ import { fmt, SEALED_NOTE } from '@/components/Tenders';
 import { useQuery } from '@/lib/hooks';
 import { ChartCard, DonutChart, HBarChart } from '@/components/Charts';
 import { useSession } from '@/lib/session';
+import { PublicNotices } from '@/components/PublicNotices';
 
 /** Screen 065 — Tender & RFQ Dashboard. */
 export default function TenderDashboard() {
@@ -70,6 +71,7 @@ export default function TenderDashboard() {
           )}
         </>
       )}
+      <div style={{ marginTop: 16 }}><PublicNotices query={{ kind: 'tender' }} /></div>
     </Screen>
   );
 }

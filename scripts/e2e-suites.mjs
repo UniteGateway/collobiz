@@ -58,6 +58,37 @@ const suites = [
   },
 ];
 
+// Opportunity feed: admin approves a queued public tender; members then see it on Tenders and in the Finder.
+suites.push({
+  name: 'Opportunity feed · admin approves a public tender, members see it on Tenders and in the Finder',
+  run: async ({ page, WEB, ADMIN, label, shot }) => {
+    const title = `E2E public tender: 2 MW rooftop solar EPC at Hyderabad (${label})`;
+    await adminLogin(page, ADMIN, 'superadmin@collabiz.local');
+    await page.goto(ADMIN + '/web-feed');
+    await page.locator('[data-source="seci"]').waitFor();
+    const due = new Date(Date.now() + 20 * 86400000).toISOString().slice(0, 10);
+    await sqlExec(`insert into web_items (source_code, external_id, kind, title, url, closes_on, sector, goals, business_types, state, content_hash, status)
+      values ('seci', $1, 'tender', $2, 'https://www.seci.co.in/tenders', $3, 'solar', '{tenders_epc,find_customers}', '{contractor_epc}', 'TG', 'e2e', 'pending') on conflict do nothing`, [`E2E-${label}`, title, due]);
+    await page.reload();
+    const row = page.locator('tr', { hasText: title });
+    await row.waitFor();
+    await shot('web-feed-queue');
+    await row.getByRole('button', { name: 'Approve' }).click();
+    await row.waitFor({ state: 'detached' });
+    await webLogin(page, WEB, 'asha@voltepc.example');
+    await page.goto(WEB + '/tenders');
+    await page.locator('[data-public-notices]').getByText(title).waitFor();
+    await page.goto(WEB + '/collab');
+    const pick = async (name) => { const b = page.getByRole('button', { name, exact: true }); if ((await b.getAttribute('aria-pressed')) !== 'true') await b.click(); };
+    await pick('Contractor / EPC');
+    await page.getByText(/Show all 18 goals/).click();
+    const g = page.getByLabel('Find tenders / EPC work'); if (!(await g.isChecked())) await g.check();
+    await page.getByText('From official sources').waitFor();
+    await page.locator('.cz-notices').getByText(title).waitFor();
+    await shot('finder-official-sources');
+  },
+});
+
 // Trust Score, WhatsApp Collab (link code + in-browser preview) and Bill-to-proposal.
 suites.push({
   name: 'Trust Score, WhatsApp Collab and Bill to proposal',

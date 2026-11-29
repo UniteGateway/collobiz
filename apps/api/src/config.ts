@@ -43,6 +43,8 @@ const Env = z.object({
   /** The business number members message, digits only with country code, e.g. 919876543210 — shown with link codes. */
   WHATSAPP_BUSINESS_NUMBER: opt(z.string().regex(/^\d{10,15}$/)),
   WHATSAPP_GRAPH_VERSION: z.string().default('v21.0'),
+  /** Tests / offline demos: read saved source pages (<code>.html) from this folder instead of the internet. */
+  WEB_FEED_FIXTURE_DIR: opt(z.string()),
   /** Growth Desk outreach sending. Off until a separate marketing e-mail domain/service is configured; approved drafts wait. */
   GROWTH_SENDING_ENABLED: bool.default(false),
   /** Unite Industry Club operator shown in the Club terms. Defaults are Unite Group's published company details; confirm the contracting entity with counsel. */

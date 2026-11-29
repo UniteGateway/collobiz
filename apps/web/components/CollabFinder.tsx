@@ -14,6 +14,7 @@ import { api } from '@/lib/api';
 import { useQuery } from '@/lib/hooks';
 import { photo } from '@/lib/photos';
 import { TrustBadge, type TrustBadgeData } from '@/components/TrustBadge';
+import { NoticeList, type Notice } from '@/components/PublicNotices';
 
 type Details = Record<string, Record<string, string | number>>;
 interface Sel { businessTypes: string[]; goals: string[]; resources: string[]; details: Details; note: string; state: string }
@@ -27,7 +28,7 @@ export interface FinderProgram {
   application?: { id: string; code: string; status: string; statusLabel: string } | null; alternative?: { code: string; title: string } | null;
 }
 interface Offer { id: string; code: string; title: string; summary: string; category: string; sector: string; city: string | null; region: string | null; publisher: string; regulated: boolean; points: number; fit: string; reasons: Reason[]; href: string; trust?: TrustBadgeData | null }
-interface Result { programs: FinderProgram[]; offers: Offer[]; inferred: { labels: string[]; engine: string }; saved: boolean; note: string; run?: { id: string; engine: string; intentVersion: number } }
+interface Result { programs: FinderProgram[]; offers: Offer[]; notices?: Notice[]; inferred: { labels: string[]; engine: string }; saved: boolean; note: string; run?: { id: string; engine: string; intentVersion: number } }
 interface Profile { org: { name: string | null; city: string | null; verified: boolean }; state: string | null; intent: (Omit<Sel, 'note' | 'state'> & { id: string; note: string | null; state: string | null; version: number }) | null; suggested: { businessTypes: string[]; goals: string[]; resources: string[]; source: string[] }; missing: string[] }
 interface App { id: string; code: string; status: string; statusLabel: string; program: { code: string; title: string; company: string; photo: string }; updatedAt: string; submittedAt: string | null }
 
@@ -181,6 +182,10 @@ export function CollabFinder() {
                   {tab === 'rec' && result.offers.length > 0 && <>
                     <h3 className="cz-finder-sub">Live business offers</h3>
                     {result.offers.map((o) => <OfferCard key={o.id} o={o} />)}
+                  </>}
+                  {tab === 'rec' && !!result.notices?.length && <>
+                    <h3 className="cz-finder-sub">From official sources</h3>
+                    <NoticeList items={result.notices} />
                   </>}
                 </>;
               })()}

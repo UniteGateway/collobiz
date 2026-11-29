@@ -42,6 +42,7 @@ import { Idempotent } from '../../common/idempotency';
 import { randomDigits } from '../../common/crypto';
 import { MAX_UPLOAD_BYTES, StorageService } from '../../common/adapters';
 import { TrustModule, TrustService } from '../trust/trust.controller';
+import { WebFeedModule, WebFeedService } from '../web-feed/web-feed.controller';
 
 const RULES_VERSION = 'finder-rules-1';
 type Program = typeof collabPrograms.$inferSelect;
@@ -111,7 +112,7 @@ const MoveSchema = z.object({ to: z.enum(CA_STATUSES), note: z.string().trim().m
 @ApiTags('collab-finder')
 @Controller()
 export class CollabFinderController implements OnModuleInit, OnModuleDestroy {
-  constructor(@InjectDb() private db: Db, private audit: AuditService, private storage: StorageService, private trust: TrustService) {}
+  constructor(@InjectDb() private db: Db, private audit: AuditService, private storage: StorageService, private trust: TrustService, private webFeed: WebFeedService) {}
   private readonly log = new Logger('CollabFinder');
   private seeded?: Promise<void>;
   private timer?: NodeJS.Timeout;
@@ -266,7 +267,9 @@ export class CollabFinderController implements OnModuleInit, OnModuleDestroy {
       const alt = !r.fit.actionable && r.fit.fit !== 'none' ? rows.find((o) => o.fit.actionable && o.p.code !== r.p.code && o.p.goals.some((g) => r.p.goals.includes(g) && widened.goals.includes(g))) : null;
       return this.view(r.p, { ...r.fit, application: r.application, alternative: alt ? { code: alt.p.code, title: alt.p.title } : null });
     });
-    return { programs, offers: await this.offers(ctx, widened) };
+    // Approved public notices from official sources (tenders, schemes) that fit the goals and business types.
+    const notices = widened.goals.length || widened.businessTypes.length ? await this.webFeed.published({ goals: [...widened.goals], types: [...widened.businessTypes], limit: 4 }) : [];
+    return { programs, offers: await this.offers(ctx, widened), notices };
   }
 
   /** Live business offers that fit the goals or industry, with the same visibility as Business Offers. */
@@ -631,5 +634,5 @@ export class CollabFinderController implements OnModuleInit, OnModuleDestroy {
   }
 }
 
-@Module({ imports: [TrustModule], controllers: [CollabFinderController] })
+@Module({ imports: [TrustModule, WebFeedModule], controllers: [CollabFinderController] })
 export class CollabFinderModule {}

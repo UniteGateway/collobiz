@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict vnJAvhr7lgexanoBDaBkDeesmK2LyYRN4byGIdLczyPdE4XrmfHi1i0uf54GE4d
+\restrict xDa4hjkKnEzjR8iAe3GU7wynHZQVIt8zG1wC2aUlOgPE0aBdrd3wiixO7bdTWuY
 
 -- Dumped from database version 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
 -- Dumped by pg_dump version 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
@@ -6432,6 +6432,82 @@ CREATE TABLE public.wa_sessions (
 
 
 --
+-- Name: web_items; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.web_items (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    source_code text NOT NULL,
+    external_id text NOT NULL,
+    kind text NOT NULL,
+    title text NOT NULL,
+    summary text,
+    organisation text,
+    ref_no text,
+    url text NOT NULL,
+    published_on text,
+    closes_on text,
+    sector text,
+    goals text[] DEFAULT '{}'::text[] NOT NULL,
+    business_types text[] DEFAULT '{}'::text[] NOT NULL,
+    state text,
+    status text DEFAULT 'pending'::text NOT NULL,
+    review_note text,
+    reviewed_by uuid,
+    reviewed_at timestamp with time zone,
+    first_seen_at timestamp with time zone DEFAULT now() NOT NULL,
+    last_seen_at timestamp with time zone DEFAULT now() NOT NULL,
+    content_hash text NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+--
+-- Name: web_runs; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.web_runs (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    source_code text NOT NULL,
+    trigger text NOT NULL,
+    status text NOT NULL,
+    found integer DEFAULT 0 NOT NULL,
+    added integer DEFAULT 0 NOT NULL,
+    updated integer DEFAULT 0 NOT NULL,
+    expired integer DEFAULT 0 NOT NULL,
+    error text,
+    started_at timestamp with time zone DEFAULT now() NOT NULL,
+    finished_at timestamp with time zone
+);
+
+
+--
+-- Name: web_sources; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.web_sources (
+    code text NOT NULL,
+    name text NOT NULL,
+    kind text NOT NULL,
+    url text NOT NULL,
+    homepage text NOT NULL,
+    enabled boolean DEFAULT false NOT NULL,
+    auto_publish boolean DEFAULT false NOT NULL,
+    approval_note text,
+    approved_by uuid,
+    approved_at timestamp with time zone,
+    last_run_at timestamp with time zone,
+    last_status text,
+    last_error text,
+    last_found integer,
+    content_hash text,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+--
 -- Name: work_package_bids; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -6650,6 +6726,7 @@ COPY drizzle.__drizzle_migrations (id, hash, created_at) FROM stdin;
 76	0e0b45add1b7c079d22afa3a081396ee7edc81c9459c71d7d6c3e7715357b825	1795637820245
 77	e4b270d79ed6a691355f936a214b46735f9852e9a252c0104e83b4464c6d3944	1795931945805
 78	e0fb29d9c0a1adc63094374b85c8bb8f12dee480c2146b9b16d76468a45feb6a	1795961495530
+79	d6af33e8f9a760783b283d1cc082df111c5b63088c7c64ab58430bac969a91e7	1795965053397
 \.
 
 
@@ -9674,6 +9751,30 @@ COPY public.wa_sessions (phone, user_id, state, last_inbound_at, updated_at) FRO
 
 
 --
+-- Data for Name: web_items; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+COPY public.web_items (id, source_code, external_id, kind, title, summary, organisation, ref_no, url, published_on, closes_on, sector, goals, business_types, state, status, review_note, reviewed_by, reviewed_at, first_seen_at, last_seen_at, content_hash, created_at, updated_at) FROM stdin;
+\.
+
+
+--
+-- Data for Name: web_runs; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+COPY public.web_runs (id, source_code, trigger, status, found, added, updated, expired, error, started_at, finished_at) FROM stdin;
+\.
+
+
+--
+-- Data for Name: web_sources; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+COPY public.web_sources (code, name, kind, url, homepage, enabled, auto_publish, approval_note, approved_by, approved_at, last_run_at, last_status, last_error, last_found, content_hash, created_at, updated_at) FROM stdin;
+\.
+
+
+--
 -- Data for Name: work_package_bids; Type: TABLE DATA; Schema: public; Owner: -
 --
 
@@ -9739,7 +9840,7 @@ a031f867-5bab-433b-9954-1be13575a4cf	XL-647886	9d68307f-e5f0-4a3a-95b0-9d823758b
 -- Name: __drizzle_migrations_id_seq; Type: SEQUENCE SET; Schema: drizzle; Owner: -
 --
 
-SELECT pg_catalog.setval('drizzle.__drizzle_migrations_id_seq', 78, true);
+SELECT pg_catalog.setval('drizzle.__drizzle_migrations_id_seq', 79, true);
 
 
 --
@@ -12589,6 +12690,30 @@ ALTER TABLE ONLY public.wa_sessions
 
 
 --
+-- Name: web_items web_items_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.web_items
+    ADD CONSTRAINT web_items_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: web_runs web_runs_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.web_runs
+    ADD CONSTRAINT web_runs_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: web_sources web_sources_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.web_sources
+    ADD CONSTRAINT web_sources_pkey PRIMARY KEY (code);
+
+
+--
 -- Name: work_package_bids work_package_bids_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -15003,6 +15128,27 @@ CREATE INDEX wa_messages_phone_idx ON public.wa_messages USING btree (phone, cre
 --
 
 CREATE UNIQUE INDEX wa_messages_provider_uq ON public.wa_messages USING btree (provider_message_id) WHERE ((provider_message_id IS NOT NULL) AND (direction = 'in'::text));
+
+
+--
+-- Name: web_items_source_ext_uq; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX web_items_source_ext_uq ON public.web_items USING btree (source_code, external_id);
+
+
+--
+-- Name: web_items_status_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX web_items_status_idx ON public.web_items USING btree (status, closes_on);
+
+
+--
+-- Name: web_runs_source_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX web_runs_source_idx ON public.web_runs USING btree (source_code, started_at);
 
 
 --
@@ -21277,6 +21423,38 @@ ALTER TABLE ONLY public.wa_sessions
 
 
 --
+-- Name: web_items web_items_reviewed_by_users_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.web_items
+    ADD CONSTRAINT web_items_reviewed_by_users_id_fk FOREIGN KEY (reviewed_by) REFERENCES public.users(id);
+
+
+--
+-- Name: web_items web_items_source_code_web_sources_code_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.web_items
+    ADD CONSTRAINT web_items_source_code_web_sources_code_fk FOREIGN KEY (source_code) REFERENCES public.web_sources(code);
+
+
+--
+-- Name: web_runs web_runs_source_code_web_sources_code_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.web_runs
+    ADD CONSTRAINT web_runs_source_code_web_sources_code_fk FOREIGN KEY (source_code) REFERENCES public.web_sources(code);
+
+
+--
+-- Name: web_sources web_sources_approved_by_users_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.web_sources
+    ADD CONSTRAINT web_sources_approved_by_users_id_fk FOREIGN KEY (approved_by) REFERENCES public.users(id);
+
+
+--
 -- Name: work_package_bids work_package_bids_organization_id_organizations_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -21416,5 +21594,5 @@ ALTER TABLE ONLY public.xchange_listings
 -- PostgreSQL database dump complete
 --
 
-\unrestrict vnJAvhr7lgexanoBDaBkDeesmK2LyYRN4byGIdLczyPdE4XrmfHi1i0uf54GE4d
+\unrestrict xDa4hjkKnEzjR8iAe3GU7wynHZQVIt8zG1wC2aUlOgPE0aBdrd3wiixO7bdTWuY
 

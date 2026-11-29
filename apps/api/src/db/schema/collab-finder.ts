@@ -165,3 +165,44 @@ export const waMessages = pgTable('wa_messages', {
   error: text('error'),
   createdAt: createdAt(),
 }, (t) => [index('wa_messages_phone_idx').on(t.phone, t.createdAt), uniqueIndex('wa_messages_provider_uq').on(t.providerMessageId).where(sql`provider_message_id is not null and direction = 'in'`)]);
+
+// ------------------------------------------------------------------ Public opportunity feed (official sources, read daily)
+/** An approved public source the daily job reads. Enabling one records who approved reading it and why. */
+export const webSources = pgTable('web_sources', {
+  code: text('code').primaryKey(),
+  name: text('name').notNull(), kind: text('kind').notNull(), // tenders | scheme
+  url: text('url').notNull(), homepage: text('homepage').notNull(),
+  enabled: boolean('enabled').notNull().default(false), autoPublish: boolean('auto_publish').notNull().default(false),
+  approvalNote: text('approval_note'), approvedBy: uuid('approved_by').references(() => users.id), approvedAt: timestamp('approved_at', { withTimezone: true }),
+  lastRunAt: timestamp('last_run_at', { withTimezone: true }), lastStatus: text('last_status'), lastError: text('last_error'), lastFound: integer('last_found'),
+  contentHash: text('content_hash'),
+  createdAt: createdAt(), updatedAt: updatedAt(),
+});
+
+/** One opportunity found at a source. Shown to members only once approved (or auto-published), always with its source link. */
+export const webItems = pgTable('web_items', {
+  id: id(),
+  sourceCode: text('source_code').notNull().references(() => webSources.code),
+  externalId: text('external_id').notNull(),
+  kind: text('kind').notNull(), // tender | scheme | scheme_update
+  title: text('title').notNull(), summary: text('summary'), organisation: text('organisation'), refNo: text('ref_no'),
+  url: text('url').notNull(),
+  publishedOn: text('published_on'), closesOn: text('closes_on'),
+  sector: text('sector'), goals: text('goals').array().notNull().default(sql`'{}'::text[]`), businessTypes: text('business_types').array().notNull().default(sql`'{}'::text[]`),
+  state: text('state'),
+  status: text('status').notNull().default('pending'), // pending | approved | rejected | expired
+  reviewNote: text('review_note'), reviewedBy: uuid('reviewed_by').references(() => users.id), reviewedAt: timestamp('reviewed_at', { withTimezone: true }),
+  firstSeenAt: timestamp('first_seen_at', { withTimezone: true }).notNull().defaultNow(), lastSeenAt: timestamp('last_seen_at', { withTimezone: true }).notNull().defaultNow(),
+  contentHash: text('content_hash').notNull(),
+  createdAt: createdAt(), updatedAt: updatedAt(),
+}, (t) => [uniqueIndex('web_items_source_ext_uq').on(t.sourceCode, t.externalId), index('web_items_status_idx').on(t.status, t.closesOn)]);
+
+export const webRuns = pgTable('web_runs', {
+  id: id(),
+  sourceCode: text('source_code').notNull().references(() => webSources.code),
+  trigger: text('trigger').notNull(), // schedule | manual
+  status: text('status').notNull(), // ok | failed | blocked_by_robots | unchanged
+  found: integer('found').notNull().default(0), added: integer('added').notNull().default(0), updated: integer('updated').notNull().default(0), expired: integer('expired').notNull().default(0),
+  error: text('error'),
+  startedAt: timestamp('started_at', { withTimezone: true }).notNull().defaultNow(), finishedAt: timestamp('finished_at', { withTimezone: true }),
+}, (t) => [index('web_runs_source_idx').on(t.sourceCode, t.startedAt)]);
