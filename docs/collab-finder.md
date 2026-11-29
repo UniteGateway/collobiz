@@ -63,7 +63,7 @@ Live Business Offers are included with the same visibility rules as Business Off
 
 ## Programme catalogue and statuses
 
-There are 27 entries, seeded once into `collab_programs`. Admin edits are never overwritten.
+There are 28 entries, seeded once into `collab_programs`. Admin edits are never overwritten.
 
 **COLLABIZ tools.** These are open and their buttons open the module itself:
 - XCHANGE
