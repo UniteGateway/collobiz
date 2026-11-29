@@ -1,5 +1,19 @@
 # www.collabiz.co vs this repository (branch `claude/collabiz-platform-build`)
 
+## 29 Nov 2026 (evening): signed-in pages after the Smart Collab Finder
+
+Re-crawled read-only with the live site's public Demo account. The live site has not changed since the morning
+comparison: same 48 menu links, same dashboard and Collab start page.
+
+| | Live site | This branch |
+|---|---|---|
+| Pages on live missing here | — | none (all 48 live menu pages open here) |
+| `/collab` | Older start page (pathways, journey, what I have / need) | Smart Collab Finder (four steps, explained results, applications); the older page is at `/collab/have-need` |
+| `/unite-solar` | Franchise plans | Unite Solar overview (8 ways to join, rate-card estimate, opportunities, dashboard); plans at `/unite-solar/franchise` |
+| Only here | — | Unite Solar join, power, proposals, projects, investment and dashboard pages; COMEARN, Venture AI, POWERTRADE, Industry Club board, dealer, Unite Club; admin Collab programmes |
+| Dashboard | Hero, 10 tiles, 4 figures incl. "My connections", featured opportunities, action plan | Same layout; 12 tiles; 5 figures from real records (no "My connections": no record behind it yet) |
+| Header | Search, AI Assistant, apps grid, account | Same, plus a mega-menu bar |
+
 ## 29 Nov 2026: public pages
 **Method:** read-only browser crawl (`scripts/e2e-mega.mjs`-style, nothing submitted, not signed in). Every link on both
 home pages (63 paths) was opened on www.collabiz.co and on this branch (production build, demo database), recording
