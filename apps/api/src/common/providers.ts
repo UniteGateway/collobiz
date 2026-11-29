@@ -4,6 +4,7 @@
  * user and offer the manual route (e.g. download the JSON and upload it on the government portal).
  */
 import { ServiceUnavailableException } from '@nestjs/common';
+import { config } from '../config';
 
 export const PROVIDERS = {
   gst_filing: { name: 'GST e-invoice and e-way bill filing (GSP)', needs: 'A GST Suvidha Provider account with API access, and the business’s e-invoice API credentials. Paid service; needs approval and a contract.', manual: 'Download the JSON and upload it on the e-invoice portal (einvoice1.gst.gov.in) or e-way bill portal.' },
@@ -17,8 +18,8 @@ export const PROVIDERS = {
 } as const;
 export type ProviderKey = keyof typeof PROVIDERS;
 
-/** No adapter is connected in this build; each returns false until one is built and configured with approved credentials. */
-export const providerConnected = (_k: ProviderKey) => false;
+/** WhatsApp is connected when its Cloud API credentials are configured; every other adapter returns false until built and configured. */
+export const providerConnected = (k: ProviderKey) => (k === 'whatsapp' ? !!(config().WHATSAPP_TOKEN && config().WHATSAPP_PHONE_NUMBER_ID) : false);
 export function providerStatus() {
   return Object.entries(PROVIDERS).map(([key, p]) => ({ key, ...p, connected: providerConnected(key as ProviderKey) }));
 }

@@ -41,6 +41,7 @@ import { AuditService } from '../../common/audit.service';
 import { Idempotent } from '../../common/idempotency';
 import { randomDigits } from '../../common/crypto';
 import { MAX_UPLOAD_BYTES, StorageService } from '../../common/adapters';
+import { TrustModule, TrustService } from '../trust/trust.controller';
 
 const RULES_VERSION = 'finder-rules-1';
 type Program = typeof collabPrograms.$inferSelect;
@@ -110,7 +111,7 @@ const MoveSchema = z.object({ to: z.enum(CA_STATUSES), note: z.string().trim().m
 @ApiTags('collab-finder')
 @Controller()
 export class CollabFinderController implements OnModuleInit, OnModuleDestroy {
-  constructor(@InjectDb() private db: Db, private audit: AuditService, private storage: StorageService) {}
+  constructor(@InjectDb() private db: Db, private audit: AuditService, private storage: StorageService, private trust: TrustService) {}
   private readonly log = new Logger('CollabFinder');
   private seeded?: Promise<void>;
   private timer?: NodeJS.Timeout;
@@ -280,7 +281,7 @@ export class CollabFinderController implements OnModuleInit, OnModuleDestroy {
         or(isNull(businessOffers.uniteReviewUntil), sql`${businessOffers.uniteReleasedAt} is not null`, lt(businessOffers.uniteReviewUntil, now), ctx.orgId ? eq(businessOffers.uniteReviewOrgId, ctx.orgId) : undefined),
         or(cats.length ? inArray(businessOffers.category, cats as never[]) : undefined, sectors.length ? inArray(opportunities.sector, sectors as never[]) : undefined)))
       .limit(200);
-    return rows.map((r) => {
+    const list = rows.map((r) => {
       const reasons: { code: string; text: string; points: number }[] = [];
       if (cats.includes(r.b.category)) { const g = FINDER_GOALS.find((g) => x.goals.includes(g.code) && (g.offers as readonly string[]).includes(r.b.category)); reasons.push({ code: 'goal', text: `${offerCategoryLabel(r.b.category as string)} — matches “${g ? goalLabel(g.code).toLowerCase() : 'your goal'}”`, points: 30 }); }
       if (sectors.includes(r.o.sector)) reasons.push({ code: 'industry', text: `In ${sectorName(r.o.sector as never).toLowerCase()}, close to what you do`, points: 20 });
@@ -288,9 +289,11 @@ export class CollabFinderController implements OnModuleInit, OnModuleDestroy {
       const points = reasons.reduce((s, z) => s + z.points, 0);
       return {
         id: r.o.id, code: r.o.code, title: r.o.title, summary: r.o.summary, category: offerCategoryLabel(r.b.category), sector: sectorName(r.o.sector), city: r.o.city, region: r.o.region,
-        publisher: r.o.buyerConfidential ? 'Confidential publisher' : r.owner, regulated: isRegulatedCategory(r.b.category), expiresOn: r.b.expiresOn, points, fit: points >= 50 ? 'strong' : points >= 30 ? 'good' : 'possible', reasons, href: `/business-offers/${r.o.id}`,
+        publisher: r.o.buyerConfidential ? 'Confidential publisher' : r.owner, ownerOrgId: r.o.buyerConfidential ? null : r.o.ownerOrgId, regulated: isRegulatedCategory(r.b.category), expiresOn: r.b.expiresOn, points, fit: points >= 50 ? 'strong' : points >= 30 ? 'good' : 'possible', reasons, href: `/business-offers/${r.o.id}`,
       };
     }).sort((a, b) => b.points - a.points).slice(0, 8);
+    const badges = await this.trust.badges(list.map((o) => o.ownerOrgId).filter((x): x is string => !!x));
+    return list.map(({ ownerOrgId, ...o }) => ({ ...o, trust: ownerOrgId ? badges.get(ownerOrgId) ?? null : null }));
   }
 
   /** Instant, unsaved ranking for the selections as they change (the page debounces and cancels). */
@@ -612,7 +615,8 @@ export class CollabFinderController implements OnModuleInit, OnModuleDestroy {
     if (!ids.length) return [];
     const rows = await this.db.select({ a: collabApplications, p: collabPrograms }).from(collabApplications).innerJoin(collabPrograms, eq(collabPrograms.id, collabApplications.programId))
       .where(and(inArray(collabApplications.programId, ids), status ? eq(collabApplications.status, status) : ne(collabApplications.status, 'draft'))).orderBy(desc(collabApplications.updatedAt)).limit(500);
-    return rows.map((r) => this.appView(r.a, r.p, [], true));
+    const badges = await this.trust.badges(rows.map((r) => r.a.orgId));
+    return rows.map((r) => ({ ...this.appView(r.a, r.p, [], true), applicantTrust: badges.get(r.a.orgId) ?? null }));
   }
   @Get('admin/collab/analytics')
   async analytics(@Ctx() ctx: RequestContext) {
@@ -627,5 +631,5 @@ export class CollabFinderController implements OnModuleInit, OnModuleDestroy {
   }
 }
 
-@Module({ controllers: [CollabFinderController] })
+@Module({ imports: [TrustModule], controllers: [CollabFinderController] })
 export class CollabFinderModule {}

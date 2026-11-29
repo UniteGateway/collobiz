@@ -23,6 +23,7 @@ import {
   DEFAULT_SOLAR_CONFIG, SOLAR_MODELS, SOLAR_QUOTE_NEXT, SOLAR_QUOTE_STATUSES, SOLAR_SYSTEMS, SolarKitSchema, SolarProductLeadSchema, SolarQuoteSchema, SolarReferralSchema, SolarSiteSchema,
   epcRateFor, phone10, pickKit, quoteSolar, readBill, recommendKw, type SolarConfig, type SolarKitLike,
 } from '@collabiz/types';
+import { config as appConfig } from '../../config';
 import { InjectDb, type Db } from '../../db/client';
 import {
   bankProfiles, commissionAgreements, commissionEntries, commissionPolicies, groupCompanies, memberships, notifications, organizations, solarBills, solarConfigs, solarKits, solarQuotes,
@@ -149,6 +150,35 @@ const ConfigSchema = z.object({
   commission: z.object({ kitPerKw: z.number().int().min(0).max(1_00_000_00), kitMin: z.number().int().min(0).max(1_00_000_00), epcTiers: z.array(z.object({ upTo: z.number().int().min(1).nullable(), rateBps: z.number().int().min(0).max(2000) })).min(1).max(6), ppaPerKw: z.number().int().min(0).max(1_00_000_00) }).optional(),
   referral: z.object({ residentialFlat: z.number().int().min(0).max(1_00_000_00), businessPerKw: z.number().int().min(0).max(10_000_00), businessCap: z.number().int().min(0).max(10_00_000_00) }).optional(),
 });
+
+
+/** Reads a photographed or scanned bill with the configured AI model (Claude). Only when AI_PROVIDER=anthropic and a key are set;
+ *  the output is validated, marked "read by AI" and must be checked by the partner before quoting. Returns null otherwise. */
+async function readBillWithAi(buf: Buffer, mime: string) {
+  const c = appConfig();
+  if (c.AI_PROVIDER !== 'anthropic' || !c.ANTHROPIC_API_KEY) return null;
+  const isPdf = mime === 'application/pdf';
+  if (!isPdf && !['image/jpeg', 'image/png', 'image/webp'].includes(mime)) return null;
+  const source = { type: 'base64', media_type: mime, data: buf.toString('base64') };
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': c.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' }, signal: AbortSignal.timeout(30_000),
+    body: JSON.stringify({ model: c.VAI_MODEL_FAST, max_tokens: 400,
+      system: 'You read Indian electricity bills. Reply with JSON only: {"units":number|null,"amountRupees":number|null,"sanctionedLoadKw":number|null,"billingMonths":number|null,"consumerNo":string|null,"discom":string|null,"segment":"residential"|"commercial"|"industrial"|null}. units = units (kWh) billed for the period; amountRupees = total amount payable; use null when not printed. Never guess.',
+      messages: [{ role: 'user', content: [{ type: isPdf ? 'document' : 'image', source }, { type: 'text', text: 'Read this bill.' }] }] }),
+  }).catch(() => null);
+  if (!res?.ok) return null;
+  const j = (await res.json().catch(() => null)) as { content?: { type: string; text?: string }[] } | null;
+  const txt = j?.content?.find((x) => x.type === 'text')?.text ?? '';
+  const m = txt.match(/\{[\s\S]*\}/); if (!m) return null;
+  const parsed = z.object({ units: z.number().positive().max(10_000_000).nullable(), amountRupees: z.number().positive().max(1e9).nullable(), sanctionedLoadKw: z.number().positive().max(100_000).nullable(),
+    billingMonths: z.number().int().min(1).max(12).nullable(), consumerNo: z.string().max(30).nullable(), discom: z.string().max(40).nullable(), segment: z.enum(['residential', 'commercial', 'industrial']).nullable() }).partial().safeParse(JSON.parse(m[0]));
+  if (!parsed.success) return null;
+  const v = parsed.data; const months = v.billingMonths ?? 1;
+  const units = v.units ?? null, amount = v.amountRupees != null ? Math.round(v.amountRupees * 100) : null;
+  const found = [units != null && 'units', amount != null && 'amount', v.sanctionedLoadKw != null && 'load', v.consumerNo && 'consumer number', v.discom && 'DISCOM', v.segment && 'category'].filter(Boolean) as string[];
+  return { units, amount, sanctionedLoadKw: v.sanctionedLoadKw ?? null, billingMonths: months, consumerNo: v.consumerNo ?? null, discom: v.discom ?? null, segment: v.segment ?? null,
+    monthlyUnits: units != null ? Math.round(units / months) : null, tariff: units && amount ? Math.round(amount / units) : null, found, readBy: 'ai' as const };
+}
 
 @ApiTags('Unite Solar')
 @Controller()
@@ -290,14 +320,15 @@ export class SolarController {
     const stored = await this.storage.put(file.buffer, file.mimetype, 'solar-bills');
     let text = '';
     if (file.mimetype === 'application/pdf') text = await pdfText(file.buffer).catch(() => '');
-    const extract = readBill(text);
+    let extract: ReturnType<typeof readBill> & { readBy?: 'text' | 'ai' } = { ...readBill(text), readBy: 'text' };
+    if (extract.units == null || extract.amount == null) { const ai = await readBillWithAi(file.buffer, file.mimetype); if (ai && ai.found.length > extract.found.length) extract = ai; }
     const readable = extract.found.length > 0;
     const [b] = await this.db.insert(solarBills).values({ orgId: ctx.orgId ?? null, uploadedBy: ctx.userId, objectKey: stored.key, fileName: file.originalname.slice(0, 200), mime: stored.mime, size: stored.size, sha256: stored.sha256, extract, deleteAfter: new Date(Date.now() + BILL_KEEP_DAYS * 86400_000) }).returning();
     await this.audit.record(ctx, { action: 'solar.bill_uploaded', objectType: 'solar_bill', objectId: b.id, after: { found: extract.found } });
     return {
       id: b.id, extract, readable,
-      message: readable ? `Read ${extract.found.join(', ')} from the bill. Check the numbers before quoting.`
-        : file.mimetype === 'application/pdf' ? 'This PDF has no readable text (it may be a scan). Type the units and amount from the bill.' : 'Photos are kept with the quote, but numbers are read only from PDF bills for now. Type the units and amount from the bill.',
+      message: readable ? `Read ${extract.found.join(', ')} from the bill${extract.readBy === 'ai' ? ' (read by AI from the image)' : ''}. Check the numbers before quoting.`
+        : file.mimetype === 'application/pdf' ? 'This PDF has no readable text (it may be a scan). Type the units and amount from the bill.' : 'Photos are kept with the quote. Reading numbers from photos needs the AI reader to be switched on by your administrator. Type the units and amount from the bill.',
     };
   }
 
@@ -308,6 +339,26 @@ export class SolarController {
     const { calc, kit } = await this.svc.calc(b);
     const cfg = await this.svc.config();
     return { calc, kit, ppaMinKw: cfg.ppa.minKw };
+  }
+
+  /** Bill-to-proposal: prices every model that fits the site — kit, EPC (rooftop) and PPA — side by side, from the current rate card. */
+  @Post('solar/compare')
+  @HttpCode(200)
+  async compare(@Ctx() ctx: RequestContext, @Body(body(z.object({ site: SolarSiteSchema, system: z.enum(SOLAR_SYSTEMS).default('on_grid') }))) b: { site: z.infer<typeof SolarSiteSchema>; system: (typeof SOLAR_SYSTEMS)[number] }) {
+    await this.seller(ctx);
+    const cfg = await this.svc.config();
+    const options = [];
+    for (const model of SOLAR_MODELS) {
+      try {
+        const { calc, kit } = await this.svc.calc({ site: b.site, model, system: model === 'ppa' ? 'on_grid' : b.system });
+        options.push({ model, ok: true, calc, kit: kit ? { id: kit.id, name: (kit as { name?: string }).name ?? null } : null });
+      } catch (e) { options.push({ model, ok: false, reason: (e as Error).message }); }
+    }
+    // Suggest: PPA when it applies (no upfront cost), otherwise the option with the shortest payback.
+    const ok = options.filter((o) => o.ok) as { model: string; calc: { savings?: { paybackYears?: number | null } } }[];
+    const ppa = ok.find((o) => o.model === 'ppa');
+    const byPayback = [...ok].filter((o) => o.model !== 'ppa').sort((x, y) => (x.calc.savings?.paybackYears ?? 99) - (y.calc.savings?.paybackYears ?? 99))[0];
+    return { options, suggested: ppa ? 'ppa' : byPayback?.model ?? null, ppaMinKw: cfg.ppa.minKw, note: 'Indicative figures from the current Unite Solar rate card and the bill you confirmed. A site survey confirms the final design and price.' };
   }
 
   @Post('solar/quotes')

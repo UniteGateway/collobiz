@@ -13,7 +13,7 @@ interface P {
   businessTypes: string[]; goals: string[]; resources: string[]; requiresCodes: string[]; requiresVerified: boolean; weights: { type: number; goal: number; resource: number; location: number };
   managerOrgId: string | null; watchers: number; applications: Record<string, number>; updatedAt: string;
 }
-interface A { id: string; code: string; status: string; statusLabel: string; program: { code: string; title: string; company: string }; answers: Record<string, string | number>; profile: Record<string, string | null>; requestNote: string | null; submittedAt: string | null; managerMoves: string[] }
+interface A { applicantTrust?: { score: number; bandLabel: string; confidence: string } | null; id: string; code: string; status: string; statusLabel: string; program: { code: string; title: string; company: string }; answers: Record<string, string | number>; profile: Record<string, string | null>; requestNote: string | null; submittedAt: string | null; managerMoves: string[] }
 interface Analytics { totals: { intents: number; orgs: number; runs: number; apps: number; saved: number }; businessTypes: { code: string; label: string; n: number }[]; goals: { code: string; label: string; n: number }[]; byProgram: { code: string; title: string; statusLabel: string; n: number }[] }
 
 const NOTE_REQUIRED = ['documents_required', 'ineligible', 'rejected', 'approved', 'commercial_review'];
@@ -130,7 +130,7 @@ function AppCard({ a, onDone }: { a: A; onDone: () => void }) {
   const [note, setNote] = useState('');
   const move = useMutation(async () => { await api.post(`/admin/collab/applications/${a.id}/status`, { to, ...(note ? { note } : {}) }); onDone(); return true; });
   return (
-    <Card title={`${a.code} — ${a.program.title}`} subtitle={`${a.profile.name ?? 'Applicant'} · ${a.profile.city ?? ''} · ${a.profile.verification ?? ''}${a.submittedAt ? ` · submitted ${new Date(a.submittedAt).toLocaleDateString('en-IN')}` : ''}`} actions={<StatusBadge status={a.status} label={a.statusLabel} />}>
+    <Card title={`${a.code} — ${a.program.title}`} subtitle={`${a.profile.name ?? 'Applicant'} · ${a.profile.city ?? ''} · ${a.profile.verification ?? ''}${a.submittedAt ? ` · submitted ${new Date(a.submittedAt).toLocaleDateString('en-IN')}` : ''}`} actions={<span className="cz-row" style={{ gap: 8, alignItems: 'center' }}>{a.applicantTrust && <span title="Applicant's Trust Score, from records on COLLABIZ" data-trust={a.applicantTrust.score} style={{ fontWeight: 700, fontSize: 13 }}>Trust {a.applicantTrust.score}/100 · {a.applicantTrust.bandLabel}{a.applicantTrust.confidence === 'limited' ? ' (limited record)' : ''}</span>}<StatusBadge status={a.status} label={a.statusLabel} /></span>}>
       <div data-application={a.code} className="cz-stack" style={{ gap: 8 }}>
         <dl style={{ display: 'grid', gridTemplateColumns: 'max-content 1fr', gap: '4px 12px', margin: 0, fontSize: 13.5 }}>
           {[...Object.entries(a.profile), ...Object.entries(a.answers)].filter(([, v]) => v != null && v !== '').map(([k, v]) => <Fragment key={k}><dt className="cz-muted">{k}</dt><dd style={{ margin: 0 }}>{String(v)}</dd></Fragment>)}

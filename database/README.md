@@ -1,7 +1,7 @@
-# COLLABIZ database — one version (app commit 60fc00d, migration 0076, 29 Nov 2026)
+# COLLABIZ database — one version (migration 0077: Smart Collab Finder, Trust Score, WhatsApp Collab; 29 Nov 2026)
 
 Files
-- collabiz-database.sql — complete database: all 298 tables (77 migrations applied) + demo data. Restore this one.
+- collabiz-database.sql — complete database: all 301 tables (78 migrations applied) + demo data. Restore this one.
 - collabiz-schema-only.sql — the same structure with no data (for an empty production start).
 
 Contents of the demo data

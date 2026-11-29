@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict 8KKAmSCUZgceSaNivPa4KcCMkJ5dvhEw1vsrZfTjJWJjtwYyYBDrpnZBSORlTAU
+\restrict vnJAvhr7lgexanoBDaBkDeesmK2LyYRN4byGIdLczyPdE4XrmfHi1i0uf54GE4d
 
 -- Dumped from database version 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
 -- Dumped by pg_dump version 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
@@ -5944,6 +5944,22 @@ CREATE TABLE public.treds_referrals (
 
 
 --
+-- Name: trust_scores; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.trust_scores (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    org_id uuid NOT NULL,
+    day text NOT NULL,
+    score integer NOT NULL,
+    band text NOT NULL,
+    confidence text NOT NULL,
+    components jsonb NOT NULL,
+    computed_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+--
 -- Name: uc_chapters; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -6368,6 +6384,54 @@ CREATE TABLE public.venture_interests (
 
 
 --
+-- Name: wa_links; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.wa_links (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    user_id uuid NOT NULL,
+    org_id uuid NOT NULL,
+    phone text,
+    link_code text,
+    link_code_expires timestamp with time zone,
+    linked_at timestamp with time zone,
+    opted_out_at timestamp with time zone,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+--
+-- Name: wa_messages; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.wa_messages (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    phone text NOT NULL,
+    user_id uuid,
+    direction text NOT NULL,
+    body text NOT NULL,
+    provider_message_id text,
+    status text NOT NULL,
+    error text,
+    created_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+--
+-- Name: wa_sessions; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.wa_sessions (
+    phone text NOT NULL,
+    user_id uuid,
+    state jsonb DEFAULT '{}'::jsonb NOT NULL,
+    last_inbound_at timestamp with time zone,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+--
 -- Name: work_package_bids; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -6585,6 +6649,7 @@ COPY drizzle.__drizzle_migrations (id, hash, created_at) FROM stdin;
 75	4a41ccb8fe045d56108f0ea9018f90e0d0c8bb9e975f7e492c698990d6f50a1e	1795635958400
 76	0e0b45add1b7c079d22afa3a081396ee7edc81c9459c71d7d6c3e7715357b825	1795637820245
 77	e4b270d79ed6a691355f936a214b46735f9852e9a252c0104e83b4464c6d3944	1795931945805
+78	e0fb29d9c0a1adc63094374b85c8bb8f12dee480c2146b9b16d76468a45feb6a	1795961495530
 \.
 
 
@@ -9342,6 +9407,14 @@ COPY public.treds_referrals (id, invoice_id, org_id, platform, status, created_b
 
 
 --
+-- Data for Name: trust_scores; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+COPY public.trust_scores (id, org_id, day, score, band, confidence, components, computed_at) FROM stdin;
+\.
+
+
+--
 -- Data for Name: uc_chapters; Type: TABLE DATA; Schema: public; Owner: -
 --
 
@@ -9577,6 +9650,30 @@ COPY public.venture_interests (id, venture_id, organization_id, roles, regions, 
 
 
 --
+-- Data for Name: wa_links; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+COPY public.wa_links (id, user_id, org_id, phone, link_code, link_code_expires, linked_at, opted_out_at, created_at, updated_at) FROM stdin;
+\.
+
+
+--
+-- Data for Name: wa_messages; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+COPY public.wa_messages (id, phone, user_id, direction, body, provider_message_id, status, error, created_at) FROM stdin;
+\.
+
+
+--
+-- Data for Name: wa_sessions; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+COPY public.wa_sessions (phone, user_id, state, last_inbound_at, updated_at) FROM stdin;
+\.
+
+
+--
 -- Data for Name: work_package_bids; Type: TABLE DATA; Schema: public; Owner: -
 --
 
@@ -9642,7 +9739,7 @@ a031f867-5bab-433b-9954-1be13575a4cf	XL-647886	9d68307f-e5f0-4a3a-95b0-9d823758b
 -- Name: __drizzle_migrations_id_seq; Type: SEQUENCE SET; Schema: drizzle; Owner: -
 --
 
-SELECT pg_catalog.setval('drizzle.__drizzle_migrations_id_seq', 77, true);
+SELECT pg_catalog.setval('drizzle.__drizzle_migrations_id_seq', 78, true);
 
 
 --
@@ -12260,6 +12357,14 @@ ALTER TABLE ONLY public.treds_referrals
 
 
 --
+-- Name: trust_scores trust_scores_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.trust_scores
+    ADD CONSTRAINT trust_scores_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: uc_chapters uc_chapters_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -12457,6 +12562,30 @@ ALTER TABLE ONLY public.vai_ventures
 
 ALTER TABLE ONLY public.venture_interests
     ADD CONSTRAINT venture_interests_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: wa_links wa_links_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.wa_links
+    ADD CONSTRAINT wa_links_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: wa_messages wa_messages_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.wa_messages
+    ADD CONSTRAINT wa_messages_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: wa_sessions wa_sessions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.wa_sessions
+    ADD CONSTRAINT wa_sessions_pkey PRIMARY KEY (phone);
 
 
 --
@@ -14681,6 +14810,13 @@ CREATE UNIQUE INDEX treds_referrals_invoice_uq ON public.treds_referrals USING b
 
 
 --
+-- Name: trust_scores_org_day_uq; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX trust_scores_org_day_uq ON public.trust_scores USING btree (org_id, day);
+
+
+--
 -- Name: uc_chapters_status_idx; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -14832,6 +14968,41 @@ CREATE INDEX vai_tasks_venture_idx ON public.vai_tasks USING btree (venture_id);
 --
 
 CREATE UNIQUE INDEX venture_interests_uq ON public.venture_interests USING btree (venture_id, organization_id);
+
+
+--
+-- Name: wa_links_code_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX wa_links_code_idx ON public.wa_links USING btree (link_code);
+
+
+--
+-- Name: wa_links_phone_uq; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX wa_links_phone_uq ON public.wa_links USING btree (phone) WHERE (phone IS NOT NULL);
+
+
+--
+-- Name: wa_links_user_uq; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX wa_links_user_uq ON public.wa_links USING btree (user_id);
+
+
+--
+-- Name: wa_messages_phone_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX wa_messages_phone_idx ON public.wa_messages USING btree (phone, created_at);
+
+
+--
+-- Name: wa_messages_provider_uq; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX wa_messages_provider_uq ON public.wa_messages USING btree (provider_message_id) WHERE ((provider_message_id IS NOT NULL) AND (direction = 'in'::text));
 
 
 --
@@ -20650,6 +20821,14 @@ ALTER TABLE ONLY public.treds_referrals
 
 
 --
+-- Name: trust_scores trust_scores_org_id_organizations_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.trust_scores
+    ADD CONSTRAINT trust_scores_org_id_organizations_id_fk FOREIGN KEY (org_id) REFERENCES public.organizations(id);
+
+
+--
 -- Name: uc_chapters uc_chapters_decided_by_users_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -21066,6 +21245,38 @@ ALTER TABLE ONLY public.venture_interests
 
 
 --
+-- Name: wa_links wa_links_org_id_organizations_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.wa_links
+    ADD CONSTRAINT wa_links_org_id_organizations_id_fk FOREIGN KEY (org_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: wa_links wa_links_user_id_users_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.wa_links
+    ADD CONSTRAINT wa_links_user_id_users_id_fk FOREIGN KEY (user_id) REFERENCES public.users(id);
+
+
+--
+-- Name: wa_messages wa_messages_user_id_users_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.wa_messages
+    ADD CONSTRAINT wa_messages_user_id_users_id_fk FOREIGN KEY (user_id) REFERENCES public.users(id);
+
+
+--
+-- Name: wa_sessions wa_sessions_user_id_users_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.wa_sessions
+    ADD CONSTRAINT wa_sessions_user_id_users_id_fk FOREIGN KEY (user_id) REFERENCES public.users(id);
+
+
+--
 -- Name: work_package_bids work_package_bids_organization_id_organizations_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -21205,5 +21416,5 @@ ALTER TABLE ONLY public.xchange_listings
 -- PostgreSQL database dump complete
 --
 
-\unrestrict 8KKAmSCUZgceSaNivPa4KcCMkJ5dvhEw1vsrZfTjJWJjtwYyYBDrpnZBSORlTAU
+\unrestrict vnJAvhr7lgexanoBDaBkDeesmK2LyYRN4byGIdLczyPdE4XrmfHi1i0uf54GE4d
 

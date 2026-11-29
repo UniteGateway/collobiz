@@ -58,6 +58,47 @@ const suites = [
   },
 ];
 
+// Trust Score, WhatsApp Collab (link code + in-browser preview) and Bill-to-proposal.
+suites.push({
+  name: 'Trust Score, WhatsApp Collab and Bill to proposal',
+  run: async ({ page, WEB, expect, shot }) => {
+    await webLogin(page, WEB, 'asha@voltepc.example');
+    await page.goto(WEB + '/trust');
+    await page.locator('[data-trust]').waitFor();
+    for (const k of ['identity', 'delivery', 'payment', 'agreements', 'reviews', 'tenure', 'disputes']) await page.locator(`[data-part="${k}"]`).waitFor();
+    await shot('trust-score');
+    await page.goto(WEB + '/profile/whatsapp');
+    await page.getByRole('button', { name: 'Create link code' }).click();
+    await page.locator('[data-code]').getByText(/LINK \d{6}/).waitFor();
+    await page.getByLabel('Message').fill('hi');
+    await page.getByRole('button', { name: 'Send', exact: true }).click();
+    await page.locator('.cz-wa-msg[data-dir="out"]').filter({ hasText: 'Find collaborations' }).first().waitFor();
+    await page.getByLabel('Message').fill('3');
+    await page.getByRole('button', { name: 'Send', exact: true }).click();
+    await page.locator('.cz-wa-msg[data-dir="out"]').filter({ hasText: /Trust score: \d+\/100/ }).first().waitFor();
+    await shot('whatsapp-collab');
+    await page.goto(WEB + '/solar/proposal');
+    await page.getByRole('button', { name: 'Type the numbers instead' }).click();
+    await page.getByLabel('Units per month (kWh)').fill('9000');
+    await page.getByLabel('Bill amount per month (₹)').fill('81000');
+    await page.getByLabel('Customer type').selectOption('commercial');
+    await page.getByLabel('State', { exact: true }).selectOption('IN-GJ');
+    await page.getByRole('button', { name: 'Compare options' }).click();
+    await page.locator('[data-model="epc"]').getByText('Savings, year one').waitFor();
+    expect(await page.locator('[data-model]').count() === 3, 'three options expected');
+    await shot('bill-to-proposal-compare');
+    await page.locator('[data-model="epc"]').click();
+    await page.getByRole('button', { name: /Continue with Rooftop EPC/ }).click();
+    await page.getByLabel('Customer name').fill('Shree Ganesh Textiles');
+    await page.getByLabel('Mobile (10 digits)').fill('9876543210');
+    await page.getByLabel('City', { exact: true }).fill('Surat');
+    await page.getByLabel(/The customer asked for this proposal/).check();
+    await page.getByRole('button', { name: 'Create proposal' }).click();
+    await page.waitForURL(/\/solar\/quotes\/[0-9a-f-]{36}/);
+    await page.getByText('Shree Ganesh Textiles').first().waitFor();
+  },
+});
+
 // Unite Solar microsite: overview (join cards, live rate-card estimate, real dashboard), join as a partner, get solar.
 suites.push({
   name: 'Unite Solar · overview, rate-card estimate, join as partner, get solar options',

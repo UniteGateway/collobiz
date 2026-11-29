@@ -4,6 +4,12 @@ All notable changes to COLLABIZ. Format: [Keep a Changelog](https://keepachangel
 
 ## [Unreleased]
 
+### WhatsApp Collab, Trust Score, Bill to proposal
+- Trust Score (`/trust`): one explainable 0–100 score per business from records on COLLABIZ (identity, delivery, payment, agreements, reviews, tenure, disputes), tips to raise it, daily history; badges on Finder offers and for programme managers; not a credit rating
+- WhatsApp Collab (`/profile/whatsapp`): link a number with a one-time code; find collaborations, see explained matches, apply with consent, track applications and see the trust score from WhatsApp — same rules as the web; signed Meta webhook, STOP/START, message log, in-browser preview; sends only when the Cloud API is configured
+- Bill to proposal (`/solar/proposal`): photo/PDF bill (photos read by the configured AI model, marked and checked), kit/EPC/PPA side by side from the rate card with a suggested option, then the proposal
+- Single-server deployment: `infra/pilot/setup.sh`, `database/`, Docker build fix, `docs/deploy-single-server.md`
+
 ### Smart Collab Finder and Unite Solar microsite
 - `/collab` is now the Smart Collab Finder: what you do (23 types), why (18 goals), what you have (19 resources with optional details), free text with dictation; results update as you choose and explain every match; saved, versioned searches with alerts; My applications (see docs/collab-finder.md)
 - Two-layer matching: deterministic eligibility on the member's own selections, then fit points with reasons; text (keyword rules or a configured AI model) only widens ranking; live Business Offers with the same visibility rules

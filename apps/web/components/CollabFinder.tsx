@@ -13,6 +13,7 @@ import { Alert, Button, ButtonLink, Checkbox, Dialog, EmptyState, Icon, Skeleton
 import { api } from '@/lib/api';
 import { useQuery } from '@/lib/hooks';
 import { photo } from '@/lib/photos';
+import { TrustBadge, type TrustBadgeData } from '@/components/TrustBadge';
 
 type Details = Record<string, Record<string, string | number>>;
 interface Sel { businessTypes: string[]; goals: string[]; resources: string[]; details: Details; note: string; state: string }
@@ -25,7 +26,7 @@ export interface FinderProgram {
   points?: number; fit?: 'strong' | 'good' | 'possible' | 'none'; fitLabel?: string; reasons?: Reason[]; eligible?: boolean; actionable?: boolean; blockers?: string[]; missing?: string[];
   application?: { id: string; code: string; status: string; statusLabel: string } | null; alternative?: { code: string; title: string } | null;
 }
-interface Offer { id: string; code: string; title: string; summary: string; category: string; sector: string; city: string | null; region: string | null; publisher: string; regulated: boolean; points: number; fit: string; reasons: Reason[]; href: string }
+interface Offer { id: string; code: string; title: string; summary: string; category: string; sector: string; city: string | null; region: string | null; publisher: string; regulated: boolean; points: number; fit: string; reasons: Reason[]; href: string; trust?: TrustBadgeData | null }
 interface Result { programs: FinderProgram[]; offers: Offer[]; inferred: { labels: string[]; engine: string }; saved: boolean; note: string; run?: { id: string; engine: string; intentVersion: number } }
 interface Profile { org: { name: string | null; city: string | null; verified: boolean }; state: string | null; intent: (Omit<Sel, 'note' | 'state'> & { id: string; note: string | null; state: string | null; version: number }) | null; suggested: { businessTypes: string[]; goals: string[]; resources: string[]; source: string[] }; missing: string[] }
 interface App { id: string; code: string; status: string; statusLabel: string; program: { code: string; title: string; company: string; photo: string }; updatedAt: string; submittedAt: string | null }
@@ -121,6 +122,7 @@ export function CollabFinder() {
         </div>
         <ul className="cz-finder-hero-checks" aria-label="What you can find">
           {['Business growth', 'Energy savings', 'New markets', 'Trusted partners'].map((x) => <li key={x}><Icon name="success" size={16} />{x}</li>)}
+          <li><Link href="/profile/whatsapp" className="cz-finder-wa">Use Collab on WhatsApp →</Link></li>
         </ul>
       </section>
 
@@ -346,7 +348,7 @@ function OfferCard({ o }: { o: Offer }) {
       <div className="cz-finder-result-body">
         <div className="cz-finder-result-head"><h3><Link href={o.href}>{o.title}</Link></h3><span className="cz-finder-tag" data-tone="blue">{o.category}</span>{o.regulated && <span className="cz-finder-tag" data-tone="amber">Discovery only</span>}</div>
         <p className="cz-finder-result-sum">{o.summary}</p>
-        <p className="cz-muted" style={{ fontSize: 12.5, margin: 0 }}>{o.publisher} · {[o.city, o.region].filter(Boolean).join(', ') || o.sector}</p>
+        <p className="cz-muted cz-row" style={{ fontSize: 12.5, margin: 0, gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>{o.publisher} · {[o.city, o.region].filter(Boolean).join(', ') || o.sector}<TrustBadge t={o.trust} /></p>
         <ul className="cz-finder-reasons" aria-label="Why this matched">{o.reasons.map((r) => <li key={r.code}>✓ {r.text}</li>)}</ul>
       </div>
       <div className="cz-finder-result-act"><ButtonLink size="sm" variant="secondary" href={o.href}>View offer →</ButtonLink></div>

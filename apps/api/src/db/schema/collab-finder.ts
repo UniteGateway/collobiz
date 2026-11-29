@@ -121,3 +121,47 @@ export const collabApplicationEvents = pgTable('collab_application_events', {
   note: text('note'),
   createdAt: createdAt(),
 }, (t) => [index('collab_application_events_app_idx').on(t.applicationId, t.createdAt)]);
+
+// ------------------------------------------------------------------ Trust Score snapshots (one per organisation per day)
+export const trustScores = pgTable('trust_scores', {
+  id: id(),
+  orgId: uuid('org_id').notNull().references(() => organizations.id),
+  day: text('day').notNull(),
+  score: integer('score').notNull(), band: text('band').notNull(), confidence: text('confidence').notNull(),
+  components: jsonb('components').$type<{ key: string; points: number; max: number }[]>().notNull(),
+  computedAt: timestamp('computed_at', { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [uniqueIndex('trust_scores_org_day_uq').on(t.orgId, t.day)]);
+
+// ------------------------------------------------------------------ WhatsApp Collab
+/** A member's WhatsApp number, linked by sending a one-time code from that number (proves ownership). */
+export const waLinks = pgTable('wa_links', {
+  id: id(),
+  userId: uuid('user_id').notNull().references(() => users.id),
+  orgId: uuid('org_id').notNull().references(() => organizations.id),
+  phone: text('phone'),
+  linkCode: text('link_code'), linkCodeExpires: timestamp('link_code_expires', { withTimezone: true }),
+  linkedAt: timestamp('linked_at', { withTimezone: true }), optedOutAt: timestamp('opted_out_at', { withTimezone: true }),
+  createdAt: createdAt(), updatedAt: updatedAt(),
+}, (t) => [uniqueIndex('wa_links_user_uq').on(t.userId), uniqueIndex('wa_links_phone_uq').on(t.phone).where(sql`phone is not null`), index('wa_links_code_idx').on(t.linkCode)]);
+
+/** Conversation state per number (what was asked last and the answers so far). */
+export const waSessions = pgTable('wa_sessions', {
+  phone: text('phone').primaryKey(),
+  userId: uuid('user_id').references(() => users.id),
+  state: jsonb('state').$type<Record<string, unknown>>().notNull().default(sql`'{}'::jsonb`),
+  lastInboundAt: timestamp('last_inbound_at', { withTimezone: true }),
+  updatedAt: updatedAt(),
+});
+
+/** Every message in and out. Outbound rows say whether the provider accepted them or the provider is not connected. */
+export const waMessages = pgTable('wa_messages', {
+  id: id(),
+  phone: text('phone').notNull(),
+  userId: uuid('user_id').references(() => users.id),
+  direction: text('direction').notNull(), // in | out
+  body: text('body').notNull(),
+  providerMessageId: text('provider_message_id'),
+  status: text('status').notNull(), // received | sent | not_connected | failed | simulated
+  error: text('error'),
+  createdAt: createdAt(),
+}, (t) => [index('wa_messages_phone_idx').on(t.phone, t.createdAt), uniqueIndex('wa_messages_provider_uq').on(t.providerMessageId).where(sql`provider_message_id is not null and direction = 'in'`)]);

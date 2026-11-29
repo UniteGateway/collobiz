@@ -29,6 +29,16 @@ const Env = z.object({
   VAI_MODEL_DEEP: z.string().default('claude-sonnet-5-5'),
   VAI_PRICE_FAST_IN: z.coerce.number().default(0), VAI_PRICE_FAST_OUT: z.coerce.number().default(0),
   VAI_PRICE_DEEP_IN: z.coerce.number().default(0), VAI_PRICE_DEEP_OUT: z.coerce.number().default(0),
+  /** WhatsApp Business Cloud API (Meta). Messages are sent only when token and phone-number id are set; otherwise they are logged as not sent. */
+  WHATSAPP_TOKEN: z.string().optional(),
+  WHATSAPP_PHONE_NUMBER_ID: z.string().optional(),
+  /** App secret: verifies the X-Hub-Signature-256 header on incoming webhooks. Required for the webhook to accept messages. */
+  WHATSAPP_APP_SECRET: z.string().optional(),
+  /** Token you choose and enter in Meta's webhook settings (GET verification). */
+  WHATSAPP_VERIFY_TOKEN: z.string().optional(),
+  /** The business number members message, digits only with country code, e.g. 919876543210 — shown with link codes. */
+  WHATSAPP_BUSINESS_NUMBER: z.string().regex(/^\d{10,15}$/).optional(),
+  WHATSAPP_GRAPH_VERSION: z.string().default('v21.0'),
   /** Growth Desk outreach sending. Off until a separate marketing e-mail domain/service is configured; approved drafts wait. */
   GROWTH_SENDING_ENABLED: bool.default(false),
   /** Unite Industry Club operator shown in the Club terms. Defaults are Unite Group's published company details; confirm the contracting entity with counsel. */

@@ -93,6 +93,7 @@ export function QuoteCard() {
       </div>
       {est && <p className="cz-us-fine">{est.note}</p>}
       <ButtonLink href={next} variant="accent">Create quote →</ButtonLink>
+      <p className="cz-us-fine" style={{ marginTop: 8, justifyContent: 'center' }}>Have the customer’s bill? <Link href="/solar/proposal">Bill to proposal</Link> compares kit, EPC and PPA in one go.</p>
     </section>
   );
 }
@@ -124,7 +125,7 @@ export function DashboardCard() {
 }
 
 export function QuickActions() {
-  const items: [string, string, IconName][] = [['/solar/new', 'Build solar quote', 'documents'], ['/collab', 'Check opportunities', 'award'], ['/unite-solar/proposals', 'View my proposals', 'contracts'],
+  const items: [string, string, IconName][] = [['/solar/proposal', 'Bill to proposal', 'documents'], ['/collab', 'Check opportunities', 'award'], ['/unite-solar/proposals', 'View my proposals', 'contracts'],
     ['/solar/commission', 'My commissions', 'earnings'], ['/unite-solar/projects', 'Track projects', 'projects'], ['/support', 'Contact our team', 'help']];
   return (
     <section className="cz-card cz-us-quick" aria-label="Quick actions">

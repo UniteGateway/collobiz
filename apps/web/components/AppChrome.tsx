@@ -132,6 +132,8 @@ export function AccountMenu({ me, logout, switchOrg }: { me: Me; logout: () => v
         <Link role="menuitem" href="/profile"><Icon name="settings" size={16} />Profile &amp; settings</Link>
         <Link role="menuitem" href="/company/team"><Icon name="teams" size={16} />Company &amp; team</Link>
         <Link role="menuitem" href="/vault"><Icon name="documents" size={16} />Documents</Link>
+        <Link role="menuitem" href="/trust"><Icon name="verify" size={16} />Trust Score</Link>
+        <Link role="menuitem" href="/profile/whatsapp"><Icon name="messages" size={16} />Collab on WhatsApp</Link>
         <Link role="menuitem" href="/help"><Icon name="help" size={16} />Help &amp; support</Link>
         <button type="button" role="menuitem" onClick={logout}><Icon name="logout" size={16} />Sign out</button>
       </div>
