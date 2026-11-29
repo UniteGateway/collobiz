@@ -12,7 +12,7 @@
  */
 import { Body, ConflictException, Controller, ForbiddenException, Get, HttpCode, NotFoundException, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
-import { and, desc, eq, ilike, inArray, sql } from 'drizzle-orm';
+import { and, desc, eq, inArray, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import {
   disputeText, marketsLabel, CLUB_BRAND_OPTIONS, CLUB_POWER_NEEDS, CLUB_POWER_STATUS, CLUB_PRODUCT_STATUS, ClubPowerRequestSchema, ClubPowerStatusSchema, ClubProductSchema, ClubReviewSchema, sectorName, type SectorCode,
@@ -20,7 +20,7 @@ import {
 import { PT_CONTRIBUTION_KINDS, PT_INTERESTS, PT_SOURCES, type PtContributionKind, type PtInterest, type PtSource } from '@collabiz/types';
 import { ptContributions, ptEnergyNeeds, ptProfiles } from '../../db/schema';
 import { InjectDb, type Db } from '../../db/client';
-import { catalogItems, clubPowerRequests, clubProducts, collabJoinProfiles, groupCompanies, memberships, notifications, organizations } from '../../db/schema';
+import { catalogItems, clubPowerRequests, clubProducts, collabJoinProfiles, memberships, notifications, organizations } from '../../db/schema';
 import { body } from '../../common/http';
 import { Ctx, Public, RequireOrg, type RequestContext } from '../../common/context';
 import { AuditService } from '../../common/audit.service';

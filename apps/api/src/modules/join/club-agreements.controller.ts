@@ -30,7 +30,6 @@ import { config } from '../../config';
 
 type Template = typeof agreementTemplates.$inferSelect;
 const superAdmin = (ctx: RequestContext) => ctx.platformRoles.includes('super_admin');
-const money = (minor: number | null, cur: string) => (minor == null ? 'Not stated' : `${cur} ${(minor / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}`);
 
 @Injectable()
 export class ClubLegalService implements OnModuleInit {

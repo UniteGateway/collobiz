@@ -265,19 +265,19 @@ const DISCOMS: [RegExp, string][] = [
 const num = (s: string) => Number(s.replace(/,/g, ''));
 /** Reads the key numbers from the text of an Indian electricity bill. Every field is optional; the person confirms before quoting. */
 export function readBill(text: string): BillExtract {
-  const t = text.replace(/ /g, ' ').replace(/[ \t]+/g, ' ');
+  const t = text.replace(/\u00a0/g, ' ').replace(/[ \t]+/g, ' ');
   const found: string[] = [];
   const pick = (res: RegExp[]) => { for (const r of res) { const m = t.match(r); if (m) return m[1]; } return null; };
   const unitsS = pick([
-    /(?:Units?\s*Consumed|Total\s*Units|Billed\s*Units|Net\s*(?:Billed\s*)?Units|Consumption\s*\(?\s*kWh\s*\)?|Energy\s*Consumed)\s*[:\-]?\s*(?:\(kWh\)\s*)?([\d,]+(?:\.\d+)?)/i,
+    /(?:Units?\s*Consumed|Total\s*Units|Billed\s*Units|Net\s*(?:Billed\s*)?Units|Consumption\s*\(?\s*kWh\s*\)?|Energy\s*Consumed)\s*[:-]?\s*(?:\(kWh\)\s*)?([\d,]+(?:\.\d+)?)/i,
     /([\d,]+(?:\.\d+)?)\s*(?:kWh|Units)\b/i,
   ]);
   const amountS = pick([
-    /(?:Net\s*Amount\s*Payable|Total\s*Amount\s*(?:Due|Payable)|Amount\s*Payable|Bill\s*Amount|Current\s*Bill(?:\s*Amount)?|Total\s*Bill)\s*(?:\(?\s*(?:Rs\.?|INR|₹)\s*\)?)?\s*[:\-]?\s*(?:Rs\.?|INR|₹)?\s*([\d,]+(?:\.\d{1,2})?)/i,
+    /(?:Net\s*Amount\s*Payable|Total\s*Amount\s*(?:Due|Payable)|Amount\s*Payable|Bill\s*Amount|Current\s*Bill(?:\s*Amount)?|Total\s*Bill)\s*(?:\(?\s*(?:Rs\.?|INR|₹)\s*\)?)?\s*[:-]?\s*(?:Rs\.?|INR|₹)?\s*([\d,]+(?:\.\d{1,2})?)/i,
   ]);
-  const loadM = t.match(/(?:Sanctioned|Connected|Contract)\s*(?:Load|Demand)\s*[:\-]?\s*([\d.]+)\s*(kW|KW|kVA|KVA|HP)?/i);
-  const consumer = pick([/(?:Consumer|Account|Service|CA|Connection)\s*(?:No\.?|Number|ID)\s*[:\-]?\s*([A-Z0-9\/-]{5,20})/i]);
-  const period = t.match(/(\d{2})[\/.-](\d{2})[\/.-](\d{4})\s*(?:to|-|–)\s*(\d{2})[\/.-](\d{2})[\/.-](\d{4})/i);
+  const loadM = t.match(/(?:Sanctioned|Connected|Contract)\s*(?:Load|Demand)\s*[:-]?\s*([\d.]+)\s*(kW|KW|kVA|KVA|HP)?/i);
+  const consumer = pick([/(?:Consumer|Account|Service|CA|Connection)\s*(?:No\.?|Number|ID)\s*[:-]?\s*([A-Z0-9/-]{5,20})/i]);
+  const period = t.match(/(\d{2})[/.-](\d{2})[/.-](\d{4})\s*(?:to|-|–)\s*(\d{2})[/.-](\d{2})[/.-](\d{4})/i);
   const biMonthly = /bi-?monthly/i.test(t);
   let months = biMonthly ? 2 : 1;
   if (period) {

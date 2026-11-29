@@ -6,7 +6,7 @@
  * approvals and agent runs inside the room. Binding agreements, money, purchase orders and material public claims always need
  * a human approval record. Numbers come from the deterministic engines in @collabiz/types.
  */
-import { BadRequestException, Body, ConflictException, Controller, ForbiddenException, Get, HttpCode, Module, NotFoundException, Param, ParseUUIDPipe, Post, Put, Query } from '@nestjs/common';
+import { BadRequestException, Body, ConflictException, Controller, ForbiddenException, Get, HttpCode, Module, NotFoundException, Param, ParseUUIDPipe, Post, Put } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { and, desc, eq, gte, inArray, ne, or, sql } from 'drizzle-orm';

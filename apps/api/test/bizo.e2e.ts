@@ -19,7 +19,7 @@ describe('BIZO integration', () => {
     const r = await api(app).get('/v1/bizo/export.csv').set(auth(t.asha)).expect(200);
     expect(r.headers['content-type']).toMatch(/text\/csv/);
     expect(r.headers['content-disposition']).toMatch(/collabiz-customers-for-bizo-\d{4}-\d{2}-\d{2}\.csv/);
-    const text = r.text.replace(/^﻿/, '');
+    const text = r.text.replace(/^\uFEFF/, '');
     expect(text.split('\r\n')[0]).toBe('Company,Contact Name,Email,Phone,City,Country,Tax ID,Source,Notes');
     expect(text).toContain('BIZO test Agro Exports,Kiran Rao,kiran@agro.example,+91 98480 11111,Guntur,IN');
     expect(text).not.toContain('hidden@private.example'); expect(text).not.toContain('Hidden Person');

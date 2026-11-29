@@ -23,7 +23,6 @@ import {
   DEFAULT_SOLAR_CONFIG, SOLAR_MODELS, SOLAR_QUOTE_NEXT, SOLAR_QUOTE_STATUSES, SOLAR_SYSTEMS, SolarKitSchema, SolarProductLeadSchema, SolarQuoteSchema, SolarReferralSchema, SolarSiteSchema,
   epcRateFor, phone10, pickKit, quoteSolar, readBill, recommendKw, type SolarConfig, type SolarKitLike,
 } from '@collabiz/types';
-import { config as appConfig } from '../../config';
 import { InjectDb, type Db } from '../../db/client';
 import {
   bankProfiles, commissionAgreements, commissionEntries, commissionPolicies, groupCompanies, memberships, notifications, organizations, solarBills, solarConfigs, solarKits, solarQuotes,
