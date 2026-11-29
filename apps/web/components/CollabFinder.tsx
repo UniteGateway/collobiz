@@ -106,6 +106,7 @@ export function CollabFinder() {
 
   const rec = useMemo(() => (result?.programs ?? []).filter((p) => p.fit && p.fit !== 'none'), [result]);
   const found = rec.filter((p) => p.eligible).length + (result?.offers.length ?? 0);
+  const best = rec.filter((p) => p.eligible && p.actionable && (p.fit === 'strong' || p.fit === 'good')).length;
   const showEnergy = sel.goals.some((g) => (ENERGY_GOALS as readonly string[]).includes(g));
 
   return (
@@ -161,7 +162,7 @@ export function CollabFinder() {
             </header>
             <div className="cz-finder-summary" role="status">
               <Icon name="verify" size={26} />
-              <span>{!result ? 'Loading collaboration options…' : nothing ? 'Popular collaboration options. Choose what you do to see your matches.' : found ? <>We found <strong>{found}</strong> collaboration option{found === 1 ? '' : 's'} that fit your business.</> : 'Nothing fits yet — try another goal or resource, or see all options.'}</span>
+              <span>{!result ? 'Loading collaboration options…' : nothing ? 'Popular collaboration options. Choose what you do to see your matches.' : found ? <>We found <strong>{best || found}</strong> {best ? 'high-potential ' : ''}collaboration option{(best || found) === 1 ? '' : 's'} for your business{best && found > best ? <> — plus {found - best} more to explore</> : null}.</> : 'Nothing fits yet — try another goal or resource, or see all options.'}</span>
             </div>
             {result?.inferred.labels.length ? <p className="cz-finder-hint">From your description we also read: {result.inferred.labels.join(', ')} {result.inferred.engine === 'rules+ai' ? '(AI-assisted)' : '(keyword rules)'} — these add ranking only; requirements use your selections.</p> : null}
             <div className="cz-finder-tabs" role="tablist" aria-label="Results">

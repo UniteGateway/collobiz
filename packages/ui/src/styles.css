@@ -4134,3 +4134,9 @@ a.pt-widget:hover { border-color: #C9D6EA; }
   .cz-us-power-card { grid-template-columns: 1fr; } .cz-us-power-card img { width: 100%; height: 140px; min-height: 0; }
 }
 @media (max-width: 460px) { .cz-us-opp-grid, .cz-us-quick-grid { grid-template-columns: 1fr; } }
+/* Tablet (861–1024 px): the sidebar is a drawer there too — hidden until opened. */
+@media (max-width: 1024px) {
+  .cz-sidebar:not([data-open="true"]), .cz-sidebar[class]:not([data-open="true"]) { transform: translateX(-105%); visibility: hidden; box-shadow: none !important; transition: transform .22s var(--cz-ease), visibility 0s .22s; }
+  .cz-sidebar[data-open="true"] { transform: none; visibility: visible; transition: transform .22s var(--cz-ease); }
+}
+.cz-us-role:has(.cz-us-rec) { padding-top: 28px; }
