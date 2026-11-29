@@ -4,8 +4,7 @@
 **Method:** read-only browser crawl (`scripts/e2e-mega.mjs`-style, nothing submitted, not signed in). Every link on both
 home pages (63 paths) was opened on www.collabiz.co and on this branch (production build, demo database), recording
 status, heading, image count, amount of text, header and footer.
-**Not compared:** signed-in pages. Signing in to the live site with the demo account was not authorised in this
-session; the 18 Nov comparison below covers them.
+Signed-in pages: see the section below (same day, approved by the owner).
 
 ### Summary
 The live site runs an **older build of this codebase**: same page designs and the same demo data. Every public page
@@ -45,6 +44,42 @@ introduction-to-payment steps, platform guarantees and "Not sure where to start?
 ### Defect found by the comparison and fixed here
 - `/registry` is the internal developer screen list. It had been linked from the new menu as "Business registry";
   the link has been removed. It is still reachable by URL on both sites and should be hidden in production.
+
+## 29 Nov 2026: signed-in pages
+**Method:** signed in on both sites and opened every link in the menu (133 paths). Read-only: nothing was submitted
+apart from the sign-in. The old demo partner (Asha Patil, Volt EPC) is **deactivated on the live site** ("This account
+is not active"), so the live site was entered with its own public **Demo account** button (Sunrise Traders); this branch
+used Asha Patil (Volt EPC). The sample companies and figures therefore differ.
+
+| | Live (Demo Account · Sunrise Traders) | This branch (Asha Patil · Volt EPC) |
+|---|---|---|
+| Menu links | 48 | 129 (sidebar with expandable sub-pages + mega-menu bar) |
+| Pages that open on both | 110 | 110 |
+| Only here (404 on live) | — | 23: COMEARN (5), Venture AI (4), POWERTRADE (6), Industry Club board, products, power and agreements, Sell Unite products (`/dealer`), Unite Club (`/my-club`), BIZO, U meet |
+| Only on live | — | none (live menu links to `/company/team`, `/leads/new`, `/ventures/roofz`, `/xchange`; all exist here) |
+
+### Where the live site is ahead (design)
+- **Signed-in layout:** slim icon-only sidebar, a search bar across the top ("Search for partners, projects, offers,
+  businesses…"), an **AI Assistant** button, an apps-grid button and an account menu. This branch has the full
+  text sidebar and the new mega-menu bar.
+- **Dashboard:** "Turn Resources into Real Business." hero with **Post What I Have** / **Find What I Need**, ten
+  module tiles (COLLAB, Business Offers, Launch, Franchise, Solar & Green Energy, Projects & Tenders, XCHANGE,
+  Investments & JV, ROOFZ, More), four stat cards, a **My Action Plan – This Week** panel and **Featured
+  Opportunities** as photo cards.
+- **Collab start page:** three pathway cards (find a collaboration / explore business offers / start a business),
+  a **collaboration journey** stepper with counts, and side-by-side **What I have / What I need** lists.
+- Headings use sentence case ("Business offers"); this branch uses Title Case on older screens.
+- Two routes are simplified on live: `/collab/workspace` → `/collab/requests`, `/energy/mine` → `/business-offers/mine`.
+
+### Same on both
+Opportunities, Energy marketplace, Earnings, ACTION OS, Tenders, Projects, Leads & CRM, Trading/XCHANGE, Unite Solar,
+Franchise and the other shared pages use the same designs; differences are the demo data.
+
+### Suggested next steps
+1. Port the live dashboard, Collab start page and icon-rail layout (top search, AI Assistant, apps grid) into this
+   branch — the live source is not on GitHub, so they would be rebuilt from the live screens.
+2. Switch remaining Title Case headings to sentence case.
+3. Reactivate the Asha Patil demo account on the live site (or document the Demo account) so tests and demos match.
 
 ## 18 Nov 2026: signed-in pages (previous comparison)
 Signed in on the live site as the demo account Asha Patil (Volt EPC) and opened all 77 menu links. The 14 modules the
