@@ -1,43 +1,55 @@
-# www.collabiz.co vs this repository (branch `claude/collabiz-platform-build`) — 18 Nov 2026
+# www.collabiz.co vs this repository (branch `claude/collabiz-platform-build`)
 
-Method: signed in on www.collabiz.co with the demo account **Asha Patil (Volt EPC)**, opened every link in her menu
-(77 links, 73 pages captured — see `collabiz-co-live-screens.pdf` delivered with this report) and compared the routes and
-page content with this repository.
+## 29 Nov 2026: public pages
+**Method:** read-only browser crawl (`scripts/e2e-mega.mjs`-style, nothing submitted, not signed in). Every link on both
+home pages (63 paths) was opened on www.collabiz.co and on this branch (production build, demo database), recording
+status, heading, image count, amount of text, header and footer.
+**Not compared:** signed-in pages. Signing in to the live site with the demo account was not authorised in this
+session; the 18 Nov comparison below covers them.
 
-## Finding
-The live site is built from a **newer version of this same codebase**: it already contains everything in this branch
-(ACTION OS notice board, Collab, Business Offers, Powertek, Unite Solar, Invest together, Community, etc. with the same
-demo data) **plus the modules below that this branch does not have**. This branch's `main` holds only an initial
-commit, so the live site's source is elsewhere (another repository or branch).
+### Summary
+The live site runs an **older build of this codebase**: same page designs and the same demo data. Every public page
+on the live site exists here. This branch has more pages, a redesigned header and footer, and more imagery. The one
+area where the live site has more is the **home page**, which still carries the long version (13 sections) that was
+deliberately shortened here on request ("Simplify site").
 
-## Rebuilt in this branch (the live source is not on GitHub)
-| Module | Routes here | Verified by |
+### Pages on this branch that are missing on the live site (404 there)
+`/start` (choose your path), `/partner-with-unite` (dealer / channel partner programme), `/club`, `/club/terms`,
+`/club/legal` (Unite Industry Club), `/join` (join as any industry), `/unite-club`, `/umeet`.
+
+### Unite business pages
+- 33 business pages match the live site (same heading and content), mostly with slightly more text here.
+- **Empty on the live site, complete here:** Sunora Paints, UNIECO, Unite Carpets, Unite Cement, Unite Furniture,
+  Unite Ply, Unite Steel.
+- **Empty on both** (listed as Unite businesses but no product record yet): Green Wallet, Unite Digital Bank. These
+  were removed from this branch's menu; they need content before they are linked again.
+
+### Header, footer, inner pages
+| | Live site | This branch |
 |---|---|---|
-| **Unite Green Park — energy marketplace** | `/energy`, `/energy/map`, `/energy/register`, `/energy/calculator`, `/energy/traders`, `/energy/mine`, `/energy/listings/:id`; admin `/energy` | `energy.e2e.ts`, types `energy.test.ts`, browser suite "Unite Green Park" |
-| **Launch** | `/launch`, `/launch/plans`, `/launch/plans/:id` | `collab-ops.e2e.ts`, types `collab-ops.test.ts`, browser suite "Launch, Capacity, …" |
-| **Capacity calendar** | `/capacity`, `/capacity/calendar`, `/capacity/mine` | same; never double-books (free units checked per day on accept) |
-| **Micro-contracts** | `/micro`, `/micro/new`, `/micro/mine`, `/micro/:id` | same; open → assigned → submitted → accepted → paid → receipt confirmed |
-| **Demand pools** | `/pools`, `/pools/new`, `/pools/mine`, `/pools/:id` | same; suppliers see totals only, learn a buyer's name only when it accepts their quote |
-| **Commit** | `/commit`, `/commit/new`, `/commit/:id` | same; binding only when all pledges and independently verified conditions are in before the deadline |
-| **Proof — performance passport** | `/proof` | `trust-finance.e2e.ts`, types `trust-finance.test.ts`; counts only both-side-confirmed records |
-| **Business QR** | `/business-qr`, public `/b/:token` | same; opt-in public link shows level and counts only, stops working when sharing is turned off |
-| **Invoices & P&L** | `/finance/pnl`, `/finance/credit-notes` | same; credit notes capped at what is left on the invoice, refunds count only when paid, expenses recorded |
-| **Collab sub-pages** | `/collab/matches`, `/collab/requests`, `/collab/programs` | browser suite "Proof, Business QR, …"; programmes open only after a staff-recorded approval, watchers are notified |
-| **Home additions** | `/dashboard` | intent box (rules tested in `collab-ops.test.ts`) and "Get set up" checklist read from real records |
-| **Landing "Three ways in"** | `/` | Collab, Business Offers, Unite Green Park |
+| Header | 9 plain text links (About … Contact) | 5 full-width mega menus with photo/logo thumbnails (41 links); phone accordion |
+| Signed-in navigation | Sidebar only | Sidebar plus a full-width mega-menu bar (7 menus, 42 links) |
+| Footer | 3 columns, 13 links | Logo strip (12 Unite businesses), 4–5 columns, 35 links, social links set by admins, "Your account" column when signed in |
+| Inner pages (About, How it works, Membership, Catalogue, Contact, Success stories, Opportunities, Store…) | Text pages, no images | Photo hero or photo band with breadcrumbs on every one |
+| Catalogue | No images | 52 product images |
 
-Launch, Capacity, Micro-contracts, Commit and Green Park feed ACTION OS (booking requests, work to review/pay/deliver, pledges and conditions to verify, energy introductions).
-Demo rows are flagged and labelled as sample data.
+### Home page: live sections not on this branch
+The live home has a **live counters strip** (verified partners, Unite Group companies, live business offers, MW of
+renewable capacity listed, open pipeline value) and these sections: "One place to find business, work together and
+get paid", "Three ways in", "What can we build together?", "From what you have to what you earn", "Everything your
+business needs" (11 feature tiles), "Four ways business flows", "Built for the businesses that build India"
+(6 industries), "Where partners are winning work", "Companies you can work with", "Bring your capability".
+This branch keeps the shorter home: four paths (buy / sell / grow / earn), 45 Unite businesses, Unite brand products,
+introduction-to-payment steps, platform guarantees and "Not sure where to start?".
 
-## In the live site, still missing here
-None of the 14 modules found on 18 Nov 2026. Still to check against the live site: the public landing's
-"What can we build together?" hero examples, its 8-step journey and live counters including MW listed.
+### Defect found by the comparison and fixed here
+- `/registry` is the internal developer screen list. It had been linked from the new menu as "Business registry";
+  the link has been removed. It is still reachable by URL on both sites and should be hidden in production.
 
-## In this branch, not seen on the live site
-Real photography (heroes, programme tiles, landing industries, sign-in), the Home **Energy desk** charts, the live
-**business-news** panel, the Unite **app pages with logos** (incl. BIZO), the Unite Power Lab pages added on 16 Nov
-(voltage, open access, interstate, finance, reports, automation, settings), collab follow-ups (Unite first look,
-invitations, expiry reminders) — to be confirmed against the live source.
-
-## Next step
-Compare again with the live site once it is updated, and fill any newly found gaps here.
+## 18 Nov 2026: signed-in pages (previous comparison)
+Signed in on the live site as the demo account Asha Patil (Volt EPC) and opened all 77 menu links. The 14 modules the
+live site had and this branch lacked (Unite Green Park, Launch, Capacity, Micro-contracts, Demand pools, Commit,
+Proof passport, Business QR, Invoices & P&L, Collab matches/requests/programmes, Home intent box and checklist,
+landing "Three ways in") were rebuilt here and verified by tests. Everything added here since (COMEARN, Venture AI,
+POWERTRADE, GO EB5, Industry Club, Unite Club, Powertek, Unite Solar franchise, signed-in mega menus) postdates the
+live build.

@@ -26,7 +26,7 @@ export const PUBLIC_MENUS: MegaMenuDef[] = [
     feature: { href: '/businesses', title: 'Every Unite business in one place', text: 'Energy, property, commerce, learning and media — buy, sell or partner with any of them.', image: 'energy-wind-solar', cta: 'Browse all businesses' },
     columns: [
       { title: 'Energy & solar', links: [biz('sunx', 'SunX', 'Rooftop solar for homes'), biz('sungate', 'SUNGATE', 'Solar for businesses'), biz('roofz', 'ROOFZ', 'Roofs and rooftop solar'), biz('unite-powertek', 'Unite Powertek', 'Power and solar products'), biz('ev-saathi', 'EV Saathi', 'Electric mobility'), biz('solar-village-mission', 'Solar Village Mission', 'Solar for villages')] },
-      { title: 'Commerce & money', links: [biz('bizo', 'BIZO', 'Business operating app'), biz('nano-bazar', 'Nano Bazar', 'Neighbourhood commerce'), biz('prizo', 'Prizo', 'Rewards and offers'), biz('green-wallet', 'Green Wallet', 'Green savings'), biz('99offers', '99offers', 'Deals marketplace'), biz('unite-digital-bank', 'Unite Digital Bank', 'Digital banking')] },
+      { title: 'Commerce & money', links: [biz('bizo', 'BIZO', 'Business operating app'), biz('nano-bazar', 'Nano Bazar', 'Neighbourhood commerce'), biz('prizo', 'Prizo', 'Rewards and offers'), biz('prodeal', 'ProDeal', 'Business deals'), biz('99offers', '99offers', 'Deals marketplace'), biz('zuppo', 'ZUPPO', 'Delivery and logistics')] },
       { title: 'Life, learning & media', links: [biz('unite-learning', 'Unite Learning', 'Courses and skills'), biz('ai-teacher', 'AI Teacher', 'AI tutoring'), biz('u-meet', 'U meet', 'Meetings and events'), biz('vidplay', 'VidPlay', 'Video platform'), biz('real-bricks', 'Real Bricks', 'Property'), biz('withme', 'WithMe', 'Community app')] },
     ],
     more: [{ href: '/group-companies', label: 'Unite Group companies' }, { href: '/catalogue', label: 'Catalogue' }, { href: '/store', label: 'Store' }, { href: '/businesses', label: 'All businesses' }],
@@ -79,7 +79,6 @@ export const PUBLIC_MENUS: MegaMenuDef[] = [
       { title: 'Find work', links: [
         { href: '/opportunities/public', label: 'Opportunities', desc: 'Projects and requirements', thumb: 'build-engineers' },
         { href: '/rfq/new', label: 'Post a requirement', desc: 'Get quotes from verified partners', thumb: 'person-laptop' },
-        { href: '/registry', label: 'Business registry', desc: 'Verified companies', thumb: 'office-open' },
       ] },
       { title: 'Buy', links: [
         { href: '/catalogue', label: 'Catalogue', desc: 'Products and services', thumb: 'trade-warehouse' },

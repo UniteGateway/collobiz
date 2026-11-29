@@ -8,6 +8,7 @@ import { webLogin } from './e2e-suites.mjs';
 
 const WEB = process.argv[2] ?? 'http://localhost:3000';
 const SHOTS = process.argv[3];
+const API = process.env.API_URL ?? 'http://localhost:4000';
 const results = [];
 const check = (ok, name) => { results.push([ok, name]); if (!ok) throw new Error(`FAILED: ${name}`); };
 const shot = async (page, n) => SHOTS && page.screenshot({ path: `${SHOTS}/mega-${n}.png` });
@@ -43,8 +44,16 @@ async function checkMenus(page, label) {
   }
   // Every menu link opens a real page.
   const bad = [];
-  for (const h of hrefs) { const r = await page.request.get(WEB + h, { maxRedirects: 5 }); if (r.status() >= 400) bad.push(`${h} → ${r.status()}`); }
-  check(bad.length === 0, `${label}: all ${hrefs.size} menu links open a page${bad.length ? ` (${bad.join(', ')})` : ''}`);
+  // Every menu link opens a real page with content (a heading), not an empty shell.
+  const probe = await page.context().newPage();
+  for (const h of hrefs) {
+    const r = await probe.goto(WEB + h, { waitUntil: 'domcontentloaded' });
+    if (!r || r.status() >= 400) { bad.push(`${h} → ${r?.status()}`); continue; }
+    const ok = await probe.waitForFunction(() => (document.querySelector('h1')?.textContent ?? '').trim().length > 1, null, { timeout: 15000 }).then(() => true, () => false);
+    if (!ok) bad.push(`${h} → no heading`);
+  }
+  await probe.close();
+  check(bad.length === 0, `${label}: all ${hrefs.size} menu links open a page with content${bad.length ? ` (${bad.join(', ')})` : ''}`);
   return hrefs;
 }
 
@@ -53,8 +62,10 @@ async function checkFooter(page, label, signedIn) {
   await foot.scrollIntoViewIfNeeded();
   await waitImages(page, '.cz-bigfoot-brands img');
   check((await foot.locator('.cz-bigfoot-brands img').count()) === 12 && await imagesLoaded(foot.locator('.cz-bigfoot-brands img')), `${label}: footer shows 12 Unite business logos`);
+  // Social icons mirror what admins set in Admin → Website content — never placeholder links.
+  const set = Object.values((await (await page.request.get(API + '/v1/public/site')).json()).social ?? {}).filter(Boolean).length;
   const social = await foot.locator('[data-social] a').count();
-  check(social > 0, `${label}: footer shows social media links (${social})`);
+  check(social === set, `${label}: footer shows the ${set} social link(s) admins have set`);
   check((await foot.getByRole('navigation', { name: 'Your account' }).count()) === (signedIn ? 1 : 0), `${label}: footer ${signedIn ? 'adds' : 'hides'} the "Your account" column`);
   await shot(page, `${label}-footer`);
 }
@@ -77,7 +88,7 @@ try {
   await page.waitForURL(/\/about$/);
   check(await page.locator('.cz-mm-panel').count() === 0, 'public: picking a link navigates and closes the menu');
   await checkFooter(page, 'public', false);
-  for (const [path, crumb] of [['/club/terms', 'Terms'], ['/verify-certificate', 'Verify a certificate'], ['/registry', 'Business registry'], ['/store/offers', 'Offers']]) {
+  for (const [path, crumb] of [['/club/terms', 'Terms'], ['/verify-certificate', 'Verify a certificate'], ['/store/offers', 'Offers']]) {
     await page.goto(WEB + path);
     const band = page.locator('[data-pathband]');
     await band.waitFor();

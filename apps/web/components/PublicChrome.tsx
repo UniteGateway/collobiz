@@ -34,7 +34,7 @@ export function PublicHeader() {
 
 /** Unite business logos along the top of the footer (each links to the business page). */
 const FOOT_BRANDS: [string, string][] = [['sunx', 'SunX'], ['sungate', 'SUNGATE'], ['roofz', 'ROOFZ'], ['unite-powertek', 'Unite Powertek'], ['bizo', 'BIZO'], ['nano-bazar', 'Nano Bazar'],
-  ['unite-learning', 'Unite Learning'], ['u-meet', 'U meet'], ['real-bricks', 'Real Bricks'], ['ev-saathi', 'EV Saathi'], ['green-wallet', 'Green Wallet'], ['vidplay', 'VidPlay']];
+  ['unite-learning', 'Unite Learning'], ['u-meet', 'U meet'], ['real-bricks', 'Real Bricks'], ['ev-saathi', 'EV Saathi'], ['unieco', 'UNIECO'], ['vidplay', 'VidPlay']];
 
 /** Large footer on every page, before and after sign-in. Social icons show the links Unite admins set (Admin → Website content). */
 export function SiteFooter() {
@@ -86,7 +86,6 @@ const BANDS: [string, string, [string, string][]][] = [
   ['/club/m', 'industry-engineer', [['/club', 'Industry Club'], ['', 'Member']]],
   ['/catalogue/', 'trade-warehouse', [['/catalogue', 'Catalogue'], ['', 'Product']]],
   ['/rfq/new', 'person-laptop', [['/opportunities/public', 'Opportunities'], ['', 'Post a requirement']]],
-  ['/registry', 'office-open', [['', 'Business registry']]],
   ['/store/offers', 'unieco-packs', [['/store', 'Store'], ['', 'Offers']]],
   ['/verify-certificate', 'deal-signing', [['', 'Verify a certificate']]],
   ['/refer', 'team-handshake', [['', 'Referral']]],
