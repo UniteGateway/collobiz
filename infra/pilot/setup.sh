@@ -13,15 +13,18 @@
 #   5. builds and starts API, web, admin and Caddy (automatic HTTPS from Let's Encrypt)
 # Before running: point DNS A records for both domains at this server and open ports 80 and 443.
 # --skip-build uses images already built on this machine (tags collabiz-pilot-api, -web, -admin).
+# --api-only --api api.example.com: website and admin run on Vercel (docs/deploy-vercel.md); this server runs only
+#   PostgreSQL, Redis, the API and HTTPS for api.example.com. --web/--admin are then the Vercel domains.
 # E-mail (sign-in codes, invitations) needs an SMTP account: pass --smtp 'smtps://user:pass@host:465' or edit pilot.env.
 set -euo pipefail
 cd "$(dirname "$0")"
-WEB=""; ADMIN=""; EMAIL=""; DEMO=0; BUILD="--build"; SMTP=""; FROM=""; ALLOW="0.0.0.0/0 ::/0"
+WEB=""; ADMIN=""; EMAIL=""; DEMO=0; APIONLY=0; API=""; BUILD="--build"; SMTP=""; FROM=""; ALLOW="0.0.0.0/0 ::/0"
 while [ $# -gt 0 ]; do case "$1" in
   --web) WEB="$2"; shift 2;; --admin) ADMIN="$2"; shift 2;; --email) EMAIL="$2"; shift 2;;
   --smtp) SMTP="$2"; shift 2;; --mail-from) FROM="$2"; shift 2;; --admin-ips) ALLOW="$2"; shift 2;;
-  --demo) DEMO=1; shift;; --skip-build) BUILD="--no-build"; shift;; *) echo "Unknown option $1"; exit 2;; esac; done
-COMPOSE="docker compose -f docker-compose.pilot.yml --env-file pilot.env"
+  --demo) DEMO=1; shift;; --api-only) APIONLY=1; shift;; --api) API="$2"; shift 2;; --skip-build) BUILD="--no-build"; shift;; *) echo "Unknown option $1"; exit 2;; esac; done
+FILE=docker-compose.pilot.yml; [ "$APIONLY" = 1 ] && FILE=docker-compose.api.yml
+COMPOSE="docker compose -f $FILE --env-file pilot.env"
 say() { printf '\n\033[1;32m==> %s\033[0m\n' "$*"; }
 
 if ! command -v docker >/dev/null 2>&1; then
@@ -32,6 +35,7 @@ docker compose version >/dev/null
 
 if [ ! -f pilot.env ]; then
   [ -n "$WEB" ] && [ -n "$ADMIN" ] && [ -n "$EMAIL" ] || { echo "First run needs --web, --admin and --email"; exit 2; }
+  [ "$APIONLY" = 0 ] || [ -n "$API" ] || { echo "--api-only needs --api <api domain>"; exit 2; }
   say "Writing pilot.env with new secrets"
   r() { openssl rand -hex "${1:-32}"; }
   DOMAIN="${WEB#*.}"
@@ -42,6 +46,7 @@ if [ ! -f pilot.env ]; then
       -e "s|^SMTP_URL=.*|SMTP_URL=${SMTP:-smtps://CHANGE_ME:CHANGE_ME@smtp.example.com:465}|" \
       -e "s|^MAIL_FROM=.*|MAIL_FROM=${FROM:-COLLABIZ <no-reply@$DOMAIN>}|" \
       -e "s|^DEMO_MODE=.*|DEMO_MODE=$([ $DEMO = 1 ] && echo true || echo false)|" pilot.env.example > pilot.env
+  if [ "$APIONLY" = 1 ]; then printf 'API_DOMAIN=%s\nAPI_PROXY_SECRET=%s\n' "$API" "$(r)" >> pilot.env; fi
   chmod 600 pilot.env
   echo "Saved infra/pilot/pilot.env — back up FIELD_ENCRYPTION_KEY somewhere safe, away from database backups."
 fi
@@ -61,7 +66,7 @@ if [ "$DEMO" = 1 ]; then
   fi
 fi
 
-say "Building and starting API, web, admin and HTTPS (first build takes 5–15 minutes)"
+say "Building and starting $([ "$APIONLY" = 1 ] && echo 'the API' || echo 'API, web, admin') and HTTPS (first build takes 5–15 minutes)"
 $COMPOSE up -d $BUILD
 for i in $(seq 1 90); do
   [ "$($COMPOSE ps --format '{{.Health}}' api 2>/dev/null)" = "healthy" ] && break; sleep 5
@@ -70,6 +75,12 @@ $COMPOSE ps
 
 WEB_DOMAIN=$(grep "^WEB_DOMAIN=" pilot.env | cut -d= -f2-); ADMIN_DOMAIN=$(grep "^ADMIN_DOMAIN=" pilot.env | cut -d= -f2-)
 say "Done"
+if [ "$APIONLY" = 1 ]; then
+  echo "API:      https://$(grep '^API_DOMAIN=' pilot.env | cut -d= -f2-)  (answers only requests from your Vercel sites)"
+  echo "In both Vercel projects (website and admin) set:"
+  echo "  API_INTERNAL_URL=https://$(grep '^API_DOMAIN=' pilot.env | cut -d= -f2-)"
+  echo "  API_PROXY_SECRET=$(grep '^API_PROXY_SECRET=' pilot.env | cut -d= -f2-)"
+fi
 echo "Website:  https://$WEB_DOMAIN"
 echo "Admin:    https://$ADMIN_DOMAIN"
 if [ "$DEMO" = 1 ]; then
