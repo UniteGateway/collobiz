@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict xDa4hjkKnEzjR8iAe3GU7wynHZQVIt8zG1wC2aUlOgPE0aBdrd3wiixO7bdTWuY
+\restrict snai8VFxDlMl5w0rpVzFQ7HhbS1N9JldsDcz6Ik9aaSbSm1OSN9gWFI42zPWPSW
 
 -- Dumped from database version 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
 -- Dumped by pg_dump version 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
@@ -684,6 +684,19 @@ CREATE TABLE public.bids (
     version integer DEFAULT 1 NOT NULL,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+--
+-- Name: bie_digests; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.bie_digests (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    user_id uuid NOT NULL,
+    day text NOT NULL,
+    items integer DEFAULT 0 NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL
 );
 
 
@@ -6459,7 +6472,22 @@ CREATE TABLE public.web_items (
     last_seen_at timestamp with time zone DEFAULT now() NOT NULL,
     content_hash text NOT NULL,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
-    updated_at timestamp with time zone DEFAULT now() NOT NULL
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    categories text[] DEFAULT '{}'::text[] NOT NULL,
+    country text,
+    city text,
+    value_amount numeric,
+    value_currency text,
+    quantity text,
+    eligibility text,
+    contact_name text,
+    contact_email text,
+    contact_phone text,
+    documents jsonb DEFAULT '[]'::jsonb NOT NULL,
+    quality integer DEFAULT 0 NOT NULL,
+    quality_parts jsonb DEFAULT '{}'::jsonb NOT NULL,
+    verification text DEFAULT 'source_checked'::text NOT NULL,
+    last_checked_at timestamp with time zone DEFAULT now() NOT NULL
 );
 
 
@@ -6503,7 +6531,11 @@ CREATE TABLE public.web_sources (
     last_found integer,
     content_hash text,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
-    updated_at timestamp with time zone DEFAULT now() NOT NULL
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    agent text DEFAULT 'tender'::text NOT NULL,
+    reliability text DEFAULT 'official_portal'::text NOT NULL,
+    region text DEFAULT 'India'::text NOT NULL,
+    run_at_ist text DEFAULT '06:30'::text NOT NULL
 );
 
 
@@ -6727,6 +6759,7 @@ COPY drizzle.__drizzle_migrations (id, hash, created_at) FROM stdin;
 77	e4b270d79ed6a691355f936a214b46735f9852e9a252c0104e83b4464c6d3944	1795931945805
 78	e0fb29d9c0a1adc63094374b85c8bb8f12dee480c2146b9b16d76468a45feb6a	1795961495530
 79	d6af33e8f9a760783b283d1cc082df111c5b63088c7c64ab58430bac969a91e7	1795965053397
+112	f81dd39de63d4673abf56d051f3c0a8e45b1bbb4b0b9349427d07658724788b3	1795966975855
 \.
 
 
@@ -6943,6 +6976,14 @@ COPY public.bid_scores (id, bid_id, evaluator_user_id, kind, score, criteria, co
 --
 
 COPY public.bids (id, tender_id, organization_id, submitted_by, team_id, status, technical_enc, commercial_enc, sealed_hash, submitted_at, withdrawn_at, qualification_reason, version, created_at, updated_at) FROM stdin;
+\.
+
+
+--
+-- Data for Name: bie_digests; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+COPY public.bie_digests (id, user_id, day, items, created_at) FROM stdin;
 \.
 
 
@@ -9754,7 +9795,7 @@ COPY public.wa_sessions (phone, user_id, state, last_inbound_at, updated_at) FRO
 -- Data for Name: web_items; Type: TABLE DATA; Schema: public; Owner: -
 --
 
-COPY public.web_items (id, source_code, external_id, kind, title, summary, organisation, ref_no, url, published_on, closes_on, sector, goals, business_types, state, status, review_note, reviewed_by, reviewed_at, first_seen_at, last_seen_at, content_hash, created_at, updated_at) FROM stdin;
+COPY public.web_items (id, source_code, external_id, kind, title, summary, organisation, ref_no, url, published_on, closes_on, sector, goals, business_types, state, status, review_note, reviewed_by, reviewed_at, first_seen_at, last_seen_at, content_hash, created_at, updated_at, categories, country, city, value_amount, value_currency, quantity, eligibility, contact_name, contact_email, contact_phone, documents, quality, quality_parts, verification, last_checked_at) FROM stdin;
 \.
 
 
@@ -9770,7 +9811,7 @@ COPY public.web_runs (id, source_code, trigger, status, found, added, updated, e
 -- Data for Name: web_sources; Type: TABLE DATA; Schema: public; Owner: -
 --
 
-COPY public.web_sources (code, name, kind, url, homepage, enabled, auto_publish, approval_note, approved_by, approved_at, last_run_at, last_status, last_error, last_found, content_hash, created_at, updated_at) FROM stdin;
+COPY public.web_sources (code, name, kind, url, homepage, enabled, auto_publish, approval_note, approved_by, approved_at, last_run_at, last_status, last_error, last_found, content_hash, created_at, updated_at, agent, reliability, region, run_at_ist) FROM stdin;
 \.
 
 
@@ -9840,7 +9881,7 @@ a031f867-5bab-433b-9954-1be13575a4cf	XL-647886	9d68307f-e5f0-4a3a-95b0-9d823758b
 -- Name: __drizzle_migrations_id_seq; Type: SEQUENCE SET; Schema: drizzle; Owner: -
 --
 
-SELECT pg_catalog.setval('drizzle.__drizzle_migrations_id_seq', 79, true);
+SELECT pg_catalog.setval('drizzle.__drizzle_migrations_id_seq', 112, true);
 
 
 --
@@ -10047,6 +10088,14 @@ ALTER TABLE ONLY public.bid_scores
 
 ALTER TABLE ONLY public.bids
     ADD CONSTRAINT bids_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: bie_digests bie_digests_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.bie_digests
+    ADD CONSTRAINT bie_digests_pkey PRIMARY KEY (id);
 
 
 --
@@ -12982,6 +13031,13 @@ CREATE INDEX bids_tender_idx ON public.bids USING btree (tender_id);
 
 
 --
+-- Name: bie_digests_user_day_uq; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX bie_digests_user_day_uq ON public.bie_digests USING btree (user_id, day);
+
+
+--
 -- Name: bulk_imports_org_idx; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -15652,6 +15708,14 @@ ALTER TABLE ONLY public.bids
 
 ALTER TABLE ONLY public.bids
     ADD CONSTRAINT bids_tender_id_tenders_id_fk FOREIGN KEY (tender_id) REFERENCES public.tenders(id);
+
+
+--
+-- Name: bie_digests bie_digests_user_id_users_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.bie_digests
+    ADD CONSTRAINT bie_digests_user_id_users_id_fk FOREIGN KEY (user_id) REFERENCES public.users(id);
 
 
 --
@@ -21594,5 +21658,5 @@ ALTER TABLE ONLY public.xchange_listings
 -- PostgreSQL database dump complete
 --
 
-\unrestrict xDa4hjkKnEzjR8iAe3GU7wynHZQVIt8zG1wC2aUlOgPE0aBdrd3wiixO7bdTWuY
+\unrestrict snai8VFxDlMl5w0rpVzFQ7HhbS1N9JldsDcz6Ik9aaSbSm1OSN9gWFI42zPWPSW
 

@@ -54,3 +54,4 @@ export * from './venture-ai';
 export * from './comearn';
 export * from './collab-finder';
 export * from './trust-score';
+export * from './bie';

@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict o7dkrwhk3plDQxNBRL9Rq6XQ43EkevcRqejXb5vSdL6cU2eLvqeC8mCQSq8fhfz
+\restrict qcYJD7aZOfJDqwnVugh2YIHBh8vgtQf5sXJXY89DIUazAshD7Z0IgOTtBQbWljP
 
 -- Dumped from database version 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
 -- Dumped by pg_dump version 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
@@ -684,6 +684,19 @@ CREATE TABLE public.bids (
     version integer DEFAULT 1 NOT NULL,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+--
+-- Name: bie_digests; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.bie_digests (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    user_id uuid NOT NULL,
+    day text NOT NULL,
+    items integer DEFAULT 0 NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL
 );
 
 
@@ -6459,7 +6472,22 @@ CREATE TABLE public.web_items (
     last_seen_at timestamp with time zone DEFAULT now() NOT NULL,
     content_hash text NOT NULL,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
-    updated_at timestamp with time zone DEFAULT now() NOT NULL
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    categories text[] DEFAULT '{}'::text[] NOT NULL,
+    country text,
+    city text,
+    value_amount numeric,
+    value_currency text,
+    quantity text,
+    eligibility text,
+    contact_name text,
+    contact_email text,
+    contact_phone text,
+    documents jsonb DEFAULT '[]'::jsonb NOT NULL,
+    quality integer DEFAULT 0 NOT NULL,
+    quality_parts jsonb DEFAULT '{}'::jsonb NOT NULL,
+    verification text DEFAULT 'source_checked'::text NOT NULL,
+    last_checked_at timestamp with time zone DEFAULT now() NOT NULL
 );
 
 
@@ -6503,7 +6531,11 @@ CREATE TABLE public.web_sources (
     last_found integer,
     content_hash text,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
-    updated_at timestamp with time zone DEFAULT now() NOT NULL
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    agent text DEFAULT 'tender'::text NOT NULL,
+    reliability text DEFAULT 'official_portal'::text NOT NULL,
+    region text DEFAULT 'India'::text NOT NULL,
+    run_at_ist text DEFAULT '06:30'::text NOT NULL
 );
 
 
@@ -6833,6 +6865,14 @@ ALTER TABLE ONLY public.bid_scores
 
 ALTER TABLE ONLY public.bids
     ADD CONSTRAINT bids_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: bie_digests bie_digests_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.bie_digests
+    ADD CONSTRAINT bie_digests_pkey PRIMARY KEY (id);
 
 
 --
@@ -9768,6 +9808,13 @@ CREATE INDEX bids_tender_idx ON public.bids USING btree (tender_id);
 
 
 --
+-- Name: bie_digests_user_day_uq; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX bie_digests_user_day_uq ON public.bie_digests USING btree (user_id, day);
+
+
+--
 -- Name: bulk_imports_org_idx; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -12438,6 +12485,14 @@ ALTER TABLE ONLY public.bids
 
 ALTER TABLE ONLY public.bids
     ADD CONSTRAINT bids_tender_id_tenders_id_fk FOREIGN KEY (tender_id) REFERENCES public.tenders(id);
+
+
+--
+-- Name: bie_digests bie_digests_user_id_users_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.bie_digests
+    ADD CONSTRAINT bie_digests_user_id_users_id_fk FOREIGN KEY (user_id) REFERENCES public.users(id);
 
 
 --
@@ -18380,5 +18435,5 @@ ALTER TABLE ONLY public.xchange_listings
 -- PostgreSQL database dump complete
 --
 
-\unrestrict o7dkrwhk3plDQxNBRL9Rq6XQ43EkevcRqejXb5vSdL6cU2eLvqeC8mCQSq8fhfz
+\unrestrict qcYJD7aZOfJDqwnVugh2YIHBh8vgtQf5sXJXY89DIUazAshD7Z0IgOTtBQbWljP
 

@@ -12,7 +12,7 @@ function Inner() {
   const params = useSearchParams();
   const kindParam = params.get('kind') === 'consortium' ? 'consortium' : 'team';
   const mine = useQuery<any>('/me/opportunities');
-  const [f, setF] = useState({ name: '', purpose: '', kind: kindParam, opportunityId: params.get('opportunity') ?? '' });
+  const [f, setF] = useState({ name: (params.get('name') ?? '').slice(0, 120), purpose: (params.get('purpose') ?? '').slice(0, 1000), kind: kindParam, opportunityId: params.get('opportunity') ?? '' });
   const m = useMutation(async () => { const t = await api.post<any>('/teams', { ...f, opportunityId: f.opportunityId || undefined }); router.push(`/teams/${t.id}/invite`); return t; });
   const opps = [...(mine.data?.owned ?? []), ...(mine.data?.applications ?? []).map((a: any) => a.opportunity)];
   return (

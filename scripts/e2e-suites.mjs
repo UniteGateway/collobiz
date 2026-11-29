@@ -89,6 +89,46 @@ suites.push({
   },
 });
 
+// Business Intelligence Engine: admin sees the agents and approves a global item; member sees it in Discover and on Home.
+suites.push({
+  name: 'Business Intelligence Engine · admin approves a World Bank item; member filters Discover, sees quality and forms a team',
+  run: async ({ page, WEB, ADMIN, label, shot }) => {
+    const title = `E2E World Bank invitation: 5 MW solar mini-grids in Kenya (${label})`;
+    await adminLogin(page, ADMIN, 'superadmin@collabiz.local');
+    await page.goto(ADMIN + '/web-feed');
+    await page.locator('[data-source="worldbank"]').waitFor();
+    await page.locator('[data-agent="energy"]').waitFor();
+    const due = new Date(Date.now() + 25 * 86400000).toISOString().slice(0, 10);
+    await sqlExec(`insert into web_items (source_code, external_id, kind, title, organisation, ref_no, url, published_on, closes_on, sector, goals, business_types, categories, country, contact_email, quality, quality_parts, content_hash, status)
+      values ('worldbank', $1, 'tender', $2, 'Ministry of Energy (test record)', 'KE-E2E-1', 'https://projects.worldbank.org/en/projects-operations/procurement', current_date::text, $3, 'solar', '{tenders_epc,find_customers}', '{contractor_epc}', '{tender,energy}', 'KEN', 'procurement@example.org', 88,
+      '{"source":30,"company":25,"freshness":15,"completeness":12,"clarity":6}', 'e2e', 'pending') on conflict do nothing`, [`E2E-${label}`, title, due]);
+    await page.reload();
+    const row = page.locator('tr', { hasText: title });
+    await row.waitFor();
+    await row.getByText('Not disclosed').waitFor();
+    await shot('bie-admin-queue');
+    await row.getByRole('button', { name: 'Approve' }).click();
+    await row.waitFor({ state: 'detached' });
+    await webLogin(page, WEB, 'asha@voltepc.example');
+    await page.goto(WEB + '/discover');
+    await page.getByText('Discover your next big deal.').waitFor();
+    await page.getByRole('button', { name: /^Energy/ }).click();
+    const card = page.locator('.cz-bie-card', { hasText: title });
+    await card.waitFor();
+    await card.locator('.cz-bie-meta').getByText(/Kenya/).waitFor();
+    await card.locator('.cz-bie-quality').click();
+    await card.getByText('Source reliability').waitFor();
+    await shot('bie-discover');
+    await card.getByRole('link', { name: 'Form a team' }).click();
+    await page.waitForURL(/\/teams\/new/);
+    const nameBox = page.getByLabel('Team name'); await nameBox.waitFor(); const v = await nameBox.inputValue();
+    if (!v.includes('World Bank invitation')) throw new Error(`team name not prefilled: ${v}`);
+    await page.goto(WEB + '/dashboard');
+    await page.locator('.cz-home-bie').getByText('Today’s opportunities').waitFor();
+    await shot('bie-home');
+  },
+});
+
 // Trust Score, WhatsApp Collab (link code + in-browser preview) and Bill-to-proposal.
 suites.push({
   name: 'Trust Score, WhatsApp Collab and Bill to proposal',

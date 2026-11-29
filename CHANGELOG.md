@@ -4,6 +4,13 @@ All notable changes to COLLABIZ. Format: [Keep a Changelog](https://keepachangel
 
 ## [Unreleased]
 
+### Business Intelligence Engine (phase 1)
+- New official API sources: World Bank procurement notices (global open invitations and works/goods awards, with the official contact) and TED EU public contracts (energy CPV codes, values when published). Both read live: 134 and 95 items
+- 12 opportunity categories, 12 agents shown with honest coverage (4 working today), quality score 0–100 (information quality, not chance of winning), "Not disclosed" for missing values, per-source daily time (IST), 15-minute deadline checks
+- Member feed Discover → Today's opportunities (web, Home and mobile): category chips, country, search, quality breakdown, "why it fits you" from the Finder profile, Form a team (consortium builder pre-filled)
+- 08:00 IST personalised digest (one in-app notice per member per day); admin queue shows category, country, value and quality
+- Migration 0079; database export refreshed (305 tables)
+
 ### Opportunity feed (public tenders and schemes, daily)
 - Daily reading (after 06:30 IST) of approved official sources — SECI tenders, CPPP latest active tenders, PM Surya Ghar — with robots.txt honoured, deduplication, updates and automatic expiry
 - Admin → Opportunity feed: sources on/off with recorded approval, publish-without-review switch (off by default), Run now, review queue with bulk approve/reject, run history; administrators notified of new items

@@ -36,7 +36,7 @@ describe('Public opportunity feed', () => {
   it('sources are seeded with the approval recorded; only Unite administrators manage them', async () => {
     await get('/admin/web-feed', t.ravi).expect(403);
     const o = (await get('/admin/web-feed', t.uniteAdmin).expect(200)).body;
-    expect(o.sources.map((s: any) => s.code)).toEqual(['cppp', 'pm_surya_ghar', 'seci']);
+    expect(o.sources.map((s: any) => s.code)).toEqual(['cppp', 'pm_surya_ghar', 'seci', 'ted', 'worldbank']);
     expect(o.sources.every((s: any) => s.enabled && !s.autoPublish && s.approvalNote)).toBe(true);
   });
 

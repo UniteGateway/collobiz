@@ -5,7 +5,7 @@
  * Business types, goals and resources are stored as code arrays (GIN-indexed) rather than one join table per list:
  * they come from the fixed shared taxonomy and are always read together with the intent.
  */
-import { pgTable, uuid, text, timestamp, integer, jsonb, index, uniqueIndex, boolean } from 'drizzle-orm/pg-core';
+import { pgTable, uuid, text, timestamp, integer, jsonb, index, uniqueIndex, boolean, numeric } from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
 import { id, createdAt, updatedAt, organizations, users } from './core';
 
@@ -176,6 +176,9 @@ export const webSources = pgTable('web_sources', {
   approvalNote: text('approval_note'), approvedBy: uuid('approved_by').references(() => users.id), approvedAt: timestamp('approved_at', { withTimezone: true }),
   lastRunAt: timestamp('last_run_at', { withTimezone: true }), lastStatus: text('last_status'), lastError: text('last_error'), lastFound: integer('last_found'),
   contentHash: text('content_hash'),
+  // BIE: which agent owns it, how reliable it is, and the IST time it runs each day.
+  agent: text('agent').notNull().default('tender'), reliability: text('reliability').notNull().default('official_portal'), region: text('region').notNull().default('India'),
+  runAtIst: text('run_at_ist').notNull().default('06:30'),
   createdAt: createdAt(), updatedAt: updatedAt(),
 });
 
@@ -190,6 +193,16 @@ export const webItems = pgTable('web_items', {
   publishedOn: text('published_on'), closesOn: text('closes_on'),
   sector: text('sector'), goals: text('goals').array().notNull().default(sql`'{}'::text[]`), businessTypes: text('business_types').array().notNull().default(sql`'{}'::text[]`),
   state: text('state'),
+  // BIE fields. Values only as published by the source; missing stays null and is shown as "Not disclosed".
+  categories: text('categories').array().notNull().default(sql`'{}'::text[]`),
+  country: text('country'), city: text('city'),
+  valueAmount: numeric('value_amount', { mode: 'number' }), valueCurrency: text('value_currency'),
+  quantity: text('quantity'), eligibility: text('eligibility'),
+  contactName: text('contact_name'), contactEmail: text('contact_email'), contactPhone: text('contact_phone'), // official public contact listed by the source
+  documents: jsonb('documents').$type<{ label: string; url: string }[]>().notNull().default(sql`'[]'::jsonb`),
+  quality: integer('quality').notNull().default(0), qualityParts: jsonb('quality_parts').$type<Record<string, number>>().notNull().default(sql`'{}'::jsonb`),
+  verification: text('verification').notNull().default('source_checked'), // source_checked | pending | flagged
+  lastCheckedAt: timestamp('last_checked_at', { withTimezone: true }).notNull().defaultNow(),
   status: text('status').notNull().default('pending'), // pending | approved | rejected | expired
   reviewNote: text('review_note'), reviewedBy: uuid('reviewed_by').references(() => users.id), reviewedAt: timestamp('reviewed_at', { withTimezone: true }),
   firstSeenAt: timestamp('first_seen_at', { withTimezone: true }).notNull().defaultNow(), lastSeenAt: timestamp('last_seen_at', { withTimezone: true }).notNull().defaultNow(),
@@ -206,3 +219,12 @@ export const webRuns = pgTable('web_runs', {
   error: text('error'),
   startedAt: timestamp('started_at', { withTimezone: true }).notNull().defaultNow(), finishedAt: timestamp('finished_at', { withTimezone: true }),
 }, (t) => [index('web_runs_source_idx').on(t.sourceCode, t.startedAt)]);
+
+/** One personalised morning digest per member per day (keeps the 08:00 IST notice idempotent). */
+export const bieDigests = pgTable('bie_digests', {
+  id: id(),
+  userId: uuid('user_id').notNull().references(() => users.id),
+  day: text('day').notNull(),
+  items: integer('items').notNull().default(0),
+  createdAt: createdAt(),
+}, (t) => [uniqueIndex('bie_digests_user_day_uq').on(t.userId, t.day)]);

@@ -1,6 +1,8 @@
 /**
- * Public opportunity feed (tested in test/web-feed.e2e.ts). Once a day the app reads the approved official sources —
- * CPPP (Central Public Procurement Portal), SECI tenders and PM Surya Ghar — and adds what it finds to a review queue.
+ * Public opportunity feed — the source layer of the COLLABIZ Business Intelligence Engine (BIE). Tested in
+ * test/web-feed.e2e.ts and test/bie.e2e.ts. Once a day, each approved official source is read at its own time (IST):
+ * CPPP, SECI and PM Surya Ghar (India), the World Bank procurement API (global) and TED (EU public contracts).
+ * Found items are categorised, scored for information quality and added to a review queue.
  *
  *  - Only enabled sources are read; enabling one records who approved it. robots.txt is honoured; each request
  *    identifies COLLABIZ; one page per source per day.
@@ -16,21 +18,38 @@ import { join } from 'node:path';
 import { z } from 'zod';
 import { InjectDb, type Db } from '../../db/client';
 import { config } from '../../config';
-import { memberships, notifications, webItems, webRuns, webSources } from '../../db/schema';
+import { bieDigests, collabIntents, memberships, notifications, partnerProfiles, webItems, webRuns, webSources } from '../../db/schema';
+import { bieValue, matchOpportunity, NOT_DISCLOSED, qualityScore, type SourceReliability, BIE_AGENTS, BIE_CATEGORIES } from '@collabiz/types';
 import { body } from '../../common/http';
 import { Ctx, type RequestContext } from '../../common/context';
 import { AuditService } from '../../common/audit.service';
-import { classify, hash, parseCppp, parsePmSuryaGhar, parseSeci, robotsAllows, type FeedItem } from './parsers';
+import { classify, hash, parseCppp, parsePmSuryaGhar, parseSeci, parseTed, parseWorldBank, robotsAllows, TED_ENERGY_CPV, type FeedItem } from './parsers';
 
 const staff = (ctx: RequestContext) => ctx.platformRoles.some((r) => r === 'super_admin' || r === 'unite_admin');
 const today = () => new Date().toISOString().slice(0, 10);
 const UA = 'COLLABIZ-OpportunityFeed/1.0 (+public tender and scheme notices; one request per source per day)';
 export const SOURCES = [
-  { code: 'seci', name: 'SECI tenders', kind: 'tenders', url: 'https://www.seci.co.in/tenders', homepage: 'https://www.seci.co.in' },
-  { code: 'cppp', name: 'CPPP — Central Public Procurement Portal', kind: 'tenders', url: 'https://eprocure.gov.in/cppp/latestactivetendersnew/cpppdata', homepage: 'https://eprocure.gov.in/cppp/' },
-  { code: 'pm_surya_ghar', name: 'PM Surya Ghar: Muft Bijli Yojana', kind: 'scheme', url: 'https://pmsuryaghar.gov.in/', homepage: 'https://pmsuryaghar.gov.in/' },
+  { code: 'seci', name: 'SECI tenders', kind: 'tenders', url: 'https://www.seci.co.in/tenders', homepage: 'https://www.seci.co.in', agent: 'energy', reliability: 'official_portal', region: 'India', runAtIst: '06:30' },
+  { code: 'cppp', name: 'CPPP — Central Public Procurement Portal', kind: 'tenders', url: 'https://eprocure.gov.in/cppp/latestactivetendersnew/cpppdata', homepage: 'https://eprocure.gov.in/cppp/', agent: 'tender', reliability: 'official_portal', region: 'India', runAtIst: '06:30' },
+  { code: 'pm_surya_ghar', name: 'PM Surya Ghar: Muft Bijli Yojana', kind: 'scheme', url: 'https://pmsuryaghar.gov.in/', homepage: 'https://pmsuryaghar.gov.in/', agent: 'energy', reliability: 'official_portal', region: 'India', runAtIst: '06:30' },
+  { code: 'worldbank', name: 'World Bank procurement notices', kind: 'tenders', url: 'https://search.worldbank.org/api/v2/procnotices?format=json&rows=200&srt=submission_date&order=desc&apilang=en', homepage: 'https://projects.worldbank.org/en/projects-operations/procurement', agent: 'tender', reliability: 'official_api', region: 'Global', runAtIst: '00:30' },
+  { code: 'ted', name: 'TED — EU public contracts (energy)', kind: 'tenders', url: 'https://api.ted.europa.eu/v3/notices/search', homepage: 'https://ted.europa.eu', agent: 'energy', reliability: 'official_api', region: 'Europe', runAtIst: '00:45' },
 ] as const;
 const SEEDED_APPROVAL = 'Requested by the COLLABIZ owner on 29 Nov 2026 (start with CPPP, SECI and PM Surya Ghar). Check each site’s terms of use before production.';
+const API_APPROVAL = 'Official public API, requested by the COLLABIZ owner on 29 Nov 2026 for the Business Intelligence Engine. Confirm the publisher’s reuse terms before production.';
+/** Minutes after IST midnight. */
+const istMinutes = (d: Date) => { const ist = new Date(d.getTime() + 5.5 * 3600_000); return { day: ist.toISOString().slice(0, 10), min: ist.getUTCHours() * 60 + ist.getUTCMinutes() }; };
+const hm = (s: string) => { const [h, m] = s.split(':').map(Number); return h * 60 + (m || 0); };
+const ymd = (d: Date) => d.toISOString().slice(0, 10).replace(/-/g, '');
+/** The one request a source makes per day. */
+export function requestFor(code: string, url: string, now = new Date()): { url: string; init: RequestInit; json: boolean } {
+  if (code === 'ted') {
+    const since = ymd(new Date(now.getTime() - 7 * 86400_000));
+    const query = `publication-date>=${since} AND notice-type=cn-standard AND classification-cpv IN (${TED_ENERGY_CPV.join(' ')})`;
+    return { url, json: true, init: { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify({ query, limit: 100, fields: ['publication-number', 'notice-title', 'buyer-name', 'buyer-country', 'publication-date', 'deadline-receipt-tender-date-lot', 'classification-cpv', 'estimated-value-lot', 'estimated-value-cur-lot', 'links'] }) } };
+  }
+  return { url, json: code === 'worldbank', init: { headers: { accept: code === 'worldbank' ? 'application/json' : 'text/html,application/xhtml+xml' } } };
+}
 
 @Injectable()
 export class WebFeedService implements OnModuleInit, OnModuleDestroy {
@@ -40,36 +59,46 @@ export class WebFeedService implements OnModuleInit, OnModuleDestroy {
   private seeded?: Promise<void>;
   onModuleInit() {
     if (config().NODE_ENV === 'test') return;
-    // Checks hourly; each source runs once a day after 06:30 IST.
-    this.timer = setInterval(() => void this.daily().catch((e) => this.log.error(`daily feed failed: ${e}`)), 3600_000);
+    // Checks every 15 minutes: each source runs once a day at its own IST time; deadlines are checked; the 08:00 IST
+    // personalised digest goes out once a day.
+    this.timer = setInterval(() => void this.tick().catch((e) => this.log.error(`feed tick failed: ${e}`)), 900_000);
     this.timer.unref();
   }
   onModuleDestroy() { if (this.timer) clearInterval(this.timer); }
 
   ensure() {
     this.seeded ??= (async () => {
-      await this.db.insert(webSources).values(SOURCES.map((s) => ({ ...s, enabled: true, approvalNote: SEEDED_APPROVAL, approvedAt: new Date() }))).onConflictDoNothing();
+      for (const s of SOURCES) {
+        await this.db.insert(webSources).values({ ...s, enabled: true, approvalNote: s.reliability === 'official_api' ? API_APPROVAL : SEEDED_APPROVAL, approvedAt: new Date() })
+          .onConflictDoUpdate({ target: webSources.code, set: { name: s.name, url: s.url, homepage: s.homepage, agent: s.agent, reliability: s.reliability, region: s.region } });
+      }
     })().catch((e) => { this.seeded = undefined; throw e; });
     return this.seeded;
   }
 
+  async tick(now = new Date()) {
+    await this.daily(now);
+    await this.expireDue();
+    if (istMinutes(now).min >= 8 * 60) await this.digest(now);
+  }
+
+  /** Runs every enabled source whose IST time has passed and that has not run today. */
   async daily(now = new Date()) {
     await this.ensure();
-    const ist = new Date(now.getTime() + 5.5 * 3600_000);
-    if (ist.getUTCHours() * 60 + ist.getUTCMinutes() < 6 * 60 + 30) return [];
-    const day = ist.toISOString().slice(0, 10);
+    const { day, min } = istMinutes(now);
     const due = (await this.db.select().from(webSources).where(eq(webSources.enabled, true)))
-      .filter((s) => !s.lastRunAt || new Date(s.lastRunAt.getTime() + 5.5 * 3600_000).toISOString().slice(0, 10) !== day);
+      .filter((s) => min >= hm(s.runAtIst) && (!s.lastRunAt || istMinutes(s.lastRunAt).day !== day));
     const out = [];
     for (const s of due) out.push(await this.run(s.code, 'schedule'));
     return out;
   }
 
-  private async fetchText(url: string, code: string): Promise<string> {
+  private async fetchText(srcUrl: string, code: string): Promise<string> {
+    const req = requestFor(code, srcUrl);
     const dir = config().WEB_FEED_FIXTURE_DIR;
-    if (dir) return readFile(join(dir, `${code}.html`), 'utf8'); // tests and offline demos read saved pages
+    if (dir) return readFile(join(dir, `${code}.${req.json ? 'json' : 'html'}`), 'utf8'); // tests and offline demos read saved pages
     let res: Response;
-    try { res = await fetch(url, { headers: { 'user-agent': UA, accept: 'text/html,application/xhtml+xml' }, redirect: 'follow', signal: AbortSignal.timeout(30_000) }); }
+    try { res = await fetch(req.url, { ...req.init, headers: { ...(req.init.headers as Record<string, string>), 'user-agent': UA }, redirect: 'follow', signal: AbortSignal.timeout(45_000) }); }
     catch (e) { const c = (e as { cause?: { code?: string } }).cause?.code; throw new Error(`Could not connect to the site${c ? ` (${c})` : ''}. Some government portals accept only visitors from India — run the server in an Indian region.`); }
     if (!res.ok) throw new Error(`The site answered ${res.status}${res.status === 403 ? ' (refused — some government portals accept only visitors from India)' : ''}`);
     const buf = Buffer.from(await res.arrayBuffer());
@@ -99,25 +128,34 @@ export class WebFeedService implements OnModuleInit, OnModuleDestroy {
       return { source: code, ...v };
     };
     try {
-      if (!(await this.allowed(src.url, code))) return finish({ status: 'blocked_by_robots', error: 'The site’s robots.txt does not allow reading this page' });
+      // Documented public APIs are meant for programs; robots.txt applies to the web pages we read.
+      if (src.reliability !== 'official_api' && !(await this.allowed(src.url, code))) return finish({ status: 'blocked_by_robots', error: 'The site’s robots.txt does not allow reading this page' });
       const html = await this.fetchText(src.url, code);
       let items: FeedItem[]; let contentHash: string | null = null;
       if (code === 'seci') items = parseSeci(html, src.url);
       else if (code === 'cppp') items = parseCppp(html, src.url);
       else if (code === 'pm_surya_ghar') { const r = parsePmSuryaGhar(html, src.url, src.contentHash); items = r.items; contentHash = r.contentHash; }
+      else if (code === 'worldbank') items = parseWorldBank(html);
+      else if (code === 'ted') items = parseTed(html);
       else throw new Error('No reader for this source');
       let added = 0, updated = 0;
       for (const it of items) {
-        const c = classify(it);
-        const h = hash(JSON.stringify([it.title, it.summary, it.refNo, it.closesOn, it.url]));
+        const country = it.country ?? (src.region === 'India' ? 'IND' : null);
+        const c = classify({ ...it, country });
+        const h = hash(JSON.stringify([it.title, it.summary, it.refNo, it.closesOn, it.url, it.valueAmount ?? null, it.contactEmail ?? null]));
+        const docs = it.documents ?? [];
+        const q = qualityScore({ reliability: src.reliability as SourceReliability, organisation: it.organisation, refNo: it.refNo, publishedOn: it.publishedOn, closesOn: it.closesOn, lastCheckedAt: new Date(),
+          country, summary: it.summary, valueAmount: it.valueAmount ?? null, quantity: it.quantity ?? null, eligibility: it.eligibility ?? null, documents: docs.length, contact: !!(it.contactEmail || it.contactPhone) });
         const v = { kind: it.kind, title: it.title.slice(0, 500), summary: it.summary?.slice(0, 2000) ?? null, organisation: it.organisation, refNo: it.refNo, url: it.url, publishedOn: it.publishedOn, closesOn: it.closesOn,
-          sector: c.sector, goals: c.goals, businessTypes: c.businessTypes, state: c.state, contentHash: h, lastSeenAt: new Date(), updatedAt: new Date() };
+          sector: c.sector, goals: c.goals, businessTypes: c.businessTypes, state: c.state, categories: c.categories, country, city: it.city ?? null,
+          valueAmount: it.valueAmount ?? null, valueCurrency: it.valueCurrency ?? null, quantity: it.quantity ?? null, eligibility: it.eligibility ?? null,
+          contactName: it.contactName ?? null, contactEmail: it.contactEmail ?? null, contactPhone: it.contactPhone ?? null, documents: docs,
+          quality: q.total, qualityParts: q.parts, contentHash: h, lastSeenAt: new Date(), lastCheckedAt: new Date(), updatedAt: new Date() };
         const [cur] = await this.db.select({ id: webItems.id, h: webItems.contentHash }).from(webItems).where(and(eq(webItems.sourceCode, code), eq(webItems.externalId, it.externalId)));
         if (!cur) { await this.db.insert(webItems).values({ sourceCode: code, externalId: it.externalId, status: src.autoPublish ? 'approved' : 'pending', ...v }); added++; }
-        else { await this.db.update(webItems).set(cur.h === h ? { lastSeenAt: new Date() } : v).where(eq(webItems.id, cur.id)); if (cur.h !== h) updated++; }
+        else { await this.db.update(webItems).set(cur.h === h ? { lastSeenAt: new Date(), lastCheckedAt: new Date() } : v).where(eq(webItems.id, cur.id)); if (cur.h !== h) updated++; }
       }
-      const exp = await this.db.update(webItems).set({ status: 'expired', updatedAt: new Date() })
-        .where(and(eq(webItems.sourceCode, code), inArray(webItems.status, ['pending', 'approved']), lt(webItems.closesOn, today()))).returning({ id: webItems.id });
+      const exp = await this.expireDue(code);
       if (added && !src.autoPublish) await this.notifyStaff(`${added} new item${added === 1 ? '' : 's'} from ${src.name} to review`, 'Approve what members should see in Opportunity feed.');
       return finish({ status: 'ok', found: items.length, added, updated, expired: exp.length, contentHash });
     } catch (e) {
@@ -126,31 +164,113 @@ export class WebFeedService implements OnModuleInit, OnModuleDestroy {
       return finish({ status: 'failed', error: msg.slice(0, 500) });
     }
   }
+  /** Deadline check (every tick, and after each run): closed tenders and awards older than 60 days expire. */
+  async expireDue(code?: string) {
+    const old = new Date(Date.now() - 60 * 86400_000).toISOString().slice(0, 10);
+    return this.db.update(webItems).set({ status: 'expired', updatedAt: new Date() })
+      .where(and(code ? eq(webItems.sourceCode, code) : undefined, inArray(webItems.status, ['pending', 'approved']),
+        or(lt(webItems.closesOn, today()), and(eq(webItems.kind, 'award'), lt(webItems.publishedOn, old))))).returning({ id: webItems.id });
+  }
+
+  /** The member's Finder answers (latest intent) and sectors — used to rank and to send the morning digest. */
+  async profileFor(orgId: string | null | undefined) {
+    if (!orgId) return null;
+    const [intent] = await this.db.select().from(collabIntents).where(eq(collabIntents.orgId, orgId)).orderBy(desc(collabIntents.createdAt)).limit(1);
+    const [pp] = await this.db.select({ sectors: partnerProfiles.sectors }).from(partnerProfiles).where(eq(partnerProfiles.organizationId, orgId));
+    if (!intent && !pp) return null;
+    return { businessTypes: [...(intent?.businessTypes ?? []), ...((intent?.inferred?.businessTypes) ?? [])], goals: [...(intent?.goals ?? []), ...((intent?.inferred?.goals) ?? [])],
+      sectors: (pp?.sectors as string[] | null) ?? [], state: intent?.state ?? null, country: 'IND' };
+  }
+
+  /**
+   * 08:00 IST personalised digest: one in-app notice per member who has used the Finder, counting newly approved items
+   * that fit them. Idempotent per member per day.
+   */
+  async digest(now = new Date()) {
+    const { day } = istMinutes(now);
+    const since = new Date(now.getTime() - 36 * 3600_000);
+    const fresh = await this.db.select().from(webItems).where(and(eq(webItems.status, 'approved'), or(gte(webItems.reviewedAt, since), and(isNull(webItems.reviewedAt), gte(webItems.firstSeenAt, since))), or(isNull(webItems.closesOn), gte(webItems.closesOn, today()))));
+    if (!fresh.length) return { sent: 0 };
+    const people = await this.db.selectDistinctOn([collabIntents.userId], { userId: collabIntents.userId, orgId: collabIntents.orgId }).from(collabIntents).orderBy(collabIntents.userId, desc(collabIntents.createdAt));
+    let sent = 0;
+    for (const p of people) {
+      const prof = await this.profileFor(p.orgId);
+      if (!prof) continue;
+      const hits = fresh.filter((i) => matchOpportunity(prof, i).label);
+      if (!hits.length) continue;
+      const [row] = await this.db.insert(bieDigests).values({ userId: p.userId, day, items: hits.length }).onConflictDoNothing().returning({ id: bieDigests.id });
+      if (!row) continue;
+      await this.db.insert(notifications).values({ userId: p.userId, kind: 'announcement', title: `${hits.length} new opportunit${hits.length === 1 ? 'y fits' : 'ies fit'} your business`,
+        body: hits.slice(0, 3).map((h) => `• ${h.title.slice(0, 90)}`).join('\n'), link: '/discover' });
+      sent++;
+    }
+    return { sent };
+  }
+
   private async notifyStaff(title: string, text: string) {
     const admins = await this.db.selectDistinct({ u: memberships.userId }).from(memberships).where(and(inArray(memberships.role, ['unite_admin', 'super_admin']), eq(memberships.status, 'active')));
     if (admins.length) await this.db.insert(notifications).values(admins.map((a) => ({ userId: a.u, kind: 'announcement', title, body: text, link: '/web-feed' })));
   }
 
   /** Approved, open items for members, optionally filtered by sector / goals / business types / text. */
-  async published(f: { sector?: string; goals?: string[]; types?: string[]; q?: string; kind?: string; limit?: number }) {
+  async published(f: { sector?: string; goals?: string[]; types?: string[]; q?: string; kind?: string; limit?: number; category?: string; country?: string; minQuality?: number; sort?: string }) {
     await this.ensure();
+    const order = f.sort === 'new' ? [sql`${webItems.firstSeenAt} desc`] : f.sort === 'quality' ? [desc(webItems.quality), sql`${webItems.closesOn} asc nulls last`] : [sql`${webItems.closesOn} asc nulls last`];
     const rows = await this.db.select({ i: webItems, source: webSources.name }).from(webItems).innerJoin(webSources, eq(webSources.code, webItems.sourceCode))
       .where(and(eq(webItems.status, 'approved'), or(isNull(webItems.closesOn), gte(webItems.closesOn, today())),
         f.kind ? eq(webItems.kind, f.kind) : undefined, f.sector ? eq(webItems.sector, f.sector) : undefined,
+        f.category ? sql`${webItems.categories} @> ARRAY[${f.category}]::text[]` : undefined,
+        f.country ? eq(webItems.country, f.country) : undefined, f.minQuality ? gte(webItems.quality, f.minQuality) : undefined,
         f.q ? or(ilike(webItems.title, `%${f.q}%`), ilike(webItems.organisation, `%${f.q}%`)) : undefined,
         f.goals?.length ? sql`${webItems.goals} && ${sql.raw(`ARRAY[${f.goals.map((g) => `'${g.replace(/[^a-z_]/g, '')}'`).join(',')}]::text[]`)}` : undefined,
         f.types?.length ? sql`${webItems.businessTypes} && ${sql.raw(`ARRAY[${f.types.map((g) => `'${g.replace(/[^a-z_]/g, '')}'`).join(',')}]::text[]`)}` : undefined))
-      .orderBy(sql`${webItems.closesOn} asc nulls last`).limit(Math.min(f.limit ?? 20, 100));
+      .orderBy(...order).limit(Math.min(f.limit ?? 20, 100));
     return rows.map((r) => view(r.i, r.source));
+  }
+
+  /** Member home feed: category counts, approved open items ranked by fit then quality, and agent coverage. */
+  async today(orgId: string | null | undefined, f: { category?: string; country?: string; q?: string }) {
+    await this.ensure();
+    const prof = await this.profileFor(orgId);
+    const items = await this.published({ ...f, limit: 100, sort: 'quality' });
+    const ranked = items.map((i) => ({ ...i, match: prof ? matchOpportunity(prof, { ...i, categories: i.categories }) : null }))
+      .sort((a, b) => (b.match?.score ?? 0) - (a.match?.score ?? 0) || b.quality - a.quality).slice(0, 60);
+    const open = and(eq(webItems.status, 'approved'), or(isNull(webItems.closesOn), gte(webItems.closesOn, today())));
+    const cats = await this.db.select({ c: sql<string>`unnest(${webItems.categories})`, n: sql<number>`count(*)::int` }).from(webItems).where(open).groupBy(sql`1`);
+    const countries = await this.db.select({ c: webItems.country, n: sql<number>`count(*)::int` }).from(webItems).where(open).groupBy(webItems.country).orderBy(desc(sql`count(*)`)).limit(30);
+    const [{ fresh }] = await this.db.select({ fresh: sql<number>`count(*)::int` }).from(webItems).where(and(open, gte(webItems.firstSeenAt, new Date(Date.now() - 86400_000))));
+    return {
+      generatedAt: new Date().toISOString(), personalised: !!prof, newToday: Number(fresh),
+      categories: BIE_CATEGORIES.map((c) => ({ ...c, count: Number(cats.find((x) => x.c === c.code)?.n ?? 0) })),
+      countries: countries.filter((c) => c.c).map((c) => ({ code: c.c!, count: Number(c.n) })),
+      items: ranked,
+      agents: await this.agents(),
+    };
+  }
+
+  /** Which of the 12 agents have an approved, enabled source right now — shown honestly, not as if all were running. */
+  async agents() {
+    const srcs = await this.db.select().from(webSources);
+    return BIE_AGENTS.map((a) => {
+      const mine = srcs.filter((s) => s.agent === a.code);
+      const process = a.code === 'verification' || a.code === 'matching';
+      return { code: a.code, name: a.name, job: a.job, active: process || mine.some((s) => s.enabled), sources: mine.map((s) => ({ code: s.code, name: s.name, enabled: s.enabled, lastRunAt: s.lastRunAt, lastStatus: s.lastStatus })),
+        note: process ? 'Runs on every item (source check, duplicates, quality score, member fit)' : mine.length ? null : 'No approved source yet' };
+    });
   }
 }
 const view = (i: typeof webItems.$inferSelect, source: string) => ({
   id: i.id, kind: i.kind, title: i.title, summary: i.summary, organisation: i.organisation, refNo: i.refNo, url: i.url, publishedOn: i.publishedOn, closesOn: i.closesOn,
   sector: i.sector, state: i.state, goals: i.goals, businessTypes: i.businessTypes, source, sourceCode: i.sourceCode, foundOn: i.firstSeenAt.toISOString().slice(0, 10), status: i.status,
-  note: 'Public notice from an official source — read the full document and apply on the official portal. Not a COLLABIZ offer.',
+  categories: i.categories, country: i.country, city: i.city,
+  value: bieValue(i.valueAmount, i.valueCurrency), valueAmount: i.valueAmount, valueCurrency: i.valueCurrency,
+  quantity: i.quantity ?? NOT_DISCLOSED, eligibility: i.eligibility ?? NOT_DISCLOSED,
+  contact: i.contactName || i.contactEmail || i.contactPhone ? { name: i.contactName, email: i.contactEmail, phone: i.contactPhone, note: 'Official contact published by the source' } : null,
+  documents: i.documents, quality: i.quality, qualityParts: i.qualityParts, verification: i.verification, lastCheckedAt: i.lastCheckedAt.toISOString(),
+  note: i.kind === 'award' ? 'Contract award published by an official source — the winning firm may need subcontractors or suppliers. Not a COLLABIZ offer.' : 'Public notice from an official source — read the full document and apply on the official portal. Not a COLLABIZ offer.',
 });
 
-const SourceEdit = z.object({ enabled: z.boolean().optional(), autoPublish: z.boolean().optional(), approvalNote: z.string().trim().min(10).max(1000).optional() });
+const SourceEdit = z.object({ enabled: z.boolean().optional(), autoPublish: z.boolean().optional(), approvalNote: z.string().trim().min(10).max(1000).optional(), runAtIst: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).optional() });
 const Review = z.object({ ids: z.array(z.string().uuid()).min(1).max(200), decision: z.enum(['approve', 'reject']), note: z.string().trim().max(500).optional() });
 
 @ApiTags('web-feed')
@@ -161,8 +281,19 @@ export class WebFeedController {
 
   @Get('public-notices')
   list(@Query() q: Record<string, string>) {
-    return this.feed.published({ sector: q.sector, kind: q.kind, q: q.q?.slice(0, 80), goals: q.goals?.split(',').filter(Boolean), types: q.types?.split(',').filter(Boolean), limit: Number(q.limit) || 20 });
+    return this.feed.published({ sector: q.sector, kind: q.kind, q: q.q?.slice(0, 80), goals: q.goals?.split(',').filter(Boolean), types: q.types?.split(',').filter(Boolean), limit: Number(q.limit) || 20,
+      category: q.category?.replace(/[^a-z]/g, ''), country: q.country?.slice(0, 40), minQuality: Number(q.minQuality) || undefined, sort: q.sort });
   }
+
+  /** COLLABIZ BIE home feed for the signed-in member: today's opportunities ranked by fit. */
+  @Get('bie/today')
+  today(@Ctx() ctx: RequestContext, @Query() q: Record<string, string>) {
+    return this.feed.today(ctx.orgId, { category: q.category?.replace(/[^a-z]/g, '') || undefined, country: q.country?.slice(0, 40) || undefined, q: q.q?.slice(0, 80) || undefined });
+  }
+
+  @Post('admin/bie/digest')
+  @HttpCode(200)
+  async digestNow(@Ctx() ctx: RequestContext) { this.mustStaff(ctx); return this.feed.digest(); }
 
   @Get('admin/web-feed')
   async overview(@Ctx() ctx: RequestContext) {
@@ -170,7 +301,7 @@ export class WebFeedController {
     const sources = await this.db.select().from(webSources).orderBy(webSources.code);
     const counts = await this.db.select({ s: webItems.sourceCode, st: webItems.status, n: sql<number>`count(*)::int` }).from(webItems).groupBy(webItems.sourceCode, webItems.status);
     const runs = await this.db.select().from(webRuns).orderBy(desc(webRuns.startedAt)).limit(20);
-    return { sources: sources.map((s) => ({ ...s, counts: Object.fromEntries(counts.filter((c) => c.s === s.code).map((c) => [c.st, Number(c.n)])) })), runs };
+    return { sources: sources.map((s) => ({ ...s, counts: Object.fromEntries(counts.filter((c) => c.s === s.code).map((c) => [c.st, Number(c.n)])) })), runs, agents: await this.feed.agents() };
   }
   @Patch('admin/web-feed/sources/:code')
   async edit(@Ctx() ctx: RequestContext, @Param('code') code: string, @Body(body(SourceEdit)) b: z.infer<typeof SourceEdit>) {
@@ -191,10 +322,10 @@ export class WebFeedController {
     return r;
   }
   @Get('admin/web-feed/items')
-  async items(@Ctx() ctx: RequestContext, @Query('status') status = 'pending', @Query('source') source?: string) {
+  async items(@Ctx() ctx: RequestContext, @Query('status') status = 'pending', @Query('source') source?: string, @Query('category') category?: string) {
     this.mustStaff(ctx);
     const rows = await this.db.select({ i: webItems, source: webSources.name }).from(webItems).innerJoin(webSources, eq(webSources.code, webItems.sourceCode))
-      .where(and(eq(webItems.status, status), source ? eq(webItems.sourceCode, source) : undefined)).orderBy(sql`${webItems.closesOn} asc nulls last`).limit(300);
+      .where(and(eq(webItems.status, status), source ? eq(webItems.sourceCode, source) : undefined, category ? sql`${webItems.categories} @> ARRAY[${category.replace(/[^a-z]/g, '')}]::text[]` : undefined)).orderBy(sql`${webItems.closesOn} asc nulls last`).limit(300);
     return rows.map((r) => view(r.i, r.source));
   }
   @Post('admin/web-feed/items/review')

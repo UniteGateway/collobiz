@@ -33,6 +33,7 @@ export default function CollabTab() {
     <ScreenView id="collab" tab eyebrow="COLLAB" title="What can we build together?" subtitle="Tell us what you have and what you need. We show who you could work with, and why.">
       {save.error && <Notice tone="danger">{save.error}</Notice>}
       {remove.error && <Notice tone="danger">{remove.error}</Notice>}
+      <Row icon="globe-outline" title="Discover today’s opportunities" subtitle="Tenders, awards and projects from official sources, ranked for you" onPress={() => router.push('/discover' as never)} chevron testID="open-discover" />
       <Row icon="sparkles-outline" title="Smart Collab Finder" subtitle="Choose what you do, why and what you have — see programmes that fit" onPress={() => router.push('/collab/finder' as never)} chevron testID="open-finder" />
       <Section title="1 · What you have">
         {d.assets.map((a) => <Row key={a.id} testID={`asset-${a.id}`} icon="cube-outline" title={a.title} subtitle={`${ASSET_LABELS[a.kind]}${a.capacity ? ` · ${a.capacity} ${ASSET_UNITS[a.kind]}` : ''}${a.city ? ` · ${a.city}` : ''} · ${a.verification === 'verified' ? 'Verified' : 'Self-declared'}`}

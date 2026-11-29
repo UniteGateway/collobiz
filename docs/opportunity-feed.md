@@ -1,5 +1,7 @@
 # Opportunity feed: public tenders and schemes, read daily
 
+This is the source layer of the Business Intelligence Engine. See `business-intelligence-engine.md`.
+
 Every morning after 06:30 IST, the API reads approved official sources. New items wait in a review queue, and members
 see them only after a Unite administrator approves them. Each item always shows its source, the date it was found and
 a link to the official page. They are public notices, not COLLABIZ offers.
@@ -9,6 +11,8 @@ a link to the official page. They are public notices, not COLLABIZ offers.
 |---|---|---|---|
 | **SECI** | `https://www.seci.co.in/tenders` | Every open SECI tender: ID, reference no., title, publication and bid-submission dates, details link | ✅ Read live on 29 Nov 2026: 16 tenders |
 | **CPPP** | `https://eprocure.gov.in/cppp/latestactivetendersnew/cpppdata` | Latest active central tenders: title, reference / tender ID, published and closing dates, organisation | ⚠️ The site reset the connection from outside India. The reader is built to CPPP's published column layout but not yet checked against the live page. |
+| **World Bank** (API) | `search.worldbank.org/api/v2/procnotices` | Open invitations (bids, EOI, prequalification) and works/goods contract awards worldwide, with the official contact | ✅ Read live on 29 Nov 2026: 134 usable of 200 |
+| **TED (EU)** (API) | `api.ted.europa.eu/v3/notices/search` | Open EU contract notices for energy CPV codes, value when published | ✅ Read live on 29 Nov 2026: 95 |
 | **PM Surya Ghar** | `https://pmsuryaghar.gov.in/` | The scheme (title, description, amounts on the page), plus a "page changed" item whenever the official page changes, so the subsidy figures in the solar rate card can be checked | ⚠️ The site answered 403 from outside India |
 
 Government portals often accept only visitors from India. Run the API server in an Indian cloud region, for example
