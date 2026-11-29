@@ -143,7 +143,7 @@ try {
   await ap.locator('.cz-new > summary').click();
   check(await ap.locator('.cz-new-panel a').count() === 8, 'live: New menu lists 8 things to create');
   await ap.keyboard.press('Escape');
-  await ap.goto(WEB + '/collab'); await ap.locator('[data-journey]').waitFor();
+  await ap.goto(WEB + '/collab/have-need'); await ap.locator('[data-journey]').waitFor();
   check(await ap.locator('.cz-pathway').count() === 3 && await ap.locator('.cz-journey-steps li').count() === 8, 'live: Collab pathways and journey');
   await ap.goto(WEB + '/earnings'); await ap.locator('h1').first().waitFor();
   check((await ap.locator('h1').first().innerText()) === 'Partner earnings overview', 'live: sentence-case headings');

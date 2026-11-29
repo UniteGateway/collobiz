@@ -476,7 +476,7 @@ export class CollabFinderController implements OnModuleInit, OnModuleDestroy {
     }
     await this.db.insert(collabApplicationEvents).values({ applicationId: a.id, fromStatus: null, toStatus: status, byUserId: ctx.userId, byRole: 'applicant', note: b.submit ? 'Application submitted' : 'Draft saved' });
     if (b.submit) {
-      await this.notifyUsers(await this.managerUsers(p), `New application ${a.code} — ${p.title}`, `${org?.name ?? 'A member'} applied. Review it in Programme management.`, `/collab-programs?application=${a.id}`);
+      await this.notifyUsers(await this.managerUsers(p), `New application ${a.code} — ${p.title}`, `${org?.name ?? 'A member'} applied. Review it in Programme management.`, `/collab/applications/${a.id}`);
       await this.notifyUsers(await this.orgUsers(ctx.orgId!), `Application ${a.code} submitted`, `${p.company} will review your application to ${p.title}. Track it under Collab → My applications.`, `/collab/applications/${a.id}`);
     }
     await this.audit.record(ctx, { action: `collab_application.${status}`, objectType: 'collab_application', objectId: a.id, after: { code: a.code, program: p.code } });
@@ -531,7 +531,7 @@ export class CollabFinderController implements OnModuleInit, OnModuleDestroy {
       const text = b.to === 'documents_required' ? `Documents needed: ${b.note}` : b.to === 'commercial_review' ? `${r.p.company} sent commercial terms to review: ${b.note}` : b.to === 'approved' ? 'Next: the agreement is prepared in Contracts for both sides to sign.' : b.note ?? `Status: ${label}.`;
       await this.notifyUsers(await this.orgUsers(r.a.orgId), `${r.a.code} — ${label}`, text, `/collab/applications/${id}`);
     } else {
-      await this.notifyUsers(await this.managerUsers(r.p), `${r.a.code} — ${label} by the applicant`, b.note ?? `The applicant moved it to ${label}.`, `/collab-programs?application=${id}`);
+      await this.notifyUsers(await this.managerUsers(r.p), `${r.a.code} — ${label} by the applicant`, b.note ?? `The applicant moved it to ${label}.`, `/collab/applications/${id}`);
     }
     await this.audit.record(ctx, { action: `collab_application.${b.to}`, objectType: 'collab_application', objectId: id, before: { status: r.a.status }, after: { status: b.to, by: as } });
     return this.getApp(ctx, id);

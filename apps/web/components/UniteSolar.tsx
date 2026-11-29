@@ -37,7 +37,7 @@ export function PartnerGate({ p, need, children }: { p: ReturnType<typeof usePar
   if (p.error) return <ApiErrorView error={p.error} onRetry={p.reload} />;
   if (!p.data) return <Skeleton height={260} />;
   if (!p.unit) return (
-    <div className="cz-card"><EmptyState icon="building" title="You are not a Unite Solar partner yet" action={<ButtonLink href="/unite-solar">Compare partner plans</ButtonLink>}>Choose a franchise or store plan and apply. Unite reviews every application before anything is signed or paid.</EmptyState></div>
+    <div className="cz-card"><EmptyState icon="building" title="You are not a Unite Solar partner yet" action={<ButtonLink href="/unite-solar/franchise">Compare partner plans</ButtonLink>}>Choose a franchise or store plan and apply. Unite reviews every application before anything is signed or paid.</EmptyState></div>
   );
   const blocked = need?.(p.unit) ?? null;
   return (

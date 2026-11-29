@@ -22,6 +22,13 @@ export default function NewSolarQuote() {
   const [site, setSite] = useState({ segment: 'residential', region: 'IN-MH', units: '', amount: '', load: '', roof: '' });
   const [sol, setSol] = useState({ model: 'kit', system: 'on_grid', kitId: '', capacityKw: '' });
   const [bill, setBill] = useState<{ id: string; extract: Extract; message: string; readable: boolean; name: string } | null>(null);
+  // Arriving from the Unite Solar overview card: keep the model, capacity and state chosen there.
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const m = q.get('model'), kw = q.get('kw'), st = q.get('state');
+    if (m === 'epc' || m === 'ppa') setSol((s) => ({ ...s, model: m, capacityKw: kw && /^\d+(\.\d+)?$/.test(kw) ? kw : s.capacityKw }));
+    if (st && /^[A-Z]{2}$/.test(st)) setSite((s) => ({ ...s, region: `IN-${st}`, segment: 'commercial' }));
+  }, []);
   const [over, setOver] = useState(false);
   const [preview, setPreview] = useState<Preview | null>(null);
   const [pErr, setPErr] = useState<string | null>(null);

@@ -12,7 +12,7 @@
  *  - Commission and referral settings are changed only by super admins or finance.
  */
 import {
-  BadRequestException, Body, ConflictException, Controller, ForbiddenException, Get, HttpCode, Injectable, Module, NotFoundException, Param, ParseUUIDPipe, Patch, Post, UploadedFile, UploadedFiles, UseInterceptors,
+  BadRequestException, Body, ConflictException, Controller, ForbiddenException, Get, HttpCode, Injectable, Module, NotFoundException, Param, ParseUUIDPipe, Patch, Post, Query, UploadedFile, UploadedFiles, UseInterceptors,
 } from '@nestjs/common';
 import { FileFieldsInterceptor, FileInterceptor } from '@nestjs/platform-express';
 import { ApiConsumes, ApiTags } from '@nestjs/swagger';
@@ -21,7 +21,7 @@ import { and, desc, eq, inArray, isNull, lt, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import {
   DEFAULT_SOLAR_CONFIG, SOLAR_MODELS, SOLAR_QUOTE_NEXT, SOLAR_QUOTE_STATUSES, SOLAR_SYSTEMS, SolarKitSchema, SolarProductLeadSchema, SolarQuoteSchema, SolarReferralSchema, SolarSiteSchema,
-  phone10, pickKit, quoteSolar, readBill, recommendKw, type SolarConfig, type SolarKitLike,
+  epcRateFor, phone10, pickKit, quoteSolar, readBill, recommendKw, type SolarConfig, type SolarKitLike,
 } from '@collabiz/types';
 import { InjectDb, type Db } from '../../db/client';
 import {
@@ -250,6 +250,20 @@ export class SolarController {
   }
 
   // ---------- partners and staff ----------
+  /** Indicative value for the Unite Solar overview card, from the admin-set rate card. Not a quotation. */
+  @Get('solar/estimate')
+  async estimate(@Query() q: Record<string, string>) {
+    const model = q.model === 'ppa' ? 'ppa' : 'epc';
+    const kw = Number(q.kw);
+    if (!Number.isFinite(kw) || kw < 1 || kw > 100_000) throw new BadRequestException('Enter a capacity between 1 and 100,000 kW');
+    const cfg = await this.svc.config();
+    if (model === 'ppa') return { model, kw, ppa: { tariff: cfg.ppa.tariff, termYears: cfg.ppa.termYears, escalationBps: cfg.ppa.escalationBps, minKw: cfg.ppa.minKw, eligible: kw >= cfg.ppa.minKw }, note: 'Indicative PPA tariff from the current Unite Solar rate card. No upfront cost; final terms follow a site survey and the PPA agreement.' };
+    const perWp = epcRateFor(cfg, kw);
+    const base = Math.round(kw * 1000 * perWp);
+    const gst = Math.round(base * cfg.gstBps / 10_000);
+    return { model, kw, perWp, base, gst, total: base + gst, gstBps: cfg.gstBps, note: 'Indicative EPC base value from the current Unite Solar rate card, before site-specific engineering, exclusions and variations. Not a quotation.' };
+  }
+
   @Get('solar/overview')
   async overview(@Ctx() ctx: RequestContext) {
     const { partnerOrgId } = await this.seller(ctx);

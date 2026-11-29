@@ -22,7 +22,7 @@ interface Dash {
 export default function MyFranchise() {
   const p = usePartner();
   return (
-    <Screen page={{ key: 'unite-solar-my', title: 'My Unite Solar partnership', access: 'partner' }} actions={<ButtonLink href="/unite-solar" variant="secondary">Partner plans</ButtonLink>}>
+    <Screen page={{ key: 'unite-solar-my', title: 'My Unite Solar partnership', access: 'partner' }} actions={<ButtonLink href="/unite-solar/franchise" variant="secondary">Partner plans</ButtonLink>}>
       <PartnerGate p={p}>{(u) => <Dashboard key={u.id} id={u.id} onChange={p.reload} />}</PartnerGate>
     </Screen>
   );

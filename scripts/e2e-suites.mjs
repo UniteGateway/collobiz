@@ -58,6 +58,110 @@ const suites = [
   },
 ];
 
+// Unite Solar microsite: overview (join cards, live rate-card estimate, real dashboard), join as a partner, get solar.
+suites.push({
+  name: 'Unite Solar · overview, rate-card estimate, join as partner, get solar options',
+  run: async ({ page, WEB, expect, shot }) => {
+    await webLogin(page, WEB, 'meera@consult.example');
+    await page.goto(WEB + '/unite-solar');
+    await page.getByRole('heading', { name: /Power your business/ }).waitFor();
+    for (const t of ['Sales agent', 'Channel partner', 'EPC partner', 'Franchise / dealer', 'Supplier / OEM', 'Technical consultant', 'Corporate partner', 'Investor / JV']) await page.getByRole('radio', { name: new RegExp(t.replace('/', '\\/')) }).waitFor();
+    await page.getByLabel('Plant capacity (kW)').fill('250');
+    await page.locator('.cz-us-estimate').getByText('Estimated project value').waitFor();
+    const value = await page.locator('.cz-us-estimate strong').innerText();
+    expect(/^₹[\d,]+/.test(value), `estimate not shown: ${value}`);
+    await page.getByLabel('Business model').selectOption('ppa');
+    await page.locator('.cz-us-estimate').getByText(/Indicative PPA tariff/).waitFor();
+    await page.getByRole('region', { name: 'Your Unite Solar dashboard' }).getByText('My applications').waitFor();
+    await shot('unite-solar-overview');
+    await page.getByRole('radio', { name: /Technical consultant/ }).click();
+    await page.getByRole('button', { name: /Become a partner/ }).click();
+    await page.locator('[data-join="consultant"]').waitFor();
+    await page.getByRole('button', { name: /Apply/ }).click();
+    const dlg = page.locator('dialog[open]');
+    await dlg.getByLabel(/City \/ district/).fill('Pune');
+    await dlg.getByLabel('Services you offer').fill('Rooftop site surveys, single-line diagrams and net-metering paperwork');
+    await dlg.getByLabel(/I agree to share my business profile/).check();
+    await dlg.getByRole('button', { name: 'Submit application' }).click();
+    const ok = dlg.getByText(/Reference CPA-/);
+    const why = dlg.getByText('Not eligible yet');
+    await Promise.race([ok.waitFor(), why.waitFor()]);
+    if (await ok.count()) { await dlg.getByRole('button', { name: 'Back to results' }).click(); await page.getByRole('link', { name: /View application/ }).waitFor(); }
+    await shot('unite-solar-join');
+    await page.goto(WEB + '/unite-solar/power');
+    await page.locator('[data-option="ppa"]').getByRole('heading', { name: /Solar PPA/ }).waitFor();
+    await page.goto(WEB + '/unite-solar/workspace');
+    await page.getByRole('heading', { name: 'My partner applications' }).waitFor();
+  },
+});
+
+// Smart Collab Finder: instant explained results, saved search, application with consent, manager review, My applications.
+suites.push({
+  name: 'Smart Collab Finder · choose, instant results with reasons, saved search, apply, manager review',
+  run: async ({ page, WEB, ADMIN, expect, shot, label }) => {
+    await webLogin(page, WEB, 'ravi@sunrise.example');
+    await page.goto(WEB + '/collab');
+    await page.getByRole('heading', { name: 'Let’s collaborate' }).waitFor();
+    const pick = async (name) => { const b = page.getByRole('button', { name, exact: true }); if ((await b.getAttribute('aria-pressed')) !== 'true') await b.click(); };
+    for (const t of ['Trader / exporter']) { const b = page.getByRole('button', { name: t, exact: true }); if ((await b.getAttribute('aria-pressed')) === 'true') await b.click(); }
+    await pick('Manufacturer');
+    await page.getByText('Show all 18 goals').click();
+    await page.getByLabel('Get discounted power').check();
+    await pick('Factory / manufacturing capacity');
+    await page.locator('[data-program="powertrade"]').waitFor();
+    const pt = page.locator('[data-program="powertrade"]');
+    await pt.locator('[data-program="powertrade"] summary, summary').first().click();
+    await pt.getByRole('list', { name: 'Why this matched' }).getByText(/Matches your goal.*discounted power/).waitFor();
+    await shot('finder-instant');
+    // Contractor journey: EPC partner programme is open for applications.
+    await page.getByRole('button', { name: 'Manufacturer', exact: true }).click();
+    await pick('Contractor / EPC');
+    await pick('Technical skills / EPC capability');
+    await pick('Team / manpower');
+    await page.locator('button.cz-finder-go:visible').first().click();
+    await page.getByText(/Saved · v\d+/).waitFor();
+    await page.getByRole('button', { name: 'Save search and get alerts' }).click();
+    await page.getByText(/Search saved/).waitFor();
+    // Desktop and phone runs share one database: each applies to a different open programme (one live application per programme).
+    const target = label === 'mobile'
+      ? { code: 'unite_solar_consultant', title: 'Unite Solar technical consultant', fill: async (d) => { await d.getByLabel('Services you offer').fill('Rooftop surveys, single-line diagrams and net-metering paperwork'); } }
+      : { code: 'unite_solar_epc', title: 'Unite Solar EPC partner', fill: async (d) => { await d.getByLabel('Capacity installed so far (kW)').fill('320'); await d.getByLabel('Electrical licence number').fill('GJ/EC/2019/1182'); } };
+    await page.locator(`[data-program="${target.code}"]`).getByRole('button', { name: /Apply/ }).click();
+    const dlg = page.locator('dialog[open]');
+    await target.fill(dlg);
+    await dlg.getByLabel(/I agree to share my business profile/).check();
+    await shot('finder-apply');
+    await dlg.getByRole('button', { name: 'Submit application' }).click();
+    await dlg.getByText(/Reference CPA-\d{4}-\d{6}/).waitFor();
+    await dlg.getByRole('link', { name: 'Track application' }).click();
+    await page.locator('[data-status]').filter({ hasText: 'Submitted' }).waitFor();
+    const appUrl = page.url();
+    await page.goto(WEB + '/collab');
+    await page.getByRole('tab', { name: /My applications/ }).click();
+    await page.getByRole('link', { name: target.title }).waitFor();
+    // The programme manager asks for documents in the admin console.
+    await adminLogin(page, ADMIN, 'superadmin@collabiz.local');
+    await page.goto(ADMIN + '/collab-programs');
+    await page.getByText(/Applications \(\d+ waiting\)/).click();
+    const card = page.locator('section', { has: page.locator('[data-application]') }).filter({ hasText: target.title }).first();
+    await card.getByLabel('Move to').selectOption('under_review');
+    await card.getByRole('button', { name: 'Update' }).click();
+    await card.getByText('Under review').first().waitFor();
+    await card.getByLabel('Move to').selectOption('documents_required');
+    await card.getByLabel('Documents needed').fill('Electrical contractor licence copy');
+    await card.getByRole('button', { name: 'Update' }).click();
+    await card.getByText('Documents required').first().waitFor();
+    await shot('finder-admin-review');
+    await webLogin(page, WEB, 'ravi@sunrise.example');
+    await page.goto(appUrl);
+    await page.getByText('Documents requested').waitFor();
+    await page.getByLabel('Message to the programme team').fill('Licence uploaded to the vault today');
+    await page.getByRole('button', { name: 'I’ve sent the documents' }).click();
+    await page.locator('[data-status]').filter({ hasText: 'Under review' }).waitFor();
+    await shot('finder-application');
+  },
+});
+
 // COLLAB core journey: have → need → publish → checks → match → apply → shortlist → proposal → counter → accept → agreement.
 suites.push({
   name: 'COLLAB · what I have and need, offer checked and matched, application, proposals and agreement',
@@ -66,7 +170,7 @@ suites.push({
     const exp = new Date(Date.now() + 45 * 86400000).toISOString().slice(0, 10);
     // Sunrise declares an office and a need, then publishes its seats as an offer.
     await webLogin(page, WEB, 'ravi@sunrise.example');
-    await page.goto(WEB + '/collab');
+    await page.goto(WEB + '/collab/have-need');
     await page.getByRole('heading', { name: 'What I have' }).waitFor();
     await page.getByRole('button', { name: '+ Office space' }).click();
     let dlg = page.locator('dialog[open]');
@@ -100,7 +204,7 @@ suites.push({
     await card.waitFor({ state: 'detached' });
     // Deccan needs a service provider; matching finds the offer and explains why.
     await webLogin(page, WEB, 'deepak@deccan.example');
-    await page.goto(WEB + '/collab');
+    await page.goto(WEB + '/collab/have-need');
     await page.getByRole('button', { name: 'Add a need' }).click();
     dlg = page.locator('dialog[open]');
     await dlg.getByLabel('I need').selectOption('service_provider');
@@ -2450,7 +2554,7 @@ suites.push({
   run: async ({ page, WEB, ADMIN, label, expect, shot }) => {
     const [terr, city, pin] = pick(label, ['Ghatkesar mandal', 'Ghatkesar', '501301'], ['Shamshabad mandal', 'Shamshabad', '501218']);
     await webLogin(page, WEB, 'ravi@sunrise.example');
-    await page.goto(WEB + '/unite-solar');
+    await page.goto(WEB + '/unite-solar/franchise');
     await page.locator('[data-plan]').first().waitFor();
     expect(await page.locator('[data-plan]').count() === 5, 'five plans');
     expect(await page.locator('[data-plan="store_with_stock"]').getByText(/₹4 lakh stock/).count() >= 1, 'stock store shows ₹4 lakh stock');
@@ -2642,7 +2746,7 @@ suites.push({
     await shot('offer-invitations');
     // Deccan sees the invitation on Collab and on the offer.
     await webLogin(page, WEB, 'deepak@deccan.example');
-    await page.goto(WEB + '/collab');
+    await page.goto(WEB + '/collab/have-need');
     const inv = page.locator('section', { hasText: 'You are invited' }).locator('li', { hasText: title });
     await inv.waitFor();
     await inv.getByRole('link', { name: 'View and apply' }).click();

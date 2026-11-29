@@ -4,6 +4,13 @@ All notable changes to COLLABIZ. Format: [Keep a Changelog](https://keepachangel
 
 ## [Unreleased]
 
+### Smart Collab Finder and Unite Solar microsite
+- `/collab` is now the Smart Collab Finder: what you do (23 types), why (18 goals), what you have (19 resources with optional details), free text with dictation; results update as you choose and explain every match; saved, versioned searches with alerts; My applications (see docs/collab-finder.md)
+- Two-layer matching: deterministic eligibility on the member's own selections, then fit points with reasons; text (keyword rules or a configured AI model) only widens ranking; live Business Offers with the same visibility rules
+- Programme applications with consent, reused KYB profile, only missing questions asked, one live application per programme, manager review with notes, append-only history, ACTION OS items and notifications; nothing is approved automatically
+- Admin → Collab programmes: edit, publish, open with recorded approval, image upload, weights, capacity, applications and analytics
+- Unite Solar microsite: overview with 8 ways to join, rate-card estimate (`GET /solar/estimate`), real dashboard and quick actions, opportunities; join, get solar / power, proposals, projects, investment & JV and My Unite Solar pages; franchise plans moved to `/unite-solar/franchise`; previous Collab hub moved to `/collab/have-need`
+
 ### COLLABIZ COMEARN — Opportunities to Earn
 - Part 3: Unite review before publishing (negotiation, Unite margin, release; members see the net rate; margin recorded per commission), ratings after payment, Unite Guaranteed badge gated on legally reviewed terms, labelled sample listings. Migration 0075.
 - Part 2: reverse commission marketplace (customer requirements + sealed bids + selection), team formation with suggested members and an agreed commission pool with allocations, reputation from recorded activity, CRM hand-off, labelled sales-assistant drafts, admin featuring, TDS certificate number, links from Venture AI / Franchise / XCHANGE / Trade, native mobile screens for members. Migration 0074.
