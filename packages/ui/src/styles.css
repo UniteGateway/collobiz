@@ -4185,3 +4185,10 @@ a.pt-widget:hover { border-color: #C9D6EA; }
 .cz-bp-option dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 6px 0 0; font-size: 13.5px; }
 .cz-bp-option dt { color: var(--cz-grey-600); } .cz-bp-option dd { margin: 0; font-weight: 700; text-align: right; color: var(--cz-navy-900); }
 @media (max-width: 860px) { .cz-wa, .cz-bp-options { grid-template-columns: 1fr; } .cz-trust-hero { flex-direction: column; align-items: flex-start; } .cz-wa-thread { height: 360px; } }
+/* ---------------- Public notices (official sources) ---------------- */
+.cz-notices { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.cz-notices li { display: grid; gap: 3px; padding: 10px 12px; border: 1px solid var(--cz-grey-200); border-left: 4px solid #0284c7; border-radius: 12px; background: #fff; }
+.cz-notice-head { display: flex; gap: 6px; flex-wrap: wrap; }
+.cz-notice-title { font-weight: 700; color: var(--cz-navy-900); text-decoration: none; font-size: 14.5px; }
+.cz-notice-title:hover { text-decoration: underline; }
+.cz-notices small { font-size: 12.5px; }
