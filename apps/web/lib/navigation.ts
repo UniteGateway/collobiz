@@ -1,0 +1,120 @@
+/**
+ * Partner information architecture (audit §3.2). Task-based primary destinations with icons; each module's secondary
+ * screens are reachable through module tabs on the page. Replaces the registry-generated sidebar.
+ */
+import type { IconName, NavSection } from '@collabiz/ui';
+import type { Me } from './session';
+
+export interface Module { key: string; label: string; icon: IconName; home: string; tabs?: [string, string][]; ownTabs?: boolean; match: string[] }
+
+export const MODULES: Module[] = [
+  { key: 'home', label: 'Home', icon: 'home', home: '/dashboard', match: ['/dashboard'] },
+  { key: 'dealer', label: 'Sell Unite products', icon: 'briefcase', home: '/dealer', match: ['/dealer'] },
+  { key: 'board', label: 'Industry Club', icon: 'sector', home: '/board', match: ['/board', '/club/products', '/club/power', '/club/agreements'], tabs: [['/board', 'My club board'], ['/club/products', 'My products'], ['/club/agreements', 'Agreements'], ['/club/power', 'Buy power']] },
+  { key: 'collab', label: 'Collab', icon: 'teams', home: '/collab', match: ['/collab'], tabs: [['/collab', 'Find collaborations'], ['/collab/have-need', 'What I have & need'], ['/powertrade', 'Energy & Business Tie-Ups'], ['/collab/matches', 'Matches'], ['/collab/requests', 'Requests & deals'], ['/collab/programs', 'Unite programmes'], ['/collab/workspace', 'My collaborations']] },
+  { key: 'business-offers', label: 'Business Offers', icon: 'briefcase', home: '/business-offers', match: ['/business-offers'], tabs: [['/business-offers', 'Browse'], ['/business-offers/new', 'Publish'], ['/business-offers/mine', 'My offers']] },
+  { key: 'opportunities', label: 'Opportunities', icon: 'opportunities', home: '/marketplace', match: ['/marketplace', '/opportunities', '/my/opportunities', '/feed', '/rfq', '/ai/matching', '/offers', '/one', '/radar'],
+    tabs: [['/marketplace', 'Browse'], ['/one', 'COLLABIZ ONE'], ['/radar', 'Radar'], ['/offers', 'Offers for you'], ['/ai/matching', 'AI matches'], ['/feed', 'Recommended'], ['/my/opportunities', 'My applications'], ['/marketplace/saved', 'Saved & alerts'], ['/marketplace/categories', 'Categories'], ['/marketplace/map', 'Map']] },
+  { key: 'leads', label: 'Leads & CRM', icon: 'leads', home: '/my/leads', match: ['/my/leads', '/leads', '/crm', '/tasks', '/activity', '/lead-protection', '/lead-disputes', '/passports', '/resolution'],
+    tabs: [['/my/leads', 'My leads'], ['/crm/pipeline', 'Pipeline'], ['/tasks', 'Tasks'], ['/activity', 'Activity'], ['/lead-protection', 'Protection'], ['/lead-disputes', 'Disputes'], ['/passports', 'Shared passports'], ['/resolution', 'All disputes']] },
+  { key: 'collaboration', label: 'Teams & partners', icon: 'teams', home: '/teams', match: ['/teams', '/partners', '/collaboration', '/consortiums', '/ai/partners', '/ai/team-builder', '/ai/team-plans'],
+    tabs: [['/teams', 'My teams'], ['/collaboration/requests', 'Requests'], ['/partners/find', 'Find partners'], ['/ai/partners', 'Recommended partners'], ['/ai/team-builder', 'Team builder'], ['/ai/team-plans', 'Team plans'], ['/partners', 'Directory'], ['/consortiums', 'Consortiums']] },
+  { key: 'unite-solar', label: 'Unite Solar', icon: 'value', home: '/unite-solar', match: ['/unite-solar'],
+    tabs: [['/unite-solar', 'Overview'], ['/unite-solar/power', 'Get solar / power'], ['/unite-solar/join', 'Join as partner'], ['/solar/proposal', 'Build quote'], ['/unite-solar/proposals', 'Proposals'], ['/unite-solar/projects', 'Projects'], ['/unite-solar/catalogue', 'Products'], ['/unite-solar/franchise', 'Franchise'], ['/powertrade', 'POWERTRADE'], ['/unite-solar/invest', 'Investment & JV'], ['/unite-solar/workspace', 'My dashboard']] },
+  { key: 'powertek', label: 'Powertek products', icon: 'package', home: '/powertek', match: ['/powertek'], tabs: [['/powertek', 'All products'], ['/powertek/enquiries', 'My enquiries']] },
+  { key: 'ventures', label: 'Unite businesses', icon: 'building', home: '/ventures', match: ['/ventures', '/bizo', '/solar', '/franchise', '/property', '/store/redeem'],
+    tabs: [['/ventures', 'Businesses'], ['/bizo', 'BIZO'], ['/solar', 'Solar desk'], ['/franchise', 'Franchise'], ['/property', 'Property sales']] },
+  { key: 'books', label: 'Invoices & P&L', icon: 'value', home: '/finance/pnl', match: ['/finance/pnl', '/finance/credit-notes'], tabs: [['/finance/pnl', 'Profit report'], ['/finance/credit-notes', 'Invoices & credit notes']] },
+  { key: 'proof', label: 'Proof', icon: 'award', home: '/proof', match: ['/proof', '/business-qr'], tabs: [['/proof', 'Performance passport'], ['/business-qr', 'Business QR']] },
+  { key: 'eb5', label: 'GO EB5', icon: 'map', home: '/eb5', match: ['/eb5'], ownTabs: true },
+  { key: 'launch', label: 'Launch', icon: 'plus', home: '/launch', match: ['/launch'], tabs: [['/launch', 'Start a business'], ['/launch/plans', 'My launch plans']] },
+  { key: 'micro', label: 'Micro-contracts', icon: 'check', home: '/micro', match: ['/micro'], tabs: [['/micro', 'Open work'], ['/micro/new', 'Post work'], ['/micro/mine', 'My micro-contracts']] },
+  { key: 'capacity', label: 'Capacity', icon: 'calendar', home: '/capacity', match: ['/capacity'], tabs: [['/capacity', 'Find capacity'], ['/capacity/calendar', 'Calendar'], ['/capacity/mine', 'My capacity & bookings']] },
+  { key: 'pools', label: 'Demand pools', icon: 'users', home: '/pools', match: ['/pools'], tabs: [['/pools', 'Open pools'], ['/pools/new', 'Start a pool'], ['/pools/mine', 'My pools & quotes']] },
+  { key: 'commit', label: 'Commit', icon: 'contracts', home: '/commit', match: ['/commit'], tabs: [['/commit', 'My commitments'], ['/commit/new', 'New commitment']] },
+  { key: 'comearn', label: 'COMEARN', icon: 'coins', home: '/comearn', match: ['/comearn'], ownTabs: true,
+    tabs: [['/comearn', 'Home'], ['/comearn/explore', 'Earn commissions'], ['/comearn/offer', 'Offer commissions'], ['/comearn/my', 'My leads'], ['/comearn/earnings', 'Earnings']] },
+  { key: 'venture-ai', label: 'Venture AI', icon: 'rocket', home: '/venture-ai', match: ['/venture-ai'], ownTabs: true,
+    tabs: [['/venture-ai', 'Command centre'], ['/venture-ai/opportunities', 'Opportunities'], ['/venture-ai/new', 'Propose a product'], ['/venture-ai/capabilities', 'My capabilities']] },
+  { key: 'powertrade', label: 'POWERTRADE', icon: 'zap', home: '/powertrade', match: ['/powertrade'], ownTabs: true,
+    tabs: [['/powertrade', 'Overview'], ['/powertrade/power', 'Get discounted power'], ['/powertrade/matches', 'Matches'], ['/powertrade/collaborations', 'My collaborations'], ['/powertrade/finance', 'Finance & savings'], ['/powertrade/join', 'My POWERTRADE profile']] },
+  { key: 'energy', label: 'Energy · Green Park', icon: 'value', home: '/energy', match: ['/energy'],
+    tabs: [['/energy', 'Marketplace'], ['/energy/map', 'State map'], ['/energy/register', 'Register'], ['/energy/calculator', 'Cost calculator'], ['/energy/traders', 'Licensed traders'], ['/energy/mine', 'My listings & deals']] },
+  { key: 'action-os', label: 'My tasks', icon: 'bell', home: '/action-os', match: ['/action-os'],
+    tabs: [['/action-os', 'My action board'], ['/action-os/plans', 'Plans'], ['/action-os/settings', 'Schedule & channels']] },
+  { key: 'community', label: 'Community', icon: 'teams', home: '/community', match: ['/community'] },
+  { key: 'unite-club', label: 'Unite Club', icon: 'teams', home: '/my-club', match: ['/my-club'] },
+  { key: 'invest', label: 'Invest together', icon: 'building', home: '/invest', match: ['/invest'] },
+  { key: 'messages', label: 'Messages', icon: 'messages', home: '/inbox', match: ['/inbox', '/chat', '/meetings', '/umeet', '/announcements', '/notifications'],
+    tabs: [['/inbox', 'Inbox'], ['/umeet', 'U meet'], ['/meetings', 'Meetings'], ['/announcements', 'Announcements'], ['/notifications', 'Notifications']] },
+  { key: 'tenders', label: 'Tenders', icon: 'tenders', home: '/tenders', match: ['/tenders'], ownTabs: true },
+  { key: 'projects', label: 'Projects', icon: 'projects', home: '/projects', match: ['/projects', '/packages'], ownTabs: true },
+  { key: 'trading', label: 'Trading', icon: 'trading', home: '/trading', match: ['/trading', '/xchange'], ownTabs: true },
+  { key: 'earnings', label: 'Earnings', icon: 'earnings', home: '/earnings', match: ['/earnings', '/commissions', '/payouts', '/payments', '/tax-records', '/finance', '/gst'], ownTabs: true },
+  { key: 'global', label: 'Global', icon: 'map', home: '/global', match: ['/global', '/alliances', '/data-room'],
+    tabs: [['/global', 'Markets'], ['/global/import-export', 'Import & export'], ['/global/compliance', 'Compliance'], ['/alliances', 'Alliances'], ['/global/country-partner', 'Country partner'], ['/global/territory', 'My territory']] },
+  { key: 'growth', label: 'Performance', icon: 'award', home: '/performance', match: ['/performance', '/reputation', '/learning', '/certificates', '/resources'],
+    tabs: [['/performance', 'Scorecard'], ['/reputation/reviews', 'Reviews'], ['/reputation/excellence', 'Next level'], ['/learning', 'Learning'], ['/certificates', 'Certificates'], ['/resources', 'Marketing'], ['/resources/social', 'Social posts'], ['/resources/brochure', 'Brochure']] },
+  { key: 'documents', label: 'Documents', icon: 'documents', home: '/vault', match: ['/vault', '/contracts'] },
+  { key: 'account', label: 'Account', icon: 'settings', home: '/profile', match: ['/profile', '/company', '/settings'],
+    tabs: [['/profile', 'Profile'], ['/company/team', 'Company & team'], ['/settings/capacity', 'Capacity'], ['/settings/notifications', 'Notifications'], ['/settings/regional', 'Language & region'], ['/settings/security', 'Security'], ['/settings/privacy', 'Privacy & data'], ['/settings/plan', 'Plan'], ['/settings/tax', 'Tax profile'], ['/settings/import', 'Import data']] },
+  { key: 'help', label: 'Help & support', icon: 'help', home: '/help', match: ['/help', '/support'], tabs: [['/help', 'Help & feedback'], ['/help/pilot', 'Pilot check-in'], ['/support/tickets', 'Support tickets']] },
+];
+
+export function moduleFor(path: string) {
+  return MODULES.map((m) => ({ m, len: Math.max(...m.match.map((p) => (path === p || path.startsWith(p + '/') ? p.length : -1))) })).filter((x) => x.len >= 0).sort((a, b) => b.len - a.len)[0]?.m ?? null;
+}
+
+/** GO EB5 menu — only for people the API says may see the module; items follow their role. */
+export interface Eb5Me { visible: boolean; roles: string[]; partner: { id: string; status: string } | null }
+function eb5Section(e?: Eb5Me | null): NavSection | null {
+  if (!e?.visible) return null;
+  const r = new Set(e.roles); const any = (...x: string[]) => x.some((k) => r.has(k));
+  const staff = any('super_admin', 'citrus_admin', 'business_manager', 'immigration_consultant', 'attorney', 'finance', 'compliance', 'regional_center');
+  const items: { href: string; label: string; icon: IconName; show: boolean }[] = [
+    { href: '/eb5', label: 'Dashboard', icon: 'home', show: staff },
+    { href: '/eb5/portal', label: 'My EB-5 portal', icon: 'home', show: r.has('client') },
+    { href: '/eb5/partner', label: 'Partner desk', icon: 'teams', show: !!e.partner },
+    { href: '/eb5/leads', label: 'Leads', icon: 'leads', show: staff || any('bd_partner', 'referral_consultant') },
+    { href: '/eb5/partners', label: 'Partners', icon: 'teams', show: any('super_admin', 'citrus_admin', 'compliance') },
+    { href: '/eb5/applications', label: 'Applications', icon: 'documents', show: any('super_admin', 'citrus_admin', 'business_manager', 'immigration_consultant') },
+    { href: '/eb5/consultations', label: 'Consultations', icon: 'calendar', show: staff || r.has('client') },
+    { href: '/eb5/agreements', label: 'Agreements', icon: 'contracts', show: any('super_admin', 'citrus_admin', 'business_manager', 'compliance', 'finance') || r.has('client') },
+    { href: '/eb5/invoices', label: 'Invoices & payments', icon: 'value', show: any('citrus_admin', 'finance', 'super_admin', 'business_manager', 'compliance') || r.has('client') },
+    { href: '/eb5/documents', label: 'Documents', icon: 'lock', show: any('citrus_admin', 'business_manager', 'immigration_consultant', 'attorney', 'compliance') },
+    { href: '/eb5/cases', label: 'Case tracking', icon: 'projects', show: any('citrus_admin', 'business_manager', 'immigration_consultant', 'attorney', 'compliance', 'super_admin') },
+    { href: '/eb5/projects', label: 'Projects', icon: 'building', show: any('super_admin', 'citrus_admin', 'business_manager', 'immigration_consultant', 'regional_center', 'compliance') },
+    { href: '/eb5/tasks', label: 'Tasks & follow-ups', icon: 'check', show: any('citrus_admin', 'business_manager', 'immigration_consultant', 'attorney') },
+    { href: '/eb5/reports', label: 'Reports', icon: 'crm', show: any('super_admin', 'citrus_admin', 'business_manager', 'finance', 'compliance') },
+    { href: '/eb5/compliance', label: 'Compliance', icon: 'verify', show: any('super_admin', 'compliance', 'citrus_admin') },
+    { href: '/eb5/settings', label: 'Settings', icon: 'settings', show: any('super_admin', 'citrus_admin', 'compliance') },
+  ];
+  return { title: 'GO EB5', collapsible: true, items: items.filter((i) => i.show).map(({ href, label, icon }) => ({ href, label, icon })) };
+}
+
+/** Module groups, shared by the sidebar and the signed-in mega menu: [title, module keys, folded by default]. */
+export const NAV_GROUPS: [string, string[], boolean][] = [
+  ['Find & win business', ['opportunities', 'comearn', 'venture-ai', 'powertrade', 'leads', 'business-offers', 'tenders'], false],
+  ['Unite', ['ventures', 'dealer', 'board', 'unite-solar', 'energy', 'powertek'], false],
+  ['Money', ['earnings', 'books', 'proof'], false],
+  ['Work together', ['collab', 'collaboration', 'projects', 'micro', 'capacity', 'trading', 'pools', 'commit', 'launch', 'invest'], true],
+  ['Network', ['unite-club', 'community', 'global', 'growth'], true],
+];
+
+export function partnerNav(me: Me | null, counts: { alerts?: number } = {}, eb5?: Eb5Me | null): NavSection[] {
+  const verified = me?.activeOrg?.verificationStatus === 'verified';
+  const sections: NavSection[] = [];
+  if (me?.activeOrg && !verified) sections.push({ title: 'Get started', items: [{ href: '/onboarding/status', label: 'Complete verification', icon: 'verify' }] });
+  if (!me?.activeOrg) sections.push({ title: 'Get started', items: [{ href: '/onboarding/account-type', label: 'Create partner account', icon: 'verify' }] });
+  // Modules grouped by what partners do; each module's own pages appear as an expandable sub-menu.
+  const byKey = Object.fromEntries(MODULES.map((m) => [m.key, m]));
+  const item = (k: string) => { const m = byKey[k]; return { href: m.home, label: m.label, icon: m.icon, children: m.tabs?.filter(([h]) => h !== m.home).map(([href, label]) => ({ href, label })) }; };
+  // Everyday things first; the long tail of tools sits in folded groups so the menu stays short.
+  sections.push({ items: [item('home'), item('action-os'), item('messages')] });
+  const eb = eb5Section(eb5); if (eb) sections.push(eb);
+  for (const [title, keys, collapsed] of NAV_GROUPS) sections.push({ title, collapsible: true, collapsed, items: keys.filter((k) => byKey[k]).map(item) });
+  if (me?.capabilities.includes('commission.approve')) sections.push({ title: 'Finance', items: [{ href: '/commissions/approvals', label: 'Commission approvals', icon: 'verify' }] });
+  sections.push({ title: 'Account', collapsible: true, items: [{ href: '/library', label: 'Catalogues & documents', icon: 'package' }, { href: '/vault', label: 'My documents', icon: 'documents' }, { href: '/profile', label: 'Settings', icon: 'settings' }, { href: '/help', label: 'Help & support', icon: 'help' }] });
+  void counts;
+  return sections;
+}
