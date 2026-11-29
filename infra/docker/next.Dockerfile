@@ -2,6 +2,8 @@
 ARG APP=web
 FROM node:22-bookworm-slim AS build
 ARG APP
+# Builds behind a proxy: pass --build-arg HTTPS_PROXY=… and --build-arg NODE_USE_ENV_PROXY=1 (Node's fetch, used by corepack)
+ARG NODE_USE_ENV_PROXY
 WORKDIR /repo
 COPY . .
 RUN --mount=type=secret,id=ca,required=false \
@@ -11,7 +13,7 @@ ENV NEXT_TELEMETRY_DISABLED=1
 # Optional corporate/proxy CA: docker build --secret id=ca,src=/path/ca.crt (ignored when absent)
 RUN --mount=type=secret,id=ca,required=false \
     if [ -f /run/secrets/ca ]; then export NODE_EXTRA_CA_CERTS=/run/secrets/ca; fi; \
-    pnpm install --frozen-lockfile && pnpm --filter @collabiz/types build && pnpm --filter @collabiz/${APP} build
+    pnpm install --frozen-lockfile && pnpm --filter "@collabiz/${APP}^..." build && pnpm --filter @collabiz/${APP} build
 
 FROM node:22-bookworm-slim
 ARG APP

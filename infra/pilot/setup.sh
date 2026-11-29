@@ -1,0 +1,83 @@
+#!/usr/bin/env bash
+# COLLABIZ — single-server setup (Ubuntu/Debian VPS with a public IP; 4 vCPU / 8 GB RAM / 80 GB SSD recommended).
+#
+#   git clone <repo> collabiz && cd collabiz           # or unzip the release and cd into it
+#   sudo bash infra/pilot/setup.sh --web collabiz.example.com --admin admin.collabiz.example.com --email it@example.com [--demo]
+#
+# What it does (safe to run again):
+#   1. installs Docker if missing
+#   2. writes infra/pilot/pilot.env with freshly generated secrets (kept if it already exists; chmod 600)
+#   3. starts PostgreSQL and Redis
+#   4. --demo: loads database/collabiz-database.sql into an EMPTY database (sample companies, demo logins)
+#      otherwise: empty database; the API creates the tables, then run the production bootstrap printed at the end
+#   5. builds and starts API, web, admin and Caddy (automatic HTTPS from Let's Encrypt)
+# Before running: point DNS A records for both domains at this server and open ports 80 and 443.
+# --skip-build uses images already built on this machine (tags collabiz-pilot-api, -web, -admin).
+# E-mail (sign-in codes, invitations) needs an SMTP account: pass --smtp 'smtps://user:pass@host:465' or edit pilot.env.
+set -euo pipefail
+cd "$(dirname "$0")"
+WEB=""; ADMIN=""; EMAIL=""; DEMO=0; BUILD="--build"; SMTP=""; FROM=""; ALLOW="0.0.0.0/0 ::/0"
+while [ $# -gt 0 ]; do case "$1" in
+  --web) WEB="$2"; shift 2;; --admin) ADMIN="$2"; shift 2;; --email) EMAIL="$2"; shift 2;;
+  --smtp) SMTP="$2"; shift 2;; --mail-from) FROM="$2"; shift 2;; --admin-ips) ALLOW="$2"; shift 2;;
+  --demo) DEMO=1; shift;; --skip-build) BUILD="--no-build"; shift;; *) echo "Unknown option $1"; exit 2;; esac; done
+COMPOSE="docker compose -f docker-compose.pilot.yml --env-file pilot.env"
+say() { printf '\n\033[1;32m==> %s\033[0m\n' "$*"; }
+
+if ! command -v docker >/dev/null 2>&1; then
+  say "Installing Docker"
+  curl -fsSL https://get.docker.com | sh
+fi
+docker compose version >/dev/null
+
+if [ ! -f pilot.env ]; then
+  [ -n "$WEB" ] && [ -n "$ADMIN" ] && [ -n "$EMAIL" ] || { echo "First run needs --web, --admin and --email"; exit 2; }
+  say "Writing pilot.env with new secrets"
+  r() { openssl rand -hex "${1:-32}"; }
+  DOMAIN="${WEB#*.}"
+  sed -e "s|^WEB_DOMAIN=.*|WEB_DOMAIN=$WEB|" -e "s|^ADMIN_DOMAIN=.*|ADMIN_DOMAIN=$ADMIN|" -e "s|^ACME_EMAIL=.*|ACME_EMAIL=$EMAIL|" \
+      -e "s|^ADMIN_ALLOW_IPS=.*|ADMIN_ALLOW_IPS=$ALLOW|" -e "s|^POSTGRES_PASSWORD=.*|POSTGRES_PASSWORD=$(r 24)|" \
+      -e "s|^JWT_ACCESS_SECRET=.*|JWT_ACCESS_SECRET=$(r)|" -e "s|^JWT_REFRESH_SECRET=.*|JWT_REFRESH_SECRET=$(r)|" \
+      -e "s|^DOWNLOAD_URL_SECRET=.*|DOWNLOAD_URL_SECRET=$(r)|" -e "s|^FIELD_ENCRYPTION_KEY=.*|FIELD_ENCRYPTION_KEY=$(r)|" \
+      -e "s|^SMTP_URL=.*|SMTP_URL=${SMTP:-smtps://CHANGE_ME:CHANGE_ME@smtp.example.com:465}|" \
+      -e "s|^MAIL_FROM=.*|MAIL_FROM=${FROM:-COLLABIZ <no-reply@$DOMAIN>}|" \
+      -e "s|^DEMO_MODE=.*|DEMO_MODE=$([ $DEMO = 1 ] && echo true || echo false)|" pilot.env.example > pilot.env
+  chmod 600 pilot.env
+  echo "Saved infra/pilot/pilot.env — back up FIELD_ENCRYPTION_KEY somewhere safe, away from database backups."
+fi
+grep -q 'CHANGE_ME' pilot.env && echo "NOTE: set SMTP_URL in infra/pilot/pilot.env so sign-in codes and invitations can be e-mailed."
+
+say "Starting PostgreSQL and Redis"
+$COMPOSE up -d postgres redis
+until $COMPOSE exec -T postgres pg_isready -U collabiz_app -d collabiz >/dev/null 2>&1; do sleep 2; done
+
+TABLES=$($COMPOSE exec -T postgres psql -U collabiz_app -d collabiz -Atc "select count(*) from pg_tables where schemaname='public'")
+if [ "$DEMO" = 1 ]; then
+  if [ "$TABLES" = "0" ]; then
+    say "Loading the demo database (sample data, demo password Collabiz#2026)"
+    $COMPOSE exec -T postgres psql -v ON_ERROR_STOP=1 -q -U collabiz_app -d collabiz < ../../database/collabiz-database.sql
+  else
+    echo "Database already has $TABLES tables — demo data not loaded again."
+  fi
+fi
+
+say "Building and starting API, web, admin and HTTPS (first build takes 5–15 minutes)"
+$COMPOSE up -d $BUILD
+for i in $(seq 1 90); do
+  [ "$($COMPOSE ps --format '{{.Health}}' api 2>/dev/null)" = "healthy" ] && break; sleep 5
+done
+$COMPOSE ps
+
+WEB_DOMAIN=$(grep "^WEB_DOMAIN=" pilot.env | cut -d= -f2-); ADMIN_DOMAIN=$(grep "^ADMIN_DOMAIN=" pilot.env | cut -d= -f2-)
+say "Done"
+echo "Website:  https://$WEB_DOMAIN"
+echo "Admin:    https://$ADMIN_DOMAIN"
+if [ "$DEMO" = 1 ]; then
+  echo "Demo sign-in: asha@voltepc.example / Collabiz#2026 (all demo accounts share this password — demonstration only)."
+else
+  echo "First-time production setup:"
+  echo "  $COMPOSE exec api node dist/db/bootstrap.js --platform-name \"Unite Group Pvt Ltd\""
+  echo "  then register the owner on https://$WEB_DOMAIN and run:"
+  echo "  $COMPOSE exec api node dist/db/bootstrap.js --super-admin owner@your-domain"
+fi
+echo "Logs: $COMPOSE logs -f api      Update: git pull && sudo bash infra/pilot/setup.sh      Backup: see docs/runbooks/backup-restore.md"

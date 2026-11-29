@@ -1,5 +1,7 @@
 # syntax=docker/dockerfile:1
 FROM node:22-bookworm-slim AS build
+# Builds behind a proxy: pass --build-arg HTTPS_PROXY=… and --build-arg NODE_USE_ENV_PROXY=1 (Node's fetch, used by corepack)
+ARG NODE_USE_ENV_PROXY
 WORKDIR /repo
 COPY . .
 RUN --mount=type=secret,id=ca,required=false \
@@ -8,7 +10,7 @@ RUN --mount=type=secret,id=ca,required=false \
 # Optional corporate/proxy CA: docker build --secret id=ca,src=/path/ca.crt (ignored when absent)
 RUN --mount=type=secret,id=ca,required=false \
     if [ -f /run/secrets/ca ]; then export NODE_EXTRA_CA_CERTS=/run/secrets/ca; fi; \
-    pnpm install --frozen-lockfile && pnpm --filter @collabiz/types build && pnpm --filter @collabiz/api build \
+    pnpm install --frozen-lockfile && pnpm --filter "@collabiz/api^..." build && pnpm --filter @collabiz/api build \
  && pnpm --filter @collabiz/api deploy --prod --legacy /out
 
 FROM node:22-bookworm-slim
