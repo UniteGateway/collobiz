@@ -16,6 +16,7 @@ export interface BieItem {
   value: string; quantity: string; eligibility: string; contact: { name: string | null; email: string | null; phone: string | null; note: string } | null;
   documents: { label: string; url: string }[]; quality: number; qualityParts: Record<string, number>; verification: string; lastCheckedAt: string; note: string;
   match: { score: number; label: string | null; reasons: string[] } | null;
+  aiSummary: { text: string; model: string | null; note: string } | null;
 }
 interface Today {
   generatedAt: string; personalised: boolean; newToday: number;
@@ -46,6 +47,7 @@ export function BieCard({ i }: { i: BieItem }) {
         {i.match?.label && <span className="cz-finder-tag" data-tone="green" title={i.match.reasons.join(' · ')}>{i.match.label}</span>}
       </div>
       <a href={i.url} target="_blank" rel="noopener noreferrer" className="cz-bie-title">{i.title} <Icon name="external" size={13} /></a>
+      {i.aiSummary && <p className="cz-bie-ai" title={i.aiSummary.note}><span className="cz-finder-tag" data-tone="sky">AI summary · draft</span> {i.aiSummary.text}</p>}
       <div className="cz-bie-facts">
         <div><small>Value</small><strong>{i.value}</strong></div>
         <div><small>Deadline</small><strong>{i.closesOn ? `${fmt(i.closesOn)}${days != null && days <= 14 ? ` · ${days <= 0 ? 'today' : `${days} d`}` : ''}` : 'Not disclosed'}</strong></div>
@@ -57,6 +59,7 @@ export function BieCard({ i }: { i: BieItem }) {
           <ul className="cz-bie-parts">{Object.entries(QUALITY_MAX).map(([k, max]) => <li key={k}><span>{PART_LABEL[k]}</span><meter min={0} max={max} value={i.qualityParts[k] ?? 0} /><b>{i.qualityParts[k] ?? 0}/{max}</b></li>)}</ul>
           <p className="cz-muted" style={{ fontSize: 12 }}>{QUALITY_NOTE}</p>
           {i.summary && <p style={{ fontSize: 13 }}>{i.summary}</p>}
+          {i.aiSummary && <p className="cz-muted" style={{ fontSize: 12 }}>{i.aiSummary.note}{i.aiSummary.model ? ` (model: ${i.aiSummary.model.replace(/^\w+:/, '')})` : ''}.</p>}
           <dl className="cz-bie-dl">
             {i.refNo && <><dt>Reference</dt><dd>{i.refNo}</dd></>}
             <dt>Quantity</dt><dd>{i.quantity}</dd>

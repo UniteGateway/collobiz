@@ -13,6 +13,8 @@ export interface FeedItem {
   contactName?: string | null; contactEmail?: string | null; contactPhone?: string | null; documents?: { label: string; url: string }[];
   /** Hints from structured source fields (e.g. World Bank procurement group, TED CPV codes). */
   typesHint?: string[]; categoriesHint?: string[]; solarHint?: boolean;
+  /** Original-language description from the source (not stored); used only to write an optional English AI summary. */
+  sourceText?: string | null; sourceLang?: string | null;
 }
 
 const ENT: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', '#39': "'" };
@@ -189,6 +191,9 @@ export function parseTed(json: string, today = new Date().toISOString().slice(0,
     const html = links.html?.ENG ?? first(Object.values(links.html ?? {}) as string[]) ?? `https://ted.europa.eu/en/notice/-/detail/${id}`;
     const pdf = links.pdf?.ENG;
     const cpv = [...new Set((n['classification-cpv'] as string[] | undefined) ?? [])];
+    const descMap = (n['description-lot'] ?? {}) as Record<string, string[]>;
+    const descLang = Object.keys(descMap)[0] ?? null;
+    const sourceText = descLang ? clip([...new Set(descMap[descLang])].join('\n'), 4000) : null;
     out.push({
       externalId: id, kind: 'tender', title: clip(title, 300)!, summary: cpv.length ? `CPV ${cpv.slice(0, 6).join(', ')}. Full notice in the original language on TED.` : null,
       organisation: clip(anyLang(n['buyer-name']), 200), refNo: id, url: html,
@@ -197,7 +202,7 @@ export function parseTed(json: string, today = new Date().toISOString().slice(0,
       valueAmount: vals.length && curs.length === 1 ? vals.reduce((a, b) => a + b, 0) : null, valueCurrency: vals.length && curs.length === 1 ? curs[0] : null,
       quantity: null, eligibility: null, contactName: null, contactEmail: null, contactPhone: null,
       documents: pdf ? [{ label: 'Notice (PDF)', url: pdf }] : [],
-      solarHint: cpv.some((c) => TED_ENERGY_CPV.includes(c)),
+      solarHint: cpv.some((c) => TED_ENERGY_CPV.includes(c)), sourceText, sourceLang: descLang,
       // Works → EPC contractors; engineering → consultants; electricity supply → power traders; equipment → manufacturers.
       typesHint: cpv.some((c) => c.startsWith('45')) ? ['contractor_epc'] : cpv.some((c) => c.startsWith('71')) ? ['consultant']
         : cpv.every((c) => c.startsWith('0931') || c.startsWith('653') || c.startsWith('091')) ? ['trader_exporter'] : ['manufacturer', 'trader_exporter', 'contractor_epc'],

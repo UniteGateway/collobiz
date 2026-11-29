@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict qcYJD7aZOfJDqwnVugh2YIHBh8vgtQf5sXJXY89DIUazAshD7Z0IgOTtBQbWljP
+\restrict azkOL4Yya7Y9oD8htSiRHlapO1lzRb3dg6VJ62iKYlMATEHBYNNg6EbCfaQbj8s
 
 -- Dumped from database version 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
 -- Dumped by pg_dump version 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
@@ -6487,7 +6487,10 @@ CREATE TABLE public.web_items (
     quality integer DEFAULT 0 NOT NULL,
     quality_parts jsonb DEFAULT '{}'::jsonb NOT NULL,
     verification text DEFAULT 'source_checked'::text NOT NULL,
-    last_checked_at timestamp with time zone DEFAULT now() NOT NULL
+    last_checked_at timestamp with time zone DEFAULT now() NOT NULL,
+    ai_summary text,
+    ai_model text,
+    ai_summary_at timestamp with time zone
 );
 
 
@@ -18435,5 +18438,5 @@ ALTER TABLE ONLY public.xchange_listings
 -- PostgreSQL database dump complete
 --
 
-\unrestrict qcYJD7aZOfJDqwnVugh2YIHBh8vgtQf5sXJXY89DIUazAshD7Z0IgOTtBQbWljP
+\unrestrict azkOL4Yya7Y9oD8htSiRHlapO1lzRb3dg6VJ62iKYlMATEHBYNNg6EbCfaQbj8s
 

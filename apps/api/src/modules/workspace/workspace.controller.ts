@@ -19,6 +19,7 @@ import {
 } from '../../db/schema';
 import { Ctx, type RequestContext } from '../../common/context';
 import { config } from '../../config';
+import { llmAvailable } from '../../common/llm';
 
 const OPEN_OPPORTUNITY = ['verified', 'unite_priority_review', 'accepted', 'released', 'qualification', 'proposal', 'negotiation'];
 const LIVE_PROJECT = ['planning', 'active', 'on_hold'];
@@ -175,7 +176,7 @@ export class WorkspaceController {
     return [
       { key: 'email', name: 'E-mail delivery (SMTP)', purpose: 'Sign-in codes, invitations, notices', connected: c.MAIL_DRIVER === 'smtp' && !!c.SMTP_URL, needs: 'An SMTP account (Zoho, Google Workspace, SES, Brevo…)' },
       { key: 'erpnext', name: 'ERPNext', purpose: 'HR, payroll and accounting (Phases B and C)', connected: !!c.ERPNEXT_URL && !!c.ERPNEXT_API_KEY && !!c.ERPNEXT_API_SECRET, needs: 'An ERPNext site (self-hosted or Frappe Cloud) and an API key for a dedicated integration user' },
-      { key: 'ai', name: 'AI provider (Claude)', purpose: 'Personal drafts, research and answers in words', connected: c.AI_PROVIDER !== 'rules', needs: 'An Anthropic API key' },
+      { key: 'ai', name: c.AI_PROVIDER === 'ollama' ? 'AI model (self-hosted, Ollama)' : 'AI provider (Claude)', purpose: 'Personal drafts, research and answers in words', connected: llmAvailable(), needs: c.AI_PROVIDER === 'ollama' ? 'OLLAMA_URL pointing at your Ollama server' : 'An Anthropic API key, or a self-hosted Ollama server' },
       { key: 'video', name: 'Video meetings', purpose: 'Live video in Meet', connected: c.MEETING_PROVIDER !== 'local', needs: 'A video provider (Jitsi or similar)' },
       { key: 'marketing', name: 'Marketing e-mail', purpose: 'Growth Desk outreach sending', connected: c.GROWTH_SENDING_ENABLED, needs: 'A separate marketing domain and bulk e-mail service' },
       { key: 'esign', name: 'E-signature', purpose: 'Legally binding signatures', connected: c.ESIGN_PROVIDER !== 'local', needs: 'An Aadhaar e-sign / DSC provider' },

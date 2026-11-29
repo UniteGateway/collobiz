@@ -7,6 +7,7 @@ import { useApi } from '@/hooks';
 interface Item {
   id: string; kind: string; title: string; organisation: string | null; url: string; closesOn: string | null; country: string | null; categories: string[];
   value: string; quality: number; source: string; foundOn: string; summary: string | null; match: { label: string | null; reasons: string[] } | null;
+  aiSummary: { text: string; note: string } | null;
 }
 interface Today { personalised: boolean; newToday: number; categories: { code: string; short: string; count: number }[]; items: Item[]; agents: { active: boolean }[] }
 const CATS = [['tender', 'Tenders'], ['energy', 'Energy'], ['subcontracting', 'Subcontract'], ['manufacturing', 'OEM'], ['collaboration', 'Partner'], ['investment', 'Invest'], ['trade', 'Export']] as const;
@@ -28,6 +29,7 @@ export default function Discover() {
               <Pressable onPress={() => setOpen(open === i.id ? null : i.id)} accessibilityRole="button" testID={`bie-${i.id}`}>
                 <Text style={{ color: theme.colors.grey600, fontSize: 12.5 }}>{countryFlag(i.country)} {bieCountryName(i.country) ?? 'Country not stated'} · {i.kind === 'award' ? 'Contract awarded' : 'Tender'}</Text>
                 <Text style={{ fontWeight: '700', fontSize: 15, marginTop: 4 }}>{i.title}</Text>
+                {i.aiSummary ? <Text style={{ fontSize: 13, marginTop: 6 }}>AI summary (draft): {i.aiSummary.text}</Text> : null}
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
                   <Tag>{`Value: ${i.value}`}</Tag>
                   <Tag>{`Deadline: ${i.closesOn ?? 'Not disclosed'}`}</Tag>

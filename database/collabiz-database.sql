@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict snai8VFxDlMl5w0rpVzFQ7HhbS1N9JldsDcz6Ik9aaSbSm1OSN9gWFI42zPWPSW
+\restrict r4FQWEGGLj6kJFTYOu4AG62EPz6020en03OTUhG0aEoTzImPkwVoBQlhJrKvw0H
 
 -- Dumped from database version 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
 -- Dumped by pg_dump version 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
@@ -6487,7 +6487,10 @@ CREATE TABLE public.web_items (
     quality integer DEFAULT 0 NOT NULL,
     quality_parts jsonb DEFAULT '{}'::jsonb NOT NULL,
     verification text DEFAULT 'source_checked'::text NOT NULL,
-    last_checked_at timestamp with time zone DEFAULT now() NOT NULL
+    last_checked_at timestamp with time zone DEFAULT now() NOT NULL,
+    ai_summary text,
+    ai_model text,
+    ai_summary_at timestamp with time zone
 );
 
 
@@ -6760,6 +6763,7 @@ COPY drizzle.__drizzle_migrations (id, hash, created_at) FROM stdin;
 78	e0fb29d9c0a1adc63094374b85c8bb8f12dee480c2146b9b16d76468a45feb6a	1795961495530
 79	d6af33e8f9a760783b283d1cc082df111c5b63088c7c64ab58430bac969a91e7	1795965053397
 112	f81dd39de63d4673abf56d051f3c0a8e45b1bbb4b0b9349427d07658724788b3	1795966975855
+113	528e8e68a083dcc524676b9abc81b63ec98d1d6ff2b83bc6af2367bc654f4b30	1795968579088
 \.
 
 
@@ -9795,7 +9799,7 @@ COPY public.wa_sessions (phone, user_id, state, last_inbound_at, updated_at) FRO
 -- Data for Name: web_items; Type: TABLE DATA; Schema: public; Owner: -
 --
 
-COPY public.web_items (id, source_code, external_id, kind, title, summary, organisation, ref_no, url, published_on, closes_on, sector, goals, business_types, state, status, review_note, reviewed_by, reviewed_at, first_seen_at, last_seen_at, content_hash, created_at, updated_at, categories, country, city, value_amount, value_currency, quantity, eligibility, contact_name, contact_email, contact_phone, documents, quality, quality_parts, verification, last_checked_at) FROM stdin;
+COPY public.web_items (id, source_code, external_id, kind, title, summary, organisation, ref_no, url, published_on, closes_on, sector, goals, business_types, state, status, review_note, reviewed_by, reviewed_at, first_seen_at, last_seen_at, content_hash, created_at, updated_at, categories, country, city, value_amount, value_currency, quantity, eligibility, contact_name, contact_email, contact_phone, documents, quality, quality_parts, verification, last_checked_at, ai_summary, ai_model, ai_summary_at) FROM stdin;
 \.
 
 
@@ -9881,7 +9885,7 @@ a031f867-5bab-433b-9954-1be13575a4cf	XL-647886	9d68307f-e5f0-4a3a-95b0-9d823758b
 -- Name: __drizzle_migrations_id_seq; Type: SEQUENCE SET; Schema: drizzle; Owner: -
 --
 
-SELECT pg_catalog.setval('drizzle.__drizzle_migrations_id_seq', 112, true);
+SELECT pg_catalog.setval('drizzle.__drizzle_migrations_id_seq', 113, true);
 
 
 --
@@ -21658,5 +21662,5 @@ ALTER TABLE ONLY public.xchange_listings
 -- PostgreSQL database dump complete
 --
 
-\unrestrict snai8VFxDlMl5w0rpVzFQ7HhbS1N9JldsDcz6Ik9aaSbSm1OSN9gWFI42zPWPSW
+\unrestrict r4FQWEGGLj6kJFTYOu4AG62EPz6020en03OTUhG0aEoTzImPkwVoBQlhJrKvw0H
 

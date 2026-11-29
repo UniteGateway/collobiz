@@ -4,6 +4,11 @@ All notable changes to COLLABIZ. Format: [Keep a Changelog](https://keepachangel
 
 ## [Unreleased]
 
+### Self-hosted AI (Ollama, optional)
+- `AI_PROVIDER=ollama` with `OLLAMA_URL`: one shared AI client (`common/llm.ts`) for Claude and Ollama, used by the Finder free-text reader, Venture AI agents (₹0 per-use cost), bill photos (with an optional vision model) and the opportunity engine
+- English AI summaries (labelled drafts) for foreign-language TED notices, at most 30 per run, written once per notice version (`BIE_AI_SUMMARIES`); migration 0080
+- Optional `ollama` service (profile `ai`, private network) in the single-server compose files; docs/ollama.md; tests with a stand-in Ollama server
+
 ### Business Intelligence Engine (phase 1)
 - New official API sources: World Bank procurement notices (global open invitations and works/goods awards, with the official contact) and TED EU public contracts (energy CPV codes, values when published). Both read live: 134 and 95 items
 - 12 opportunity categories, 12 agents shown with honest coverage (4 working today), quality score 0–100 (information quality, not chance of winning), "Not disclosed" for missing values, per-source daily time (IST), 15-minute deadline checks

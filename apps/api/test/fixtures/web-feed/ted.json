@@ -1,5 +1,5 @@
 {
- "_fixture": "Real excerpt of the TED search API v3 response, saved 29 Nov 2026 (other languages and links removed).",
+ "_fixture": "Real excerpt of the TED search API v3 response, saved 29 Nov 2026 (lot descriptions shortened; other languages and links removed).",
  "totalNoticeCount": 225,
  "notices": [
   {
@@ -33,7 +33,12 @@
    },
    "buyer-country": [
     "CZE"
-   ]
+   ],
+   "description-lot": {
+    "ces": [
+     "Předmětem plnění Veřejné zakázky je uzavření smlouvy o sdružených službách dodávky elektřiny dle zákona 458/2000 Sb., o podmínkách podnikání a o výkonu státní správy v energetických odvětvích a o změně některých zákonů (energetický zákon), v platném znění a dle vyhlášky č. 408/2015 Sb., Vyhláška o pravidlech trhu s elektřinou, v platném znění."
+    ]
+   }
   },
   {
    "deadline-receipt-tender-date-lot": [
@@ -73,7 +78,13 @@
    },
    "buyer-country": [
     "SVK"
-   ]
+   ],
+   "description-lot": {
+    "slk": [
+     "Zemný plyn • dodávka zemného plynu do odberných miest obstarávateľa • zabezpečenie distribúcie prostredníctvom príslušného distribútora • prevzatie zodpovednosti za odchýlku • fakturácia a administratívne služby súvisiace s dodávkou",
+     "Elektrická energia • dodávka elektrickej energie do odberných miest obstarávateľa • zabezpečenie distribúcie prostredníctvom príslušného distribútora • prevzatie zodpovednosti za odchýlku • fakturácia a administratívne služby súvisiace s dodávkou"
+    ]
+   }
   },
   {
    "deadline-receipt-tender-date-lot": [
@@ -133,7 +144,12 @@
    },
    "buyer-country": [
     "POL"
-   ]
+   ],
+   "description-lot": {
+    "pol": [
+     "Przedmiotem zamówienia jest sporządzenie uproszczonej dokumentacji projektowej, a następnie na jej podstawie dostawa, montaż i uruchomienie instalacji fotowoltaicznych o łącznej mocy min. 0,616 MW dla 100 gospodarstw domowych w mieście Brzeziny, wyposażonych w magazyny energii elektrycznej o łącznej pojemności min. 1,065 MWh, zgodnie z programem funkcjonalno – użytkowym, stanowiącym załącznik nr 10 do SWZ."
+    ]
+   }
   },
   {
    "deadline-receipt-tender-date-lot": [
@@ -255,7 +271,12 @@
     "NOR",
     "NOR",
     "NOR"
-   ]
+   ],
+   "description-lot": {
+    "eng": [
+     "Trondheim municipality, hereafter called the Contracting Authority, invites tenderers to an open tender contest for a contract for Strøm - Physical delivery and financial management to the Contracting Authority's units.  Trondheim municipality needs a new framework agreement for electricity, which includes physical delivery of electricity to the municipality ́s entities, optimisation of concession power sales and financial management of future contracts. The delivery mainly includes the following areas: Physical delivery of electricity Management and optimisation of concession power Implementation of price assurance strategy and management of financial contracts Overview and forecasts for price development in the spot and forward market for electricity, as well as important input factors for production such as water, wind, coal and gas billing services and site administration Consultancy and installation of the environment and efficiency management measuresGenerell consulting Reporting"
+    ]
+   }
   }
  ]
 }

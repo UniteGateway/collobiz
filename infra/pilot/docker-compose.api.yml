@@ -43,7 +43,17 @@ services:
       ACME_EMAIL: ${ACME_EMAIL:?set ACME_EMAIL in pilot.env}
     volumes: ['./Caddyfile.api:/etc/caddy/Caddyfile:ro', 'caddydata:/data', 'caddyconfig:/config']
     depends_on: [api]
+  # Optional self-hosted AI (AI_PROVIDER=ollama, OLLAMA_URL=http://ollama:11434). Starts only with --profile ai.
+  # Not exposed to the internet. Pull models once: docker compose ... exec ollama ollama pull qwen2.5:7b
+  # A CPU works for short drafts; for speed use a GPU server and uncomment the deploy block (NVIDIA Container Toolkit).
+  ollama:
+    image: ollama/ollama:0.9.0
+    profiles: [ai]
+    restart: unless-stopped
+    volumes: [ollamamodels:/root/.ollama]
+    # deploy: { resources: { reservations: { devices: [{ driver: nvidia, count: all, capabilities: [gpu] }] } } }
 volumes:
+  ollamamodels:
   pgdata:
   redisdata:
   storage:

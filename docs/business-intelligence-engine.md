@@ -2,7 +2,7 @@
 
 BIE turns official public sources into a daily feed of real opportunities, each one sourced, scored and matched to
 members. It uses no paid AI API: readers, classification, scoring and matching are plain rules you can read in the code.
-An AI key is optional and is not used here.
+An optional self-hosted model (Ollama) adds English summaries of foreign-language notices.
 
 ## What is built (29 Nov 2026)
 | Part | Status |
@@ -41,8 +41,9 @@ An AI key is optional and is not used here.
 - **GeM** needs its official data access.
 - **Raw volume targets (1,000+ a day).** Today's real sources give about 230 a day before review. Volume grows only
   with more approved sources.
-- **Translation.** TED titles come in English ("Country – category – original title"); the full notice stays in its
-  original language on TED.
+- **Translation.** TED titles come in English ("Country – category – original title"). With a self-hosted Ollama
+  model (or Claude) and `BIE_AI_SUMMARIES=true`, each foreign-language notice also gets a short English summary,
+  labelled as an AI draft. See `ollama.md`.
 - **Generated agreements and revenue sharing for teams.** The consortium builder already handles invitations, NDA and
   agreements. BIE only starts the team.
 

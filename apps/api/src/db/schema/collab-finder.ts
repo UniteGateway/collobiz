@@ -202,6 +202,8 @@ export const webItems = pgTable('web_items', {
   documents: jsonb('documents').$type<{ label: string; url: string }[]>().notNull().default(sql`'[]'::jsonb`),
   quality: integer('quality').notNull().default(0), qualityParts: jsonb('quality_parts').$type<Record<string, number>>().notNull().default(sql`'{}'::jsonb`),
   verification: text('verification').notNull().default('source_checked'), // source_checked | pending | flagged
+  // Optional English summary written by the configured AI model (labelled as a draft; never replaces source fields).
+  aiSummary: text('ai_summary'), aiModel: text('ai_model'), aiSummaryAt: timestamp('ai_summary_at', { withTimezone: true }),
   lastCheckedAt: timestamp('last_checked_at', { withTimezone: true }).notNull().defaultNow(),
   status: text('status').notNull().default('pending'), // pending | approved | rejected | expired
   reviewNote: text('review_note'), reviewedBy: uuid('reviewed_by').references(() => users.id), reviewedAt: timestamp('reviewed_at', { withTimezone: true }),

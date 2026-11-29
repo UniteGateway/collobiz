@@ -27,8 +27,16 @@ const Env = z.object({
   /** Number of proxies in front of the API whose X-Forwarded-For entries are trusted (2 when the web runs on Vercel). */
   TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(1),
   IDENTITY_PROVIDER: z.enum(['local', 'oidc']).default('local'),
-  AI_PROVIDER: z.enum(['rules', 'anthropic']).default('rules'),
+  AI_PROVIDER: z.enum(['rules', 'anthropic', 'ollama']).default('rules'),
   ANTHROPIC_API_KEY: opt(z.string()),
+  /** Self-hosted models through Ollama (AI_PROVIDER=ollama), e.g. http://ollama:11434 on a private network. Never expose Ollama to the internet. */
+  OLLAMA_URL: opt(z.string().url()),
+  OLLAMA_MODEL_FAST: z.string().default('qwen2.5:7b'),
+  OLLAMA_MODEL_DEEP: z.string().default('qwen2.5:14b'),
+  /** Optional vision model for reading bill photos (e.g. qwen2.5vl:7b). Leave empty to read bills by hand. */
+  OLLAMA_MODEL_VISION: opt(z.string()),
+  /** English AI summaries for opportunities whose notice is not in English (BIE). Off by default; at most 30 per source run. */
+  BIE_AI_SUMMARIES: z.enum(['true', 'false']).default('false').transform((v) => v === 'true'),
   VAI_MODEL_FAST: z.string().default('claude-haiku-5-5'),
   VAI_MODEL_DEEP: z.string().default('claude-sonnet-5-5'),
   VAI_PRICE_FAST_IN: z.coerce.number().default(0), VAI_PRICE_FAST_OUT: z.coerce.number().default(0),
