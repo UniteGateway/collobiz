@@ -5,7 +5,7 @@
  */
 import React, { createContext, useContext, useEffect, useId, useRef, useState } from 'react';
 import {
-  LayoutGrid,
+  LayoutGrid, CodeXml, Megaphone, HeartPulse, Ellipsis, Box, Mic, MicOff, Save,
   AlertTriangle, ArrowRight, BadgeCheck, Bell, BookOpen, Briefcase, Building2, CalendarClock, ChartColumn, CheckCircle2, ChevronLeft, ChevronRight, CircleHelp, ClipboardList, FileSignature,
   FileText, FolderKanban, Gavel, Handshake, Inbox, Info, LayoutDashboard, Lock, LogOut, Map, Menu, MessageSquare, Package, Search, Settings, ShieldCheck, Store, Truck, Users, Wallet, X,
   Award, Bookmark, Building, Check, CircleAlert, Clock, Download, ExternalLink, Eye, IndianRupee, Layers, MapPin, Pencil, Plus, Share2, SlidersHorizontal, UserRound, XCircle,
@@ -25,6 +25,7 @@ export const ICONS = {
   info: Info, warning: AlertTriangle, success: CheckCircle2, arrow: ArrowRight, logout: LogOut, menu: Menu, close: X, prev: ChevronLeft, next: ChevronRight,
   bookmark: Bookmark, filter: SlidersHorizontal, sector: Layers, location: MapPin, company: Building, clock: Clock, value: IndianRupee, check: Check, cross: XCircle, alert: CircleAlert, share: Share2, download: Download, external: ExternalLink, eye: Eye, edit: Pencil, plus: Plus, award: Award, user: UserRound,
   sun: Sun, zap: Zap, globe: Globe, barter: Repeat, sparkles: Sparkles, coins: Coins, rocket: Rocket, factory: Factory, roof: House, trend: TrendingUp, leaf: Leaf, target: Target,
+  store: Store, truck: Truck, code: CodeXml, megaphone: Megaphone, heart: HeartPulse, more: Ellipsis, box: Box, mic: Mic, 'mic-off': MicOff, save: Save,
 } satisfies Record<string, LucideIcon>;
 export type IconName = keyof typeof ICONS;
 export function Icon({ name, size = 18, className, label }: { name: IconName; size?: number; className?: string; label?: string }) {
