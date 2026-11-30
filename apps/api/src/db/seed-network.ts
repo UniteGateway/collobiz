@@ -8,7 +8,7 @@ import type { Db } from './client';
 import * as s from './schema';
 import type { SeedRefs } from './seed';
 
-const L = 100_000_00, R = 100; // ₹1 lakh, ₹1 in paise
+const R = 100; // ₹1 in paise
 const DEMO = 'Demo catalogue entry — replace with Unite Solar’s approved price list.';
 export const NETWORK_PRODUCTS = [
   ['US-PV-545', 'Mono PERC 545 Wp solar module', 'pv_module', '8541', 1200, 'Mono PERC half-cut, 545 Wp, 21.1% efficiency, 144 cells', 300, 15_500, 13_200, 12_000, 800, 20, true],

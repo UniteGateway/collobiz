@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict BjUBbY3uCcWHMQ3W3xXI8RPwnw9hwsk3FIqyz95IlmJ3PMTzFOPSzTjMCRAcdwf
+\restrict azkOL4Yya7Y9oD8htSiRHlapO1lzRb3dg6VJ62iKYlMATEHBYNNg6EbCfaQbj8s
 
 -- Dumped from database version 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
 -- Dumped by pg_dump version 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
@@ -684,6 +684,19 @@ CREATE TABLE public.bids (
     version integer DEFAULT 1 NOT NULL,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+--
+-- Name: bie_digests; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.bie_digests (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    user_id uuid NOT NULL,
+    day text NOT NULL,
+    items integer DEFAULT 0 NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL
 );
 
 
@@ -6432,6 +6445,104 @@ CREATE TABLE public.wa_sessions (
 
 
 --
+-- Name: web_items; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.web_items (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    source_code text NOT NULL,
+    external_id text NOT NULL,
+    kind text NOT NULL,
+    title text NOT NULL,
+    summary text,
+    organisation text,
+    ref_no text,
+    url text NOT NULL,
+    published_on text,
+    closes_on text,
+    sector text,
+    goals text[] DEFAULT '{}'::text[] NOT NULL,
+    business_types text[] DEFAULT '{}'::text[] NOT NULL,
+    state text,
+    status text DEFAULT 'pending'::text NOT NULL,
+    review_note text,
+    reviewed_by uuid,
+    reviewed_at timestamp with time zone,
+    first_seen_at timestamp with time zone DEFAULT now() NOT NULL,
+    last_seen_at timestamp with time zone DEFAULT now() NOT NULL,
+    content_hash text NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    categories text[] DEFAULT '{}'::text[] NOT NULL,
+    country text,
+    city text,
+    value_amount numeric,
+    value_currency text,
+    quantity text,
+    eligibility text,
+    contact_name text,
+    contact_email text,
+    contact_phone text,
+    documents jsonb DEFAULT '[]'::jsonb NOT NULL,
+    quality integer DEFAULT 0 NOT NULL,
+    quality_parts jsonb DEFAULT '{}'::jsonb NOT NULL,
+    verification text DEFAULT 'source_checked'::text NOT NULL,
+    last_checked_at timestamp with time zone DEFAULT now() NOT NULL,
+    ai_summary text,
+    ai_model text,
+    ai_summary_at timestamp with time zone
+);
+
+
+--
+-- Name: web_runs; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.web_runs (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    source_code text NOT NULL,
+    trigger text NOT NULL,
+    status text NOT NULL,
+    found integer DEFAULT 0 NOT NULL,
+    added integer DEFAULT 0 NOT NULL,
+    updated integer DEFAULT 0 NOT NULL,
+    expired integer DEFAULT 0 NOT NULL,
+    error text,
+    started_at timestamp with time zone DEFAULT now() NOT NULL,
+    finished_at timestamp with time zone
+);
+
+
+--
+-- Name: web_sources; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.web_sources (
+    code text NOT NULL,
+    name text NOT NULL,
+    kind text NOT NULL,
+    url text NOT NULL,
+    homepage text NOT NULL,
+    enabled boolean DEFAULT false NOT NULL,
+    auto_publish boolean DEFAULT false NOT NULL,
+    approval_note text,
+    approved_by uuid,
+    approved_at timestamp with time zone,
+    last_run_at timestamp with time zone,
+    last_status text,
+    last_error text,
+    last_found integer,
+    content_hash text,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    agent text DEFAULT 'tender'::text NOT NULL,
+    reliability text DEFAULT 'official_portal'::text NOT NULL,
+    region text DEFAULT 'India'::text NOT NULL,
+    run_at_ist text DEFAULT '06:30'::text NOT NULL
+);
+
+
+--
 -- Name: work_package_bids; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -6757,6 +6868,14 @@ ALTER TABLE ONLY public.bid_scores
 
 ALTER TABLE ONLY public.bids
     ADD CONSTRAINT bids_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: bie_digests bie_digests_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.bie_digests
+    ADD CONSTRAINT bie_digests_pkey PRIMARY KEY (id);
 
 
 --
@@ -9400,6 +9519,30 @@ ALTER TABLE ONLY public.wa_sessions
 
 
 --
+-- Name: web_items web_items_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.web_items
+    ADD CONSTRAINT web_items_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: web_runs web_runs_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.web_runs
+    ADD CONSTRAINT web_runs_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: web_sources web_sources_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.web_sources
+    ADD CONSTRAINT web_sources_pkey PRIMARY KEY (code);
+
+
+--
 -- Name: work_package_bids work_package_bids_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -9665,6 +9808,13 @@ CREATE UNIQUE INDEX bids_active_uq ON public.bids USING btree (tender_id, organi
 --
 
 CREATE INDEX bids_tender_idx ON public.bids USING btree (tender_id);
+
+
+--
+-- Name: bie_digests_user_day_uq; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX bie_digests_user_day_uq ON public.bie_digests USING btree (user_id, day);
 
 
 --
@@ -11817,6 +11967,27 @@ CREATE UNIQUE INDEX wa_messages_provider_uq ON public.wa_messages USING btree (p
 
 
 --
+-- Name: web_items_source_ext_uq; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX web_items_source_ext_uq ON public.web_items USING btree (source_code, external_id);
+
+
+--
+-- Name: web_items_status_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX web_items_status_idx ON public.web_items USING btree (status, closes_on);
+
+
+--
+-- Name: web_runs_source_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX web_runs_source_idx ON public.web_runs USING btree (source_code, started_at);
+
+
+--
 -- Name: work_package_bids_uq; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -12317,6 +12488,14 @@ ALTER TABLE ONLY public.bids
 
 ALTER TABLE ONLY public.bids
     ADD CONSTRAINT bids_tender_id_tenders_id_fk FOREIGN KEY (tender_id) REFERENCES public.tenders(id);
+
+
+--
+-- Name: bie_digests bie_digests_user_id_users_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.bie_digests
+    ADD CONSTRAINT bie_digests_user_id_users_id_fk FOREIGN KEY (user_id) REFERENCES public.users(id);
 
 
 --
@@ -18088,6 +18267,38 @@ ALTER TABLE ONLY public.wa_sessions
 
 
 --
+-- Name: web_items web_items_reviewed_by_users_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.web_items
+    ADD CONSTRAINT web_items_reviewed_by_users_id_fk FOREIGN KEY (reviewed_by) REFERENCES public.users(id);
+
+
+--
+-- Name: web_items web_items_source_code_web_sources_code_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.web_items
+    ADD CONSTRAINT web_items_source_code_web_sources_code_fk FOREIGN KEY (source_code) REFERENCES public.web_sources(code);
+
+
+--
+-- Name: web_runs web_runs_source_code_web_sources_code_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.web_runs
+    ADD CONSTRAINT web_runs_source_code_web_sources_code_fk FOREIGN KEY (source_code) REFERENCES public.web_sources(code);
+
+
+--
+-- Name: web_sources web_sources_approved_by_users_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.web_sources
+    ADD CONSTRAINT web_sources_approved_by_users_id_fk FOREIGN KEY (approved_by) REFERENCES public.users(id);
+
+
+--
 -- Name: work_package_bids work_package_bids_organization_id_organizations_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -18227,5 +18438,5 @@ ALTER TABLE ONLY public.xchange_listings
 -- PostgreSQL database dump complete
 --
 
-\unrestrict BjUBbY3uCcWHMQ3W3xXI8RPwnw9hwsk3FIqyz95IlmJ3PMTzFOPSzTjMCRAcdwf
+\unrestrict azkOL4Yya7Y9oD8htSiRHlapO1lzRb3dg6VJ62iKYlMATEHBYNNg6EbCfaQbj8s
 

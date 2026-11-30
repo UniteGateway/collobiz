@@ -1,7 +1,7 @@
 'use client';
 import React, { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { AppShell, Button, Icon, UiLink } from '@collabiz/ui';
+import { AppShell, Icon, UiLink } from '@collabiz/ui';
 import { partnerNav, type Eb5Me } from '@/lib/navigation';
 import { useQuery } from '@/lib/hooks';
 import { useSession } from '@/lib/session';
@@ -27,7 +27,6 @@ export function PartnerShell({ children }: { children: React.ReactNode }) {
   const alerts = useQuery<{ unread: number }>(me ? '/notifications' : null, { unread: 'true' });
   const eb5 = useQuery<Eb5Me>(me ? '/eb5/me' : null);
   const initials = me?.fullName.split(/\s+/).map((p) => p[0]).slice(0, 2).join('').toUpperCase();
-  const orgs = me?.memberships.filter((m, i, a) => a.findIndex((x) => x.organizationId === m.organizationId) === i) ?? [];
   const unread = alerts.data?.unread ?? 0;
   // Presence for the Community "online now" list: a heartbeat each minute while the app is open and visible.
   useEffect(() => {

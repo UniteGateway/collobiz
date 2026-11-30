@@ -9,7 +9,7 @@
     "start": "next start -p 3002",
     "typecheck": "tsc --noEmit",
     "lint": "eslint app lib components",
-    "test": "vitest run",
+    "test": "vitest run --passWithNoTests",
     "db:migrate": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts"
   },

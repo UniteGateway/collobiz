@@ -15,6 +15,9 @@ async function proxy(req: NextRequest, ctx: { params: Promise<{ path: string[] }
   req.headers.forEach((v, k) => { if (!HOP.has(k.toLowerCase())) headers.set(k, v); });
   // Client IP comes from the load balancer's X-Forwarded-For (already copied above); never blank it.
   headers.set('x-forwarded-proto', req.nextUrl.protocol.replace(':', ''));
+  // When the API is reachable on a public address (e.g. web on Vercel), its front door accepts only calls carrying this secret.
+  headers.delete('x-cz-proxy-secret');
+  if (process.env.API_PROXY_SECRET) headers.set('x-cz-proxy-secret', process.env.API_PROXY_SECRET);
   let upstream: Response;
   try {
     upstream = await fetch(url, {

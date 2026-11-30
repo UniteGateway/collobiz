@@ -1,0 +1,282 @@
+{
+ "_fixture": "Real excerpt of the TED search API v3 response, saved 29 Nov 2026 (lot descriptions shortened; other languages and links removed).",
+ "totalNoticeCount": 225,
+ "notices": [
+  {
+   "publication-number": "810971-2026",
+   "classification-cpv": [
+    "09310000",
+    "09310000"
+   ],
+   "estimated-value-lot": [
+    "80000000"
+   ],
+   "buyer-name": {
+    "ces": [
+     "Vodovody a kanalizace Pardubice, a.s."
+    ]
+   },
+   "publication-date": "2026-11-23+01:00",
+   "estimated-value-cur-lot": [
+    "CZK"
+   ],
+   "links": {
+    "html": {
+     "ENG": "https://ted.europa.eu/en/notice/-/detail/810971-2026"
+    },
+    "pdf": {
+     "ENG": "https://ted.europa.eu/en/notice/810971-2026/pdf"
+    }
+   },
+   "notice-title": {
+    "eng": "Czechia – Electricity – Dodávka elektrické energie"
+   },
+   "buyer-country": [
+    "CZE"
+   ],
+   "description-lot": {
+    "ces": [
+     "Předmětem plnění Veřejné zakázky je uzavření smlouvy o sdružených službách dodávky elektřiny dle zákona 458/2000 Sb., o podmínkách podnikání a o výkonu státní správy v energetických odvětvích a o změně některých zákonů (energetický zákon), v platném znění a dle vyhlášky č. 408/2015 Sb., Vyhláška o pravidlech trhu s elektřinou, v platném znění."
+    ]
+   }
+  },
+  {
+   "deadline-receipt-tender-date-lot": [
+    "2026-12-03+01:00",
+    "2026-12-03+01:00"
+   ],
+   "publication-number": "810991-2026",
+   "classification-cpv": [
+    "09123000",
+    "09310000",
+    "09123000",
+    "09310000"
+   ],
+   "estimated-value-lot": [
+    "480000",
+    "340000"
+   ],
+   "buyer-name": {
+    "slk": [
+     "NsP Sv. Jakuba, n.o., Bardejov"
+    ]
+   },
+   "publication-date": "2026-11-23+01:00",
+   "estimated-value-cur-lot": [
+    "EUR"
+   ],
+   "links": {
+    "html": {
+     "ENG": "https://ted.europa.eu/en/notice/-/detail/810991-2026"
+    },
+    "pdf": {
+     "ENG": "https://ted.europa.eu/en/notice/810991-2026/pdf"
+    }
+   },
+   "notice-title": {
+    "eng": "Slovakia – Natural gas – VÝBER DODÁVATEĽA ELEKTRICKEJ ENERGIE A ZEMNÉHO PLYNU"
+   },
+   "buyer-country": [
+    "SVK"
+   ],
+   "description-lot": {
+    "slk": [
+     "Zemný plyn • dodávka zemného plynu do odberných miest obstarávateľa • zabezpečenie distribúcie prostredníctvom príslušného distribútora • prevzatie zodpovednosti za odchýlku • fakturácia a administratívne služby súvisiace s dodávkou",
+     "Elektrická energia • dodávka elektrickej energie do odberných miest obstarávateľa • zabezpečenie distribúcie prostredníctvom príslušného distribútora • prevzatie zodpovednosti za odchýlku • fakturácia a administratívne služby súvisiace s dodávkou"
+    ]
+   }
+  },
+  {
+   "deadline-receipt-tender-date-lot": [
+    "2026-12-01+01:00"
+   ],
+   "publication-number": "811003-2026",
+   "classification-cpv": [
+    "09331200",
+    "71220000",
+    "71320000",
+    "45000000",
+    "45231000",
+    "45300000",
+    "71323100",
+    "45310000",
+    "45315700",
+    "31430000",
+    "45315600",
+    "45315300",
+    "45311100",
+    "45320000",
+    "51112000",
+    "45111200",
+    "09331200",
+    "71220000",
+    "71323100",
+    "71320000",
+    "45000000",
+    "45231000",
+    "45300000",
+    "45310000",
+    "45315700",
+    "31430000",
+    "45315600",
+    "45315300",
+    "45311100",
+    "45320000",
+    "51112000",
+    "45111200"
+   ],
+   "buyer-name": {
+    "pol": [
+     "MIASTO BRZEZINY"
+    ]
+   },
+   "publication-date": "2026-11-23+01:00",
+   "links": {
+    "html": {
+     "ENG": "https://ted.europa.eu/en/notice/-/detail/811003-2026"
+    },
+    "pdf": {
+     "ENG": "https://ted.europa.eu/en/notice/811003-2026/pdf"
+    }
+   },
+   "notice-title": {
+    "eng": "Poland – Solar photovoltaic modules – Zwiększenie produkcji energii ze źródeł odnawialnych na terenie Miasta Brzeziny – Etap III."
+   },
+   "buyer-country": [
+    "POL"
+   ],
+   "description-lot": {
+    "pol": [
+     "Przedmiotem zamówienia jest sporządzenie uproszczonej dokumentacji projektowej, a następnie na jej podstawie dostawa, montaż i uruchomienie instalacji fotowoltaicznych o łącznej mocy min. 0,616 MW dla 100 gospodarstw domowych w mieście Brzeziny, wyposażonych w magazyny energii elektrycznej o łącznej pojemności min. 1,065 MWh, zgodnie z programem funkcjonalno – użytkowym, stanowiącym załącznik nr 10 do SWZ."
+    ]
+   }
+  },
+  {
+   "deadline-receipt-tender-date-lot": [
+    "2026-11-27Z"
+   ],
+   "publication-number": "811100-2026",
+   "classification-cpv": [
+    "09310000",
+    "09000000",
+    "09300000",
+    "66000000",
+    "66120000",
+    "66122000",
+    "66140000",
+    "66150000",
+    "66151000",
+    "66151100",
+    "66170000",
+    "71314000",
+    "71314200",
+    "71314300",
+    "09310000",
+    "09000000",
+    "09300000",
+    "66000000",
+    "66120000",
+    "66122000",
+    "66140000",
+    "66150000",
+    "66151000",
+    "66151100",
+    "66170000",
+    "71314000",
+    "71314200",
+    "71314300"
+   ],
+   "estimated-value-lot": [
+    "400000000.00"
+   ],
+   "buyer-name": {
+    "eng": [
+     "Trondheim kommune",
+     "Bakklandet Menighets Omsorgsenter",
+     "Trondhjems Hospital",
+     "Kystad helse- og velferdssenter",
+     "Trondheim Renholdsverk AS",
+     "Trøndelag brann- og redningstjeneste IKS",
+     "Stiftelsen Trondheim Pirbad",
+     "Kirkelig Fellesråd i Trondheim",
+     "Byåsen sokn",
+     "Nidaros Domkirkes sokn",
+     "Klæbu sokn",
+     "Byneset og Leinstrand sokn",
+     "Nidelven sokn",
+     "Tiller sokn",
+     "Lade sokn",
+     "Bakklandet og Lademoen sokn",
+     "Kolstad sokn",
+     "Ilen sokn",
+     "Sverresborg sokn",
+     "Ranheim og Charlottenlund sokn",
+     "Heimdal sokn",
+     "Strindheim sokn",
+     "Berg sokn",
+     "Strinda sokn",
+     "Trondheim havn IKS",
+     "Heggstadmoen eiendom AS",
+     "Trondheim kino AS",
+     "Tempevegen 25 AS",
+     "Leutenhaven AS",
+     "Trondheim parkering AS",
+     "Midt-Norge 110-sentral IKS"
+    ]
+   },
+   "publication-date": "2026-11-23+01:00",
+   "estimated-value-cur-lot": [
+    "NOK"
+   ],
+   "links": {
+    "html": {
+     "ENG": "https://ted.europa.eu/en/notice/-/detail/811100-2026"
+    },
+    "pdf": {
+     "ENG": "https://ted.europa.eu/en/notice/811100-2026/pdf"
+    }
+   },
+   "notice-title": {
+    "eng": "Norway – Electricity – Electricity - Physical delivery and financial management of electricity."
+   },
+   "buyer-country": [
+    "NOR",
+    "NOR",
+    "NOR",
+    "NOR",
+    "NOR",
+    "NOR",
+    "NOR",
+    "NOR",
+    "NOR",
+    "NOR",
+    "NOR",
+    "NOR",
+    "NOR",
+    "NOR",
+    "NOR",
+    "NOR",
+    "NOR",
+    "NOR",
+    "NOR",
+    "NOR",
+    "NOR",
+    "NOR",
+    "NOR",
+    "NOR",
+    "NOR",
+    "NOR",
+    "NOR",
+    "NOR",
+    "NOR",
+    "NOR",
+    "NOR"
+   ],
+   "description-lot": {
+    "eng": [
+     "Trondheim municipality, hereafter called the Contracting Authority, invites tenderers to an open tender contest for a contract for Strøm - Physical delivery and financial management to the Contracting Authority's units.  Trondheim municipality needs a new framework agreement for electricity, which includes physical delivery of electricity to the municipality ́s entities, optimisation of concession power sales and financial management of future contracts. The delivery mainly includes the following areas: Physical delivery of electricity Management and optimisation of concession power Implementation of price assurance strategy and management of financial contracts Overview and forecasts for price development in the spot and forward market for electricity, as well as important input factors for production such as water, wind, coal and gas billing services and site administration Consultancy and installation of the environment and efficiency management measuresGenerell consulting Reporting"
+    ]
+   }
+  }
+ ]
+}

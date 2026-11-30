@@ -8,6 +8,7 @@ import { useQuery } from '@/lib/hooks';
 import { useSession } from '@/lib/session';
 import { AppsTray, InvestHighlight, LatestOpportunities, OnlineStrip } from '@/components/HomeExtras';
 import { NoticeBoard } from '@/components/ActionOS';
+import { BieFeed } from '@/components/BieFeed';
 import { BusinessNews, EnergyDesk, IntentBox, SetupChecklist } from '@/components/HomeLive';
 import { ActionPlan, BusinessPerformance, EcosystemBrands, FeaturedOpportunities, HomeFigures, HomeHero, HomeTiles, MatchAgent } from '@/components/HomeCockpit';
 import { AdCarousel, AreaChart, NewsCard, VideoCard, type Ad, type News, type Theme, type Video } from '@/components/DashboardKit';
@@ -65,6 +66,7 @@ export default function DashboardPage() {
       {org && <>
         <HomeTiles />
         <HomeFigures f={f} loading={!d} />
+        <div className="cz-card cz-home-bie"><BieFeed compact /></div>
         <div className="v5-row"><FeaturedOpportunities /><ActionPlan /></div>
         <div className="v5-row"><BusinessPerformance f={f} trend={fd?.trend} /><MatchAgent /></div>
         <EcosystemBrands />

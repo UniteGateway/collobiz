@@ -6,7 +6,7 @@
  * approvals and agent runs inside the room. Binding agreements, money, purchase orders and material public claims always need
  * a human approval record. Numbers come from the deterministic engines in @collabiz/types.
  */
-import { BadRequestException, Body, ConflictException, Controller, ForbiddenException, Get, HttpCode, Module, NotFoundException, Param, ParseUUIDPipe, Post, Put, Query } from '@nestjs/common';
+import { BadRequestException, Body, ConflictException, Controller, ForbiddenException, Get, HttpCode, Module, NotFoundException, Param, ParseUUIDPipe, Post, Put } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { and, desc, eq, gte, inArray, ne, or, sql } from 'drizzle-orm';
@@ -64,7 +64,7 @@ export class VentureAiController {
     const [cap] = await this.db.select({ id: vaiCapabilities.id, roles: vaiCapabilities.roles }).from(vaiCapabilities).where(eq(vaiCapabilities.orgId, ctx.orgId!)).limit(1);
     const s = await this.settings();
     return {
-      capability: cap ?? null, provider: this.ai.available() ? 'anthropic' : 'rules', killSwitch: s.killSwitch,
+      capability: cap ?? null, provider: this.ai.providerName(), killSwitch: s.killSwitch,
       opportunities: opps.map((o) => ({ id: o.id, code: o.code, title: o.title, type: o.type, status: o.status, score: (o.score as { result?: { score: number | null; label: string } } | null)?.result ?? null, investmentPaise: o.investmentPaise, roles: (o.roles as unknown[]).length, sample: o.sample, mine: o.orgId === ctx.orgId })),
       ventures: mine.filter((x) => ['owner', 'accepted'].includes(x.m.status)).map((x) => ({ id: x.v.id, code: x.v.code, name: x.v.name, status: x.v.status, role: x.m.role, sample: x.v.sample })),
       invitations: mine.filter((x) => x.m.status === 'invited').map((x) => ({ id: x.m.id, venture: x.v.name, role: x.m.role, message: x.m.message, investmentPaise: x.m.investmentPaise, earningsNote: x.m.earningsNote, risksNote: x.m.risksNote, matchReasons: x.m.matchReasons })),
@@ -258,7 +258,7 @@ export class VentureAiController {
         const [c] = see && m.contractId ? await this.db.select({ id: contracts.id, code: contracts.code, status: contracts.status }).from(contracts).where(eq(contracts.id, m.contractId)).limit(1) : [];
         return { id: m.id, org, role: m.role, roleLabel: VAI_ROLES[m.role as VaiRole], status: m.status, matchPercent: m.matchPercent, matchReasons: m.matchReasons, mine: m.orgId === ctx.orgId, terms: see ? m.terms : null, contract: c ?? null };
       })),
-      tasks, approvals, runs, agents: Object.entries(AGENTS).map(([key, a]) => ({ key, ...a, estimate: this.ai.estimate(key as AgentKey) })), provider: this.ai.available() ? 'anthropic' : 'rules' };
+      tasks, approvals, runs, agents: Object.entries(AGENTS).map(([key, a]) => ({ key, ...a, estimate: this.ai.estimate(key as AgentKey) })), provider: this.ai.providerName() };
   }
 
   @Post('venture-ai/rooms/:id/tasks')
@@ -397,7 +397,7 @@ export class VentureAiController {
     const counts = (await this.db.execute(sql`select (select count(*) from vai_opportunities where not sample)::int opportunities, (select count(*) from vai_ventures where not sample)::int ventures, (select count(*) from vai_capabilities)::int members,
       (select coalesce(sum(cost_paise),0) from vai_agent_runs where created_at >= date_trunc('month', now()))::bigint ai_cost_month, (select count(*) from vai_agent_runs where created_at >= date_trunc('month', now()))::int runs_month`) as unknown as { rows: Record<string, number>[] }).rows[0];
     const runs = await this.db.select({ r: vaiAgentRuns, by: users.fullName }).from(vaiAgentRuns).innerJoin(users, eq(users.id, vaiAgentRuns.createdBy)).orderBy(desc(vaiAgentRuns.createdAt)).limit(30);
-    return { counts, settings: await this.settings(), provider: this.ai.available() ? 'anthropic' : 'rules', review: review.map(({ o, org }) => ({ ...this.view(o), proposer: org })), runs: runs.map(({ r, by }) => ({ ...r, by })) };
+    return { counts, settings: await this.settings(), provider: this.ai.providerName(), review: review.map(({ o, org }) => ({ ...this.view(o), proposer: org })), runs: runs.map(({ r, by }) => ({ ...r, by })) };
   }
 
   @Put('admin/venture-ai/settings')

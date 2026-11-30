@@ -4,7 +4,7 @@
  * reasons, required agreements, regulatory conditions and missing information. No percentages are shown as proof.
  */
 import { Injectable } from '@nestjs/common';
-import { and, desc, eq, ilike, ne, or, sql, type SQL } from 'drizzle-orm';
+import { and, desc, eq, ilike, ne, or, sql } from 'drizzle-orm';
 import { deliveredCost, illustrativeTariffs, SEED_OFFTAKE_RULES, ruleFor } from '@unite/power-engine';
 import { INDIA_STATES, PT_ARRANGEMENTS, PT_REQUIRED_DOCS, PT_DOCUMENTS, type PtArrangement, type PtObjective, type PtModel } from '@collabiz/types';
 import { InjectDb, type Db } from '../../db/client';

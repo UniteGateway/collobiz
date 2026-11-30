@@ -1,0 +1,61 @@
+# COLLABIZ API server for a Vercel-hosted website and admin console: PostgreSQL, Redis, API and HTTPS (Caddy) on one server.
+#   sudo bash infra/pilot/setup.sh --api-only --api api.yourdomain.com --web app.yourdomain.com --admin admin.yourdomain.com --email you@yourdomain.com
+# The website and admin console are deployed on Vercel with API_INTERNAL_URL=https://<API_DOMAIN> and the same API_PROXY_SECRET.
+name: collabiz-api
+services:
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: collabiz
+      POSTGRES_USER: collabiz_app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in pilot.env}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck: { test: ['CMD-SHELL', 'pg_isready -U collabiz_app -d collabiz'], interval: 10s, retries: 10 }
+  redis:
+    image: redis:7
+    restart: unless-stopped
+    command: ['redis-server', '--appendonly', 'yes']
+    volumes: [redisdata:/data]
+  api:
+    build: { context: ../.., dockerfile: infra/docker/api.Dockerfile }
+    image: collabiz-pilot-api
+    restart: unless-stopped
+    env_file: pilot.env
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgres://collabiz_app:${POSTGRES_PASSWORD}@postgres:5432/collabiz
+      REDIS_URL: redis://redis:6379
+      STORAGE_DRIVER: local
+      STORAGE_LOCAL_DIR: /data/storage
+      CORS_ORIGINS: https://${WEB_DOMAIN},https://${ADMIN_DOMAIN}
+      WEB_BASE_URL: https://${WEB_DOMAIN}
+      TRUST_PROXY_HOPS: '2'
+    volumes: [storage:/data/storage]
+    depends_on: { postgres: { condition: service_healthy }, redis: { condition: service_started } }
+  caddy:
+    image: caddy:2.8
+    restart: unless-stopped
+    ports: ['80:80', '443:443']
+    environment:
+      API_DOMAIN: ${API_DOMAIN:?set API_DOMAIN in pilot.env}
+      API_PROXY_SECRET: ${API_PROXY_SECRET:?set API_PROXY_SECRET in pilot.env}
+      ACME_EMAIL: ${ACME_EMAIL:?set ACME_EMAIL in pilot.env}
+    volumes: ['./Caddyfile.api:/etc/caddy/Caddyfile:ro', 'caddydata:/data', 'caddyconfig:/config']
+    depends_on: [api]
+  # Optional self-hosted AI (AI_PROVIDER=ollama, OLLAMA_URL=http://ollama:11434). Starts only with --profile ai.
+  # Not exposed to the internet. Pull models once: docker compose ... exec ollama ollama pull qwen2.5:7b
+  # A CPU works for short drafts; for speed use a GPU server and uncomment the deploy block (NVIDIA Container Toolkit).
+  ollama:
+    image: ollama/ollama:0.9.0
+    profiles: [ai]
+    restart: unless-stopped
+    volumes: [ollamamodels:/root/.ollama]
+    # deploy: { resources: { reservations: { devices: [{ driver: nvidia, count: all, capabilities: [gpu] }] } } }
+volumes:
+  ollamamodels:
+  pgdata:
+  redisdata:
+  storage:
+  caddydata:
+  caddyconfig:

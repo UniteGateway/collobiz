@@ -5,7 +5,7 @@
  * Business types, goals and resources are stored as code arrays (GIN-indexed) rather than one join table per list:
  * they come from the fixed shared taxonomy and are always read together with the intent.
  */
-import { pgTable, uuid, text, timestamp, integer, jsonb, index, uniqueIndex, boolean } from 'drizzle-orm/pg-core';
+import { pgTable, uuid, text, timestamp, integer, jsonb, index, uniqueIndex, boolean, numeric } from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
 import { id, createdAt, updatedAt, organizations, users } from './core';
 
@@ -165,3 +165,68 @@ export const waMessages = pgTable('wa_messages', {
   error: text('error'),
   createdAt: createdAt(),
 }, (t) => [index('wa_messages_phone_idx').on(t.phone, t.createdAt), uniqueIndex('wa_messages_provider_uq').on(t.providerMessageId).where(sql`provider_message_id is not null and direction = 'in'`)]);
+
+// ------------------------------------------------------------------ Public opportunity feed (official sources, read daily)
+/** An approved public source the daily job reads. Enabling one records who approved reading it and why. */
+export const webSources = pgTable('web_sources', {
+  code: text('code').primaryKey(),
+  name: text('name').notNull(), kind: text('kind').notNull(), // tenders | scheme
+  url: text('url').notNull(), homepage: text('homepage').notNull(),
+  enabled: boolean('enabled').notNull().default(false), autoPublish: boolean('auto_publish').notNull().default(false),
+  approvalNote: text('approval_note'), approvedBy: uuid('approved_by').references(() => users.id), approvedAt: timestamp('approved_at', { withTimezone: true }),
+  lastRunAt: timestamp('last_run_at', { withTimezone: true }), lastStatus: text('last_status'), lastError: text('last_error'), lastFound: integer('last_found'),
+  contentHash: text('content_hash'),
+  // BIE: which agent owns it, how reliable it is, and the IST time it runs each day.
+  agent: text('agent').notNull().default('tender'), reliability: text('reliability').notNull().default('official_portal'), region: text('region').notNull().default('India'),
+  runAtIst: text('run_at_ist').notNull().default('06:30'),
+  createdAt: createdAt(), updatedAt: updatedAt(),
+});
+
+/** One opportunity found at a source. Shown to members only once approved (or auto-published), always with its source link. */
+export const webItems = pgTable('web_items', {
+  id: id(),
+  sourceCode: text('source_code').notNull().references(() => webSources.code),
+  externalId: text('external_id').notNull(),
+  kind: text('kind').notNull(), // tender | scheme | scheme_update
+  title: text('title').notNull(), summary: text('summary'), organisation: text('organisation'), refNo: text('ref_no'),
+  url: text('url').notNull(),
+  publishedOn: text('published_on'), closesOn: text('closes_on'),
+  sector: text('sector'), goals: text('goals').array().notNull().default(sql`'{}'::text[]`), businessTypes: text('business_types').array().notNull().default(sql`'{}'::text[]`),
+  state: text('state'),
+  // BIE fields. Values only as published by the source; missing stays null and is shown as "Not disclosed".
+  categories: text('categories').array().notNull().default(sql`'{}'::text[]`),
+  country: text('country'), city: text('city'),
+  valueAmount: numeric('value_amount', { mode: 'number' }), valueCurrency: text('value_currency'),
+  quantity: text('quantity'), eligibility: text('eligibility'),
+  contactName: text('contact_name'), contactEmail: text('contact_email'), contactPhone: text('contact_phone'), // official public contact listed by the source
+  documents: jsonb('documents').$type<{ label: string; url: string }[]>().notNull().default(sql`'[]'::jsonb`),
+  quality: integer('quality').notNull().default(0), qualityParts: jsonb('quality_parts').$type<Record<string, number>>().notNull().default(sql`'{}'::jsonb`),
+  verification: text('verification').notNull().default('source_checked'), // source_checked | pending | flagged
+  // Optional English summary written by the configured AI model (labelled as a draft; never replaces source fields).
+  aiSummary: text('ai_summary'), aiModel: text('ai_model'), aiSummaryAt: timestamp('ai_summary_at', { withTimezone: true }),
+  lastCheckedAt: timestamp('last_checked_at', { withTimezone: true }).notNull().defaultNow(),
+  status: text('status').notNull().default('pending'), // pending | approved | rejected | expired
+  reviewNote: text('review_note'), reviewedBy: uuid('reviewed_by').references(() => users.id), reviewedAt: timestamp('reviewed_at', { withTimezone: true }),
+  firstSeenAt: timestamp('first_seen_at', { withTimezone: true }).notNull().defaultNow(), lastSeenAt: timestamp('last_seen_at', { withTimezone: true }).notNull().defaultNow(),
+  contentHash: text('content_hash').notNull(),
+  createdAt: createdAt(), updatedAt: updatedAt(),
+}, (t) => [uniqueIndex('web_items_source_ext_uq').on(t.sourceCode, t.externalId), index('web_items_status_idx').on(t.status, t.closesOn)]);
+
+export const webRuns = pgTable('web_runs', {
+  id: id(),
+  sourceCode: text('source_code').notNull().references(() => webSources.code),
+  trigger: text('trigger').notNull(), // schedule | manual
+  status: text('status').notNull(), // ok | failed | blocked_by_robots | unchanged
+  found: integer('found').notNull().default(0), added: integer('added').notNull().default(0), updated: integer('updated').notNull().default(0), expired: integer('expired').notNull().default(0),
+  error: text('error'),
+  startedAt: timestamp('started_at', { withTimezone: true }).notNull().defaultNow(), finishedAt: timestamp('finished_at', { withTimezone: true }),
+}, (t) => [index('web_runs_source_idx').on(t.sourceCode, t.startedAt)]);
+
+/** One personalised morning digest per member per day (keeps the 08:00 IST notice idempotent). */
+export const bieDigests = pgTable('bie_digests', {
+  id: id(),
+  userId: uuid('user_id').notNull().references(() => users.id),
+  day: text('day').notNull(),
+  items: integer('items').notNull().default(0),
+  createdAt: createdAt(),
+}, (t) => [uniqueIndex('bie_digests_user_day_uq').on(t.userId, t.day)]);

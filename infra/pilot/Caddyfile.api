@@ -1,0 +1,19 @@
+# HTTPS front door for the COLLABIZ API when the website and admin run on Vercel.
+# Only requests carrying the shared X-CZ-Proxy-Secret (sent by the Vercel sites) reach the API.
+{
+	email {$ACME_EMAIL}
+}
+
+{$API_DOMAIN} {
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		-Server
+	}
+	@blocked not header X-CZ-Proxy-Secret {$API_PROXY_SECRET}
+	respond @blocked "Not available" 403
+	encode gzip
+	reverse_proxy api:4000 {
+		header_up -X-CZ-Proxy-Secret
+	}
+}

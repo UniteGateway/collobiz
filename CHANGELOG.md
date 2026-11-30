@@ -4,6 +4,25 @@ All notable changes to COLLABIZ. Format: [Keep a Changelog](https://keepachangel
 
 ## [Unreleased]
 
+### Self-hosted AI (Ollama, optional)
+- `AI_PROVIDER=ollama` with `OLLAMA_URL`: one shared AI client (`common/llm.ts`) for Claude and Ollama, used by the Finder free-text reader, Venture AI agents (₹0 per-use cost), bill photos (with an optional vision model) and the opportunity engine
+- English AI summaries (labelled drafts) for foreign-language TED notices, at most 30 per run, written once per notice version (`BIE_AI_SUMMARIES`); migration 0080
+- Optional `ollama` service (profile `ai`, private network) in the single-server compose files; docs/ollama.md; tests with a stand-in Ollama server
+
+### Business Intelligence Engine (phase 1)
+- New official API sources: World Bank procurement notices (global open invitations and works/goods awards, with the official contact) and TED EU public contracts (energy CPV codes, values when published). Both read live: 134 and 95 items
+- 12 opportunity categories, 12 agents shown with honest coverage (4 working today), quality score 0–100 (information quality, not chance of winning), "Not disclosed" for missing values, per-source daily time (IST), 15-minute deadline checks
+- Member feed Discover → Today's opportunities (web, Home and mobile): category chips, country, search, quality breakdown, "why it fits you" from the Finder profile, Form a team (consortium builder pre-filled)
+- 08:00 IST personalised digest (one in-app notice per member per day); admin queue shows category, country, value and quality
+- Migration 0079; database export refreshed (305 tables)
+
+### Opportunity feed (public tenders and schemes, daily)
+- Daily reading (after 06:30 IST) of approved official sources — SECI tenders, CPPP latest active tenders, PM Surya Ghar — with robots.txt honoured, deduplication, updates and automatic expiry
+- Admin → Opportunity feed: sources on/off with recorded approval, publish-without-review switch (off by default), Run now, review queue with bulk approve/reject, run history; administrators notified of new items
+- Members see approved items with source, date found and official link on Projects & Tenders, Unite Solar → Projects and in the Smart Collab Finder ("From official sources")
+- SECI read live (16 open tenders); CPPP and PM Surya Ghar refuse connections from outside India — run the server in an Indian region
+- Vercel deployment (website and admin on Vercel, API server behind a secret-gated HTTPS front door) and fix for empty optional settings
+
 ### WhatsApp Collab, Trust Score, Bill to proposal
 - Trust Score (`/trust`): one explainable 0–100 score per business from records on COLLABIZ (identity, delivery, payment, agreements, reviews, tenure, disputes), tips to raise it, daily history; badges on Finder offers and for programme managers; not a credit rating
 - WhatsApp Collab (`/profile/whatsapp`): link a number with a one-time code; find collaborations, see explained matches, apply with consent, track applications and see the trust score from WhatsApp — same rules as the web; signed Meta webhook, STOP/START, message log, in-browser preview; sends only when the Cloud API is configured

@@ -29,9 +29,12 @@ describe('client access gate (UX mirror of API rules)', () => {
   });
   it('navigation is task-based and compact (audit §3.2): no registry titles, no parameterised routes', () => {
     const verified = { ...base, activeOrg: { ...base.activeOrg!, verificationStatus: 'verified' } };
-    const items = partnerNav(verified).flatMap((s) => s.items);
-    // 14 in the audit (§3.2); +1 for "Unite businesses" (ventures, franchise, property sales), a primary area added on request.
-    expect(items.length).toBeLessThanOrEqual(15);
+    const sections = partnerNav(verified);
+    const items = sections.flatMap((s) => s.items);
+    // The audit (§3.2) asked for ~15 flat entries. The menu was later rebuilt as grouped, foldable sections (requested
+    // redesign): what must stay compact is what shows before anything is unfolded, and no module may appear twice.
+    expect(sections.filter((s) => !s.collapsed).flatMap((s) => s.items).length).toBeLessThanOrEqual(25);
+    expect(new Set(items.map((i) => i.href)).size).toBe(items.length);
     for (const it of items) { expect(it.href.includes('[')).toBe(false); expect(it.icon).toBeTruthy(); }
     expect(items.map((i) => i.label)).not.toContain('OTP & Email Verification');
     expect(partnerNav(base).flatMap((s) => s.items)[0]).toMatchObject({ href: '/onboarding/status' }); // unverified: verification first
@@ -43,6 +46,8 @@ describe('client access gate (UX mirror of API rules)', () => {
     expect(moduleFor('/projects/1/milestones')?.key).toBe('projects');
     expect(moduleFor('/earnings/live')?.key).toBe('earnings');
     expect(moduleFor('/login')).toBeNull();
-    for (const m of MODULES) for (const [h] of m.tabs ?? []) expect(moduleFor(h)?.key).toBe(m.key);
+    // A few tabs deliberately link into another module (cross-links); every other tab must belong to its own module.
+    const CROSS_LINKS = new Set(['/powertrade', '/solar/proposal']);
+    for (const m of MODULES) for (const [h] of m.tabs ?? []) if (!CROSS_LINKS.has(h)) expect(moduleFor(h)?.key).toBe(m.key);
   });
 });

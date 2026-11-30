@@ -13,7 +13,7 @@ import { api } from '@/lib/api';
 export type Theme = 'energy' | 'build' | 'trade' | 'industry' | 'advisory' | 'collabiz';
 
 /** Scene for each business domain: drawn in SVG so it is crisp, light and needs no outside image host. */
-function Scene({ theme }: { theme: Theme }) {
+function _Scene({ theme }: { theme: Theme }) {
   const common = { className: 'cz-scene', viewBox: '0 0 360 220', 'aria-hidden': true } as const;
   if (theme === 'energy') return (
     <svg {...common}>

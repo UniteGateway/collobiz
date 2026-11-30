@@ -10,7 +10,8 @@ import { config } from './config';
 
 export async function createApp(opts: { logger?: boolean } = {}) {
   const app = await NestFactory.create<NestExpressApplication>(AppModule, { rawBody: true, logger: opts.logger === false ? false : ['error', 'warn', 'log'] });
-  app.set('trust proxy', 1);
+  // Proxies in front of the API: 1 = one load balancer / Caddy; 2 = Vercel then Caddy (see docs/deploy-vercel.md).
+  app.set('trust proxy', config().TRUST_PROXY_HOPS);
   app.use(helmet());
   app.use(cookieParser());
   app.use((req: any, res: any, next: () => void) => {

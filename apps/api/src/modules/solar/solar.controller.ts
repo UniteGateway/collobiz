@@ -23,7 +23,6 @@ import {
   DEFAULT_SOLAR_CONFIG, SOLAR_MODELS, SOLAR_QUOTE_NEXT, SOLAR_QUOTE_STATUSES, SOLAR_SYSTEMS, SolarKitSchema, SolarProductLeadSchema, SolarQuoteSchema, SolarReferralSchema, SolarSiteSchema,
   epcRateFor, phone10, pickKit, quoteSolar, readBill, recommendKw, type SolarConfig, type SolarKitLike,
 } from '@collabiz/types';
-import { config as appConfig } from '../../config';
 import { InjectDb, type Db } from '../../db/client';
 import {
   bankProfiles, commissionAgreements, commissionEntries, commissionPolicies, groupCompanies, memberships, notifications, organizations, solarBills, solarConfigs, solarKits, solarQuotes,
@@ -35,6 +34,7 @@ import { AuditService } from '../../common/audit.service';
 import { MAX_UPLOAD_BYTES, StorageService } from '../../common/adapters';
 import { canonicalJson, randomDigits, sha256 } from '../../common/crypto';
 import { CommissionsModule, CommissionsService, lineAmounts } from '../commissions/commissions.controller';
+import { llmProvider, llmText } from '../../common/llm';
 
 const PARTNER = ['partner_company', 'partner_individual'];
 const staff = (ctx: RequestContext) => ctx.platformRoles.some((r) => r === 'super_admin' || r === 'unite_admin');
@@ -152,23 +152,17 @@ const ConfigSchema = z.object({
 });
 
 
-/** Reads a photographed or scanned bill with the configured AI model (Claude). Only when AI_PROVIDER=anthropic and a key are set;
+/** Reads a photographed or scanned bill with the configured AI model (Claude, or an Ollama vision model for photos). Only when one is configured;
  *  the output is validated, marked "read by AI" and must be checked by the partner before quoting. Returns null otherwise. */
 async function readBillWithAi(buf: Buffer, mime: string) {
-  const c = appConfig();
-  if (c.AI_PROVIDER !== 'anthropic' || !c.ANTHROPIC_API_KEY) return null;
+  const provider = llmProvider({ vision: true });
+  if (!provider) return null;
   const isPdf = mime === 'application/pdf';
   if (!isPdf && !['image/jpeg', 'image/png', 'image/webp'].includes(mime)) return null;
-  const source = { type: 'base64', media_type: mime, data: buf.toString('base64') };
-  const res = await fetch('https://api.anthropic.com/v1/messages', {
-    method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': c.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' }, signal: AbortSignal.timeout(30_000),
-    body: JSON.stringify({ model: c.VAI_MODEL_FAST, max_tokens: 400,
-      system: 'You read Indian electricity bills. Reply with JSON only: {"units":number|null,"amountRupees":number|null,"sanctionedLoadKw":number|null,"billingMonths":number|null,"consumerNo":string|null,"discom":string|null,"segment":"residential"|"commercial"|"industrial"|null}. units = units (kWh) billed for the period; amountRupees = total amount payable; use null when not printed. Never guess.',
-      messages: [{ role: 'user', content: [{ type: isPdf ? 'document' : 'image', source }, { type: 'text', text: 'Read this bill.' }] }] }),
-  }).catch(() => null);
-  if (!res?.ok) return null;
-  const j = (await res.json().catch(() => null)) as { content?: { type: string; text?: string }[] } | null;
-  const txt = j?.content?.find((x) => x.type === 'text')?.text ?? '';
+  if (isPdf && provider === 'ollama') return null; // Ollama vision models read images, not PDFs
+  const r = await llmText({ maxTokens: 400, json: true, image: { mime, base64: buf.toString('base64') }, user: 'Read this bill.', timeoutMs: provider === 'ollama' ? 60_000 : 30_000,
+    system: 'You read Indian electricity bills. Reply with JSON only: {"units":number|null,"amountRupees":number|null,"sanctionedLoadKw":number|null,"billingMonths":number|null,"consumerNo":string|null,"discom":string|null,"segment":"residential"|"commercial"|"industrial"|null}. units = units (kWh) billed for the period; amountRupees = total amount payable; use null when not printed. Never guess.' }).catch(() => null);
+  const txt = r?.text ?? '';
   const m = txt.match(/\{[\s\S]*\}/); if (!m) return null;
   const parsed = z.object({ units: z.number().positive().max(10_000_000).nullable(), amountRupees: z.number().positive().max(1e9).nullable(), sanctionedLoadKw: z.number().positive().max(100_000).nullable(),
     billingMonths: z.number().int().min(1).max(12).nullable(), consumerNo: z.string().max(30).nullable(), discom: z.string().max(40).nullable(), segment: z.enum(['residential', 'commercial', 'industrial']).nullable() }).partial().safeParse(JSON.parse(m[0]));

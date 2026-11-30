@@ -1,6 +1,8 @@
 /** Typed, validated runtime configuration. Defaults are development-only; production refuses dev secrets. */
 import { z } from 'zod';
 
+/** Optional setting: an empty value (e.g. `KEY=` in an env file) counts as not set. */
+const opt = <T extends z.ZodTypeAny>(t: T) => z.preprocess((v) => (v === '' ? undefined : v), t.optional());
 const bool = z.preprocess((v) => v === true || v === 'true' || v === '1', z.boolean());
 
 const Env = z.object({
@@ -22,23 +24,35 @@ const Env = z.object({
   MAIL_FROM: z.string().default('COLLABIZ <no-reply@localhost>'),
   /** Public address of the partner web app; used to build absolute links in e-mails. */
   WEB_BASE_URL: z.string().url().default('http://localhost:3000'),
+  /** Number of proxies in front of the API whose X-Forwarded-For entries are trusted (2 when the web runs on Vercel). */
+  TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(1),
   IDENTITY_PROVIDER: z.enum(['local', 'oidc']).default('local'),
-  AI_PROVIDER: z.enum(['rules', 'anthropic']).default('rules'),
-  ANTHROPIC_API_KEY: z.string().optional(),
+  AI_PROVIDER: z.enum(['rules', 'anthropic', 'ollama']).default('rules'),
+  ANTHROPIC_API_KEY: opt(z.string()),
+  /** Self-hosted models through Ollama (AI_PROVIDER=ollama), e.g. http://ollama:11434 on a private network. Never expose Ollama to the internet. */
+  OLLAMA_URL: opt(z.string().url()),
+  OLLAMA_MODEL_FAST: z.string().default('qwen2.5:7b'),
+  OLLAMA_MODEL_DEEP: z.string().default('qwen2.5:14b'),
+  /** Optional vision model for reading bill photos (e.g. qwen2.5vl:7b). Leave empty to read bills by hand. */
+  OLLAMA_MODEL_VISION: opt(z.string()),
+  /** English AI summaries for opportunities whose notice is not in English (BIE). Off by default; at most 30 per source run. */
+  BIE_AI_SUMMARIES: z.enum(['true', 'false']).default('false').transform((v) => v === 'true'),
   VAI_MODEL_FAST: z.string().default('claude-haiku-5-5'),
   VAI_MODEL_DEEP: z.string().default('claude-sonnet-5-5'),
   VAI_PRICE_FAST_IN: z.coerce.number().default(0), VAI_PRICE_FAST_OUT: z.coerce.number().default(0),
   VAI_PRICE_DEEP_IN: z.coerce.number().default(0), VAI_PRICE_DEEP_OUT: z.coerce.number().default(0),
   /** WhatsApp Business Cloud API (Meta). Messages are sent only when token and phone-number id are set; otherwise they are logged as not sent. */
-  WHATSAPP_TOKEN: z.string().optional(),
-  WHATSAPP_PHONE_NUMBER_ID: z.string().optional(),
+  WHATSAPP_TOKEN: opt(z.string()),
+  WHATSAPP_PHONE_NUMBER_ID: opt(z.string()),
   /** App secret: verifies the X-Hub-Signature-256 header on incoming webhooks. Required for the webhook to accept messages. */
-  WHATSAPP_APP_SECRET: z.string().optional(),
+  WHATSAPP_APP_SECRET: opt(z.string()),
   /** Token you choose and enter in Meta's webhook settings (GET verification). */
-  WHATSAPP_VERIFY_TOKEN: z.string().optional(),
+  WHATSAPP_VERIFY_TOKEN: opt(z.string()),
   /** The business number members message, digits only with country code, e.g. 919876543210 — shown with link codes. */
-  WHATSAPP_BUSINESS_NUMBER: z.string().regex(/^\d{10,15}$/).optional(),
+  WHATSAPP_BUSINESS_NUMBER: opt(z.string().regex(/^\d{10,15}$/)),
   WHATSAPP_GRAPH_VERSION: z.string().default('v21.0'),
+  /** Tests / offline demos: read saved source pages (<code>.html) from this folder instead of the internet. */
+  WEB_FEED_FIXTURE_DIR: opt(z.string()),
   /** Growth Desk outreach sending. Off until a separate marketing e-mail domain/service is configured; approved drafts wait. */
   GROWTH_SENDING_ENABLED: bool.default(false),
   /** Unite Industry Club operator shown in the Club terms. Defaults are Unite Group's published company details; confirm the contracting entity with counsel. */
@@ -46,11 +60,11 @@ const Env = z.object({
   CLUB_OPERATOR_ADDRESS: z.string().min(5).default('202, Ashoka Capitol, Park View Enclave, Banjara Hills, Hyderabad, Telangana 500034, India'),
   CLUB_OPERATOR_PHONE: z.string().min(5).default('+91 96676 60773'),
   /** SOLBID (Unite's sealed-bid solar marketplace): origin only, e.g. https://solbid.example — no path. Off when unset. */
-  SOLBID_API_URL: z.string().url().optional(),
+  SOLBID_API_URL: opt(z.string().url()),
   /** Shared secret for signed calls both ways; must equal COLLABIZ_SHARED_SECRET on SOLBID. */
-  SOLBID_SHARED_SECRET: z.string().min(16).optional(),
+  SOLBID_SHARED_SECRET: opt(z.string().min(16)),
   /** ERPNext (HR, payroll, accounting — Phases B and C). Base URL of the site, and token auth for a dedicated integration user. */
-  ERPNEXT_URL: z.string().url().optional(),
+  ERPNEXT_URL: opt(z.string().url()),
   ERPNEXT_API_KEY: z.string().optional(),
   ERPNEXT_API_SECRET: z.string().optional(),
   /** Accounts chosen by the CA for posting partner commission to ERPNext (Finance). */

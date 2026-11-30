@@ -1,11 +1,18 @@
 import type { NextConfig } from 'next';
+import path from 'node:path';
+
+// Monorepo root (apps/<app>/../..): Next must resolve packages from the workspace root, including on Vercel.
+const root = path.join(__dirname, '..', '..');
 
 // U meet video provider host (Jitsi). Set MEETING_JITSI_BASE_URL to a self-hosted Jitsi in production.
 const jitsi = (() => { try { return new URL(process.env.MEETING_JITSI_BASE_URL ?? 'https://meet.jit.si').origin; } catch { return 'https://meet.jit.si'; } })();
 
 const config: NextConfig = {
+  turbopack: { root },
+  outputFileTracingRoot: root,
   transpilePackages: ['@collabiz/ui'],
-  output: 'standalone',
+  // Docker images use the standalone server; Vercel packages the app itself.
+  output: process.env.VERCEL ? undefined : 'standalone',
   poweredByHeader: false,
   // /api/v1/* is proxied by app/api/v1/[...path]/route.ts, resolved at runtime from API_INTERNAL_URL.
   async headers() {
