@@ -38,7 +38,7 @@ services:
     volumes: [storage:/data/storage]
     depends_on: { postgres: { condition: service_healthy }, redis: { condition: service_started } }
   web:
-    build: { context: ../.., dockerfile: infra/docker/next.Dockerfile, args: { APP: web, PORT: '3000' } }
+    build: { context: ../.., dockerfile: infra/docker/next.Dockerfile, args: { APP: web, PORT: '3000', MEETING_JITSI_BASE_URL: '${MEETING_JITSI_BASE_URL:-https://meet.jit.si}' } }
     restart: unless-stopped
     environment: { API_INTERNAL_URL: 'http://api:4000' }
     depends_on: [api]
@@ -56,7 +56,7 @@ services:
       ADMIN_DOMAIN: ${ADMIN_DOMAIN:?set ADMIN_DOMAIN in pilot.env}
       ADMIN_ALLOW_IPS: ${ADMIN_ALLOW_IPS:-0.0.0.0/0 ::/0}
       ACME_EMAIL: ${ACME_EMAIL:?set ACME_EMAIL in pilot.env}
-    volumes: ['./Caddyfile:/etc/caddy/Caddyfile:ro', 'caddydata:/data', 'caddyconfig:/config']
+    volumes: ['./Caddyfile:/etc/caddy/Caddyfile:ro', './sites:/etc/caddy/sites:ro', 'caddydata:/data', 'caddyconfig:/config']
     depends_on: [web, admin]
   # Optional self-hosted AI (AI_PROVIDER=ollama, OLLAMA_URL=http://ollama:11434). Starts only with --profile ai.
   # Not exposed to the internet. Pull models once: docker compose ... exec ollama ollama pull qwen2.5:7b
@@ -67,7 +67,56 @@ services:
     restart: unless-stopped
     volumes: [ollamamodels:/root/.ollama]
     # deploy: { resources: { reservations: { devices: [{ driver: nvidia, count: all, capabilities: [gpu] }] } } }
+  # ---- Optional self-hosted video for U meet (Jitsi Meet, Apache-2.0). Starts only with --profile meet.
+  # Token authentication: only COLLABIZ meeting attendees can join (the API signs a token per meeting with
+  # MEETING_JITSI_APP_ID / MEETING_JITSI_APP_SECRET). Needs MEET_DOMAIN (DNS to this server), UDP port 10000 open,
+  # and MEET_PUBLIC_IP set to this server's public IP. setup.sh --meet <domain> fills all of this in.
+  jitsi-web:
+    image: jitsi/web:stable-11031
+    profiles: [meet]
+    restart: unless-stopped
+    environment: &jitsi
+      PUBLIC_URL: https://${MEET_DOMAIN:-meet.invalid}
+      ENABLE_AUTH: '1'
+      AUTH_TYPE: jwt
+      ENABLE_GUESTS: '0'
+      JWT_APP_ID: ${MEETING_JITSI_APP_ID:-collabiz}
+      JWT_APP_SECRET: ${MEETING_JITSI_APP_SECRET:-}
+      JICOFO_AUTH_PASSWORD: ${JICOFO_AUTH_PASSWORD:-}
+      JVB_AUTH_PASSWORD: ${JVB_AUTH_PASSWORD:-}
+      XMPP_SERVER: xmpp.meet.jitsi
+      DISABLE_HTTPS: '1'
+      ENABLE_HTTP_REDIRECT: '0'
+      ENABLE_WELCOME_PAGE: '0'
+      ENABLE_PREJOIN_PAGE: '0'
+      TZ: Asia/Kolkata
+    volumes: [jitsiweb:/config]
+    depends_on: [jitsi-jvb]
+  jitsi-prosody:
+    image: jitsi/prosody:stable-11031
+    profiles: [meet]
+    restart: unless-stopped
+    environment: *jitsi
+    volumes: [jitsiprosody:/config]
+    networks: { default: { aliases: [xmpp.meet.jitsi] } }
+  jitsi-jicofo:
+    image: jitsi/jicofo:stable-11031
+    profiles: [meet]
+    restart: unless-stopped
+    environment: *jitsi
+    depends_on: [jitsi-prosody]
+  jitsi-jvb:
+    image: jitsi/jvb:stable-11031
+    profiles: [meet]
+    restart: unless-stopped
+    ports: ['10000:10000/udp']
+    environment:
+      <<: *jitsi
+      JVB_ADVERTISE_IPS: ${MEET_PUBLIC_IP:-}
+    depends_on: [jitsi-prosody]
 volumes:
+  jitsiweb:
+  jitsiprosody:
   ollamamodels:
   pgdata:
   redisdata:

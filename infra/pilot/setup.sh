@@ -15,13 +15,16 @@
 # --skip-build uses images already built on this machine (tags collabiz-pilot-api, -web, -admin).
 # --api-only --api api.example.com: website and admin run on Vercel (docs/deploy-vercel.md); this server runs only
 #   PostgreSQL, Redis, the API and HTTPS for api.example.com. --web/--admin are then the Vercel domains.
+# --meet meet.example.com [--meet-ip <public IP>]: self-hosted U meet video (Jitsi) with token sign-in, so only invited
+#   COLLABIZ attendees can join. Point the domain's DNS here and open UDP port 10000 as well. Can be added on a later run.
 # E-mail (sign-in codes, invitations) needs an SMTP account: pass --smtp 'smtps://user:pass@host:465' or edit pilot.env.
 set -euo pipefail
 cd "$(dirname "$0")"
-WEB=""; ADMIN=""; EMAIL=""; DEMO=0; APIONLY=0; API=""; BUILD="--build"; SMTP=""; FROM=""; ALLOW="0.0.0.0/0 ::/0"
+MEET=""; MEETIP=""; WEB=""; ADMIN=""; EMAIL=""; DEMO=0; APIONLY=0; API=""; BUILD="--build"; SMTP=""; FROM=""; ALLOW="0.0.0.0/0 ::/0"
 while [ $# -gt 0 ]; do case "$1" in
   --web) WEB="$2"; shift 2;; --admin) ADMIN="$2"; shift 2;; --email) EMAIL="$2"; shift 2;;
   --smtp) SMTP="$2"; shift 2;; --mail-from) FROM="$2"; shift 2;; --admin-ips) ALLOW="$2"; shift 2;;
+  --meet) MEET="$2"; shift 2;; --meet-ip) MEETIP="$2"; shift 2;;
   --demo) DEMO=1; shift;; --api-only) APIONLY=1; shift;; --api) API="$2"; shift 2;; --skip-build) BUILD="--no-build"; shift;; *) echo "Unknown option $1"; exit 2;; esac; done
 FILE=docker-compose.pilot.yml; [ "$APIONLY" = 1 ] && FILE=docker-compose.api.yml
 COMPOSE="docker compose -f $FILE --env-file pilot.env"
@@ -49,6 +52,23 @@ if [ ! -f pilot.env ]; then
   if [ "$APIONLY" = 1 ]; then printf 'API_DOMAIN=%s\nAPI_PROXY_SECRET=%s\n' "$API" "$(r)" >> pilot.env; fi
   chmod 600 pilot.env
   echo "Saved infra/pilot/pilot.env — back up FIELD_ENCRYPTION_KEY somewhere safe, away from database backups."
+fi
+# Self-hosted U meet video: add the settings once (secrets generated here), and the HTTPS site for the meet domain.
+if [ -n "$MEET" ] && ! grep -q '^MEET_DOMAIN=' pilot.env; then
+  [ "$APIONLY" = 0 ] || { echo "--meet runs on the full single-server setup (not --api-only)"; exit 2; }
+  [ -n "$MEETIP" ] || MEETIP=$(curl -fsS --max-time 10 https://api.ipify.org || true)
+  [ -n "$MEETIP" ] || { echo "Could not detect this server's public IP — pass --meet-ip <ip>"; exit 2; }
+  say "Adding self-hosted U meet video at https://$MEET"
+  r() { openssl rand -hex "${1:-32}"; }
+  sed -i "s|^MEETING_PROVIDER=.*|MEETING_PROVIDER=jitsi|" pilot.env
+  printf 'MEET_DOMAIN=%s\nMEET_PUBLIC_IP=%s\nMEETING_JITSI_BASE_URL=https://%s\nMEETING_JITSI_APP_ID=collabiz\nMEETING_JITSI_APP_SECRET=%s\nJICOFO_AUTH_PASSWORD=%s\nJVB_AUTH_PASSWORD=%s\n' \
+    "$MEET" "$MEETIP" "$MEET" "$(r)" "$(r 16)" "$(r 16)" >> pilot.env
+fi
+if grep -q '^MEET_DOMAIN=' pilot.env; then
+  MEET_DOMAIN=$(grep '^MEET_DOMAIN=' pilot.env | cut -d= -f2-)
+  mkdir -p sites
+  printf '%s {\n\timport security_headers\n\treverse_proxy jitsi-web:80\n}\n' "$MEET_DOMAIN" > sites/meet.caddy
+  COMPOSE="$COMPOSE --profile meet"
 fi
 grep -q 'CHANGE_ME' pilot.env && echo "NOTE: set SMTP_URL in infra/pilot/pilot.env so sign-in codes and invitations can be e-mailed."
 
@@ -83,6 +103,7 @@ if [ "$APIONLY" = 1 ]; then
 fi
 echo "Website:  https://$WEB_DOMAIN"
 echo "Admin:    https://$ADMIN_DOMAIN"
+grep -q '^MEET_DOMAIN=' pilot.env && echo "U meet:   https://$(grep '^MEET_DOMAIN=' pilot.env | cut -d= -f2-)  (video; UDP 10000 must be open)"
 if [ "$DEMO" = 1 ]; then
   echo "Demo sign-in: asha@voltepc.example / Collabiz#2026 (all demo accounts share this password — demonstration only)."
 else
