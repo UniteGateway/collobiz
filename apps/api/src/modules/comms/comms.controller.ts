@@ -124,7 +124,8 @@ export async function jitsiJoinUrl(m: { roomKey: string; organizerUserId: string
   if (!c.MEETING_JITSI_APP_ID || !c.MEETING_JITSI_APP_SECRET) return base;
   const b64 = (o: unknown) => Buffer.from(JSON.stringify(o)).toString('base64url');
   const now = Math.floor(Date.now() / 1000);
-  const payload = { aud: 'jitsi', iss: c.MEETING_JITSI_APP_ID, sub: '*', room, // any domain on your own Jitsi; the room claim still limits the token to this meeting nbf: now - 60,
+  // sub '*': any domain on your own Jitsi; the room claim still limits the token to this one meeting.
+  const payload = { aud: 'jitsi', iss: c.MEETING_JITSI_APP_ID, sub: '*', room, nbf: now - 60,
     exp: Math.floor(m.endsAt.getTime() / 1000) + 30 * 60, moderator: m.organizerUserId === ctx.userId,
     context: { user: { id: ctx.userId, name, moderator: m.organizerUserId === ctx.userId ? 'true' : 'false' } } };
   const head = `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64(payload)}`;

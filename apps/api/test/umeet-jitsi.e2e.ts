@@ -42,6 +42,7 @@ describe('U meet with self-hosted Jitsi (JWT)', () => {
     expect(b.payload.context.user.name).toBe('Ravi Patel');
     expect(a.room).toMatch(/^collabiz-/);
     expect(a.payload.exp - Math.floor(Date.now() / 1000)).toBeGreaterThan(60 * 60); // meeting (60 min) + 30 min
+    expect(a.payload.nbf).toBeLessThanOrEqual(Math.floor(Date.now() / 1000));
     await api(app).get(`/v1/meetings/${m.id}`).set(auth(t.meera)).expect(404);
   });
 });
