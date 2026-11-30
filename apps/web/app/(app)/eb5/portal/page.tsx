@@ -20,7 +20,7 @@ export default function Eb5Portal() {
   const next = p?.consultations.find((c) => c.status === 'scheduled' && new Date(c.scheduledAt) > new Date());
   const toUpload = p?.documents.filter((d) => ['requested', 'rejected'].includes(d.status)) ?? [];
   return (
-    <Screen page={{ key: 'eb5-portal', title: p ? `Welcome, ${p.lead.fullName.split(' ')[0]}` : 'My EB-5 portal', access: 'authenticated' }} eyebrow={p ? `${p.brand} · ${p.lead.code}` : 'GO EB5'}>
+    <Screen page={{ key: 'eb5-portal', title: p ? `Welcome, ${p.lead.fullName.split(' ')[0]}` : 'My EB-5 portal', access: 'authenticated' }} title={p ? `Welcome, ${p.lead.fullName.split(' ')[0]}` : undefined /* keep the client's name as written; sentence case would lowercase it */} eyebrow={p ? `${p.brand} · ${p.lead.code}` : 'GO EB5'}>
       {q.error ? <ApiErrorView error={q.error} onRetry={q.reload} /> : !p ? <LoadingState /> : <>
         <Grid cols={4}>
           <Kpi label="Where you are" value={p.lead.stageLabel} />

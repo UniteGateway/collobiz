@@ -32,3 +32,14 @@ These results come from runs on 22 Nov 2026 in the development environment.
 - A production malware scanner
 - Load and penetration testing
 - Review by U.S. counsel of every text and template — required before use
+
+## Re-run on 30 Nov 2026 (team inbox, CSV import, logo)
+
+| Check | Result |
+|---|---|
+| Shared rules `npx vitest run src/eb5.test.ts` | 7/7 passed (2 new: inbox setting, CSV import rules) |
+| API `npx jest --runInBand test/eb5.e2e.ts` | 12/12 passed (2 new: team-inbox notices carry no contact or financial data; CSV import permissions, consent, duplicates and one summary) |
+| Browser `SUITE="GO EB5" scripts/e2e-run.sh` | 3/3 passed, after fixing the client portal greeting. The shared page header sentence-cased titles, which turned "Welcome, Arjun" into "Welcome, arjun"; the same failure happened on `main` before this change. |
+| `next build` (web, admin), `nest build`, `tsc`, ESLint on the changed files | Clean |
+
+Not re-run this time: the full API suite (all modules) and the accessibility scan.
