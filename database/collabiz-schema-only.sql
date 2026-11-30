@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict azkOL4Yya7Y9oD8htSiRHlapO1lzRb3dg6VJ62iKYlMATEHBYNNg6EbCfaQbj8s
+\restrict 1A7iwuZ0G3n7fwJBoTIMrEplY7p1v9ErPEEvElfN3ucO6PefZk95TKvBsjcleNM
 
 -- Dumped from database version 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
 -- Dumped by pg_dump version 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
@@ -4293,6 +4293,102 @@ CREATE TABLE public.pool_quotes (
 
 
 --
+-- Name: powerroi_assumptions; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.powerroi_assumptions (
+    type text NOT NULL,
+    inputs jsonb NOT NULL,
+    note text,
+    updated_by uuid,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+--
+-- Name: powerroi_comparisons; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.powerroi_comparisons (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    user_id uuid NOT NULL,
+    org_id uuid,
+    name text NOT NULL,
+    project_ids uuid[] NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+--
+-- Name: powerroi_projects; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.powerroi_projects (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    org_id uuid,
+    user_id uuid NOT NULL,
+    name text NOT NULL,
+    type text NOT NULL,
+    shared_with_org boolean DEFAULT false NOT NULL,
+    country text,
+    state text,
+    location text,
+    currency text DEFAULT 'INR'::text NOT NULL,
+    inputs jsonb NOT NULL,
+    summary jsonb NOT NULL,
+    formula_version text NOT NULL,
+    archived_at timestamp with time zone,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+--
+-- Name: powerroi_reports; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.powerroi_reports (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    project_id uuid NOT NULL,
+    kind text NOT NULL,
+    branding text DEFAULT 'collabiz'::text NOT NULL,
+    formula_version text NOT NULL,
+    created_by uuid NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+--
+-- Name: powerroi_scenarios; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.powerroi_scenarios (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    project_id uuid NOT NULL,
+    name text NOT NULL,
+    inputs jsonb NOT NULL,
+    summary jsonb NOT NULL,
+    created_by uuid NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+--
+-- Name: powerroi_shares; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.powerroi_shares (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    project_id uuid NOT NULL,
+    purpose text NOT NULL,
+    fields text[] NOT NULL,
+    approved_by uuid NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+--
 -- Name: product_commission_rules; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -8519,6 +8615,54 @@ ALTER TABLE ONLY public.pool_quotes
 
 
 --
+-- Name: powerroi_assumptions powerroi_assumptions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.powerroi_assumptions
+    ADD CONSTRAINT powerroi_assumptions_pkey PRIMARY KEY (type);
+
+
+--
+-- Name: powerroi_comparisons powerroi_comparisons_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.powerroi_comparisons
+    ADD CONSTRAINT powerroi_comparisons_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: powerroi_projects powerroi_projects_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.powerroi_projects
+    ADD CONSTRAINT powerroi_projects_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: powerroi_reports powerroi_reports_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.powerroi_reports
+    ADD CONSTRAINT powerroi_reports_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: powerroi_scenarios powerroi_scenarios_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.powerroi_scenarios
+    ADD CONSTRAINT powerroi_scenarios_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: powerroi_shares powerroi_shares_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.powerroi_shares
+    ADD CONSTRAINT powerroi_shares_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: product_commission_rules product_commission_rules_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -11131,6 +11275,27 @@ CREATE UNIQUE INDEX pool_members_uq ON public.pool_members USING btree (pool_id,
 --
 
 CREATE UNIQUE INDEX pool_quotes_uq ON public.pool_quotes USING btree (pool_id, supplier_org_id);
+
+
+--
+-- Name: powerroi_projects_org_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX powerroi_projects_org_idx ON public.powerroi_projects USING btree (org_id);
+
+
+--
+-- Name: powerroi_projects_user_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX powerroi_projects_user_idx ON public.powerroi_projects USING btree (user_id, updated_at);
+
+
+--
+-- Name: powerroi_scenarios_uq; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX powerroi_scenarios_uq ON public.powerroi_scenarios USING btree (project_id, name);
 
 
 --
@@ -16027,6 +16192,94 @@ ALTER TABLE ONLY public.pool_quotes
 
 
 --
+-- Name: powerroi_assumptions powerroi_assumptions_updated_by_users_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.powerroi_assumptions
+    ADD CONSTRAINT powerroi_assumptions_updated_by_users_id_fk FOREIGN KEY (updated_by) REFERENCES public.users(id);
+
+
+--
+-- Name: powerroi_comparisons powerroi_comparisons_org_id_organizations_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.powerroi_comparisons
+    ADD CONSTRAINT powerroi_comparisons_org_id_organizations_id_fk FOREIGN KEY (org_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: powerroi_comparisons powerroi_comparisons_user_id_users_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.powerroi_comparisons
+    ADD CONSTRAINT powerroi_comparisons_user_id_users_id_fk FOREIGN KEY (user_id) REFERENCES public.users(id);
+
+
+--
+-- Name: powerroi_projects powerroi_projects_org_id_organizations_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.powerroi_projects
+    ADD CONSTRAINT powerroi_projects_org_id_organizations_id_fk FOREIGN KEY (org_id) REFERENCES public.organizations(id);
+
+
+--
+-- Name: powerroi_projects powerroi_projects_user_id_users_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.powerroi_projects
+    ADD CONSTRAINT powerroi_projects_user_id_users_id_fk FOREIGN KEY (user_id) REFERENCES public.users(id);
+
+
+--
+-- Name: powerroi_reports powerroi_reports_created_by_users_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.powerroi_reports
+    ADD CONSTRAINT powerroi_reports_created_by_users_id_fk FOREIGN KEY (created_by) REFERENCES public.users(id);
+
+
+--
+-- Name: powerroi_reports powerroi_reports_project_id_powerroi_projects_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.powerroi_reports
+    ADD CONSTRAINT powerroi_reports_project_id_powerroi_projects_id_fk FOREIGN KEY (project_id) REFERENCES public.powerroi_projects(id);
+
+
+--
+-- Name: powerroi_scenarios powerroi_scenarios_created_by_users_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.powerroi_scenarios
+    ADD CONSTRAINT powerroi_scenarios_created_by_users_id_fk FOREIGN KEY (created_by) REFERENCES public.users(id);
+
+
+--
+-- Name: powerroi_scenarios powerroi_scenarios_project_id_powerroi_projects_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.powerroi_scenarios
+    ADD CONSTRAINT powerroi_scenarios_project_id_powerroi_projects_id_fk FOREIGN KEY (project_id) REFERENCES public.powerroi_projects(id);
+
+
+--
+-- Name: powerroi_shares powerroi_shares_approved_by_users_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.powerroi_shares
+    ADD CONSTRAINT powerroi_shares_approved_by_users_id_fk FOREIGN KEY (approved_by) REFERENCES public.users(id);
+
+
+--
+-- Name: powerroi_shares powerroi_shares_project_id_powerroi_projects_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.powerroi_shares
+    ADD CONSTRAINT powerroi_shares_project_id_powerroi_projects_id_fk FOREIGN KEY (project_id) REFERENCES public.powerroi_projects(id);
+
+
+--
 -- Name: product_commission_rules product_commission_rules_brand_org_id_organizations_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -18438,5 +18691,5 @@ ALTER TABLE ONLY public.xchange_listings
 -- PostgreSQL database dump complete
 --
 
-\unrestrict azkOL4Yya7Y9oD8htSiRHlapO1lzRb3dg6VJ62iKYlMATEHBYNNg6EbCfaQbj8s
+\unrestrict 1A7iwuZ0G3n7fwJBoTIMrEplY7p1v9ErPEEvElfN3ucO6PefZk95TKvBsjcleNM
 

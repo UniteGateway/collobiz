@@ -4,6 +4,11 @@ All notable changes to COLLABIZ. Format: [Keep a Changelog](https://keepachangel
 
 ## [Unreleased]
 
+### POWERROI: renewable energy investment calculator
+- New engine package `@collabiz/powerroi`: solar, wind, generation cost and LCOE, standalone BESS (charging sources, ageing, replacement), hybrid hour-by-hour balance with delivered CUF, IEX time-block dispatch, bank finance, 25-year cash flows, IRR, NPV, DSCR, captive and group captive, BOOT/RESCO/leasing, sensitivity and comparison. 30 formula tests reproduce every figure in the blueprint
+- Web calculators with instant results, saved projects and scenarios, comparison, Excel export with live formulas, A4 report, DPR outline and investor proposal, and Convert to Business Opportunity (member chooses what to share; opens a draft offer)
+- API with organisation sharing, admin-managed default assumptions and report history; migration 0081
+
 ### Self-hosted AI (Ollama, optional)
 - `AI_PROVIDER=ollama` with `OLLAMA_URL`: one shared AI client (`common/llm.ts`) for Claude and Ollama, used by the Finder free-text reader, Venture AI agents (₹0 per-use cost), bill photos (with an optional vision model) and the opportunity engine
 - English AI summaries (labelled drafts) for foreign-language TED notices, at most 30 per run, written once per notice version (`BIE_AI_SUMMARIES`); migration 0080

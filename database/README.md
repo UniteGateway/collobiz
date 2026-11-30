@@ -1,7 +1,7 @@
-# COLLABIZ database — one version (migration 0080: Business Intelligence Engine with optional AI summaries; 29 Nov 2026)
+# COLLABIZ database — one version (migration 0081: POWERROI; 30 Nov 2026)
 
 Files
-- collabiz-database.sql — complete database: all 305 tables (81 migrations applied) + demo data. Restore this one.
+- collabiz-database.sql — complete database: all 311 tables (82 migrations applied) + demo data. Restore this one.
 - collabiz-schema-only.sql — the same structure with no data (for an empty production start).
 
 Contents of the demo data
