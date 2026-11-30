@@ -4,6 +4,13 @@
 - **Social links**: Facebook, Instagram, YouTube, LinkedIn, X, WhatsApp, Telegram. Only `https` links on each network's own
   host are accepted. Links appear as large icons in the dark footer of every public page and as a strip at the bottom of every
   signed-in page. A network with no link is hidden — the site never shows placeholder links.
+- **Large footer icons**: all seven networks appear as large brand-coloured icons. Networks without a link are dimmed
+  with a "Soon" label and are **not** links. WhatsApp links to Unite's contact number (+91 96676 60773) until a WhatsApp
+  link is set.
+- **App store links** (Admin → Website content → App store links): "Get the COLLABIZ app" buttons for Google Play and
+  the App Store. Each button reads "Coming soon" and is not a link until its store page is entered; only
+  `https://play.google.com/…` and `https://apps.apple.com/…` are accepted. The buttons use plain phone icons, not the
+  Apple or Google logos, which their badge rules allow only once an app is published.
 - **Videos**: paste a YouTube link (watch, youtu.be, shorts, embed or live) and choose where it appears: the home page, any
   listed public page, any Unite product page (`product:<slug>`), or a members' module (`module:dashboard`, `module:umeet`).
   Pages show a thumbnail first; the player (youtube-nocookie.com) loads only when the visitor presses play. Hidden videos stay
