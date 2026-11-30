@@ -3,6 +3,7 @@ import { Linking, Pressable, Text, View } from 'react-native';
 import { bieCountryName, countryFlag, QUALITY_NOTE } from '@collabiz/types';
 import { Button, Card, Chips, Loading, Notice, ScreenView, Tag, theme } from '@/components/ui';
 import { useApi } from '@/hooks';
+import { useRouter } from 'expo-router';
 
 interface Item {
   id: string; kind: string; title: string; organisation: string | null; url: string; closesOn: string | null; country: string | null; categories: string[];
@@ -14,6 +15,7 @@ const CATS = [['tender', 'Tenders'], ['energy', 'Energy'], ['subcontracting', 'S
 
 /** COLLABIZ Business Intelligence Engine (native): today's opportunities from official sources, ranked for the member. */
 export default function Discover() {
+  const router = useRouter();
   const [cat, setCat] = useState<string[]>([]);
   const q = useApi<Today>('/bie/today', cat[0] ? { category: cat[0] } : undefined);
   const [open, setOpen] = useState<string | null>(null);
@@ -27,7 +29,7 @@ export default function Discover() {
           {d.items.map((i) => (
             <Card key={i.id}>
               <Pressable onPress={() => setOpen(open === i.id ? null : i.id)} accessibilityRole="button" testID={`bie-${i.id}`}>
-                <Text style={{ color: theme.colors.grey600, fontSize: 12.5 }}>{countryFlag(i.country)} {bieCountryName(i.country) ?? 'Country not stated'} · {i.kind === 'award' ? 'Contract awarded' : 'Tender'}</Text>
+                <Text style={{ color: theme.colors.grey600, fontSize: 12.5 }}>{countryFlag(i.country)} {bieCountryName(i.country) ?? 'Country not stated'} · {i.kind === 'award' ? 'Contract awarded' : i.kind === 'tender' ? 'Tender' : i.kind === 'project' ? 'Proposed project' : i.kind === 'post' ? 'Member post' : i.kind === 'offer' ? 'Unite offer' : 'Scheme'}</Text>
                 <Text style={{ fontWeight: '700', fontSize: 15, marginTop: 4 }}>{i.title}</Text>
                 {i.aiSummary ? <Text style={{ fontSize: 13, marginTop: 6 }}>AI summary (draft): {i.aiSummary.text}</Text> : null}
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
@@ -43,7 +45,8 @@ export default function Discover() {
                   {i.summary ? <Text style={{ fontSize: 13 }}>{i.summary}</Text> : null}
                   {i.match?.reasons.length ? <Text style={{ fontSize: 13 }}>Why it fits: {i.match.reasons.join(' · ')}</Text> : null}
                   <Text style={{ color: theme.colors.grey600, fontSize: 12 }}>Source: {i.source} · found {i.foundOn}. {QUALITY_NOTE}</Text>
-                  <Button title="Open official notice" icon="open-outline" onPress={() => void Linking.openURL(i.url)} />
+                  {i.url.startsWith('/') ? <Button title={i.kind === 'offer' ? 'View offer' : 'Open on COLLABIZ'} onPress={() => router.push(i.url as never)} />
+                    : <Button title="Open official notice" icon="open-outline" onPress={() => void Linking.openURL(i.url)} />}
                 </View>
               )}
             </Card>

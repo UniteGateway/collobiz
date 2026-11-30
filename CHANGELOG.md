@@ -4,6 +4,11 @@ All notable changes to COLLABIZ. Format: [Keep a Changelog](https://keepachangel
 
 ## [Unreleased]
 
+### Business Intelligence Engine: more sources
+- ADB proposed projects (official RSS): the Asian Development Bank's financing pipeline, which turns on the Investment agent; pipeline items expire 14 days after ADB stops listing them
+- Member posts in Discover: marketplace opportunities the member may see and open Unite offers sent to their company, opened inside COLLABIZ (web and mobile); these feed the Partnership, Commission and Market agents (8 of 12 agents now working)
+- Checked and not used: ADB tender RSS (out of date), UNGM (no public feed), EBRD (no public feed), AfDB (refuses automated visitors), IBBI auction notices (login required)
+
 ### Self-hosted AI (Ollama, optional)
 - `AI_PROVIDER=ollama` with `OLLAMA_URL`: one shared AI client (`common/llm.ts`) for Claude and Ollama, used by the Finder free-text reader, Venture AI agents (₹0 per-use cost), bill photos (with an optional vision model) and the opportunity engine
 - English AI summaries (labelled drafts) for foreign-language TED notices, at most 30 per run, written once per notice version (`BIE_AI_SUMMARIES`); migration 0080

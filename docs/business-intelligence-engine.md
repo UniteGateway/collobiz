@@ -11,6 +11,8 @@ An optional self-hosted model (Ollama) adds English summaries of foreign-languag
 | **World Bank procurement notices** (official API, global) | ✅ Read live: 134 usable notices from the latest 200 (46 open invitations, 88 works/goods contract awards) |
 | **TED: EU public contracts** (official API), energy CPV codes, last 7 days | ✅ Read live: 95 open energy-related tenders |
 | CPPP, SECI, PM Surya Ghar (India) | ✅ From the opportunity feed. SECI was read live; CPPP and PM Surya Ghar need a server in India |
+| **ADB proposed projects** (official RSS, www.adb.org/rss/proposed-projects): the Asian Development Bank's pipeline of projects being prepared for financing | ✅ Added 30 Nov 2026: 30 projects. These feed the Investment agent. Country, value and dates are not in the feed, so they show as "Not disclosed". Items expire 14 days after ADB stops listing them |
+| **Member posts**: marketplace opportunities the member may see (the marketplace's own visibility rules apply) and open Unite offers sent to the member's company | ✅ Shown in Discover with a COLLABIZ link (Partner, OEM, Franchise, Earn). These feed the Partnership, Commission and Market agents |
 | 12 categories (an item can have several) | ✅ Tender, Partner, Invest, Export, OEM, Energy, Earn, Franchise, Acquire, Products, Subcontract, Events |
 | Standard fields: country, value, quantity, eligibility, official contact, documents, last checked | ✅ Missing values show **Not disclosed**. A value is never guessed from free text |
 | Quality score 0–100 (source 30, organisation 25, freshness 15, completeness 15, commercial clarity 15) | ✅ Measures information quality, not the chance of winning |
@@ -20,20 +22,30 @@ An optional self-hosted model (Ollama) adds English summaries of foreign-languag
 | Matching to the member (Finder business types and goals, sectors, state) | ✅ Strong / Good / Possible fit, with reasons |
 | **Form a team** from an opportunity | ✅ Opens the consortium builder, filled in with the opportunity and its source link |
 | 08:00 IST personalised digest | ✅ One in-app notice a day per member who has used the Finder, when new approved items fit them |
-| 12 agents shown honestly | ✅ Agents with an approved source show as working; the rest say "No approved source yet". Today 4 of 12 work: Tender, Energy, Verification, Matching |
+| 12 agents shown honestly | ✅ Agents with an approved source show as working; the rest say "No approved source yet". Today 8 of 12 work: Tender, Energy, Investment, Partnership, Commission, Market, Verification, Matching |
+
+## Sources checked and not used (30 Nov 2026)
+| Source | Why not |
+|---|---|
+| ADB tender RSS (via feeds.feedburner.com) | The feed is out of date: its newest entry is from April 2026 |
+| UNGM (UN Global Marketplace) | No public feed or API. The notice list loads through internal site calls, and automated reading would amount to scraping |
+| EBRD procurement notices | No public feed. Notices load inside a separate portal |
+| AfDB procurement | The site refuses automated visitors (403) |
+| IBBI liquidation auction notices | The page now requires a login |
 
 ## Daily schedule (IST, editable per source in Admin)
 | Time | Source |
 |---|---|
 | 00:30 | World Bank procurement notices |
 | 00:45 | TED (EU) energy contracts |
+| 01:00 | ADB proposed projects |
 | 06:30 | SECI, CPPP, PM Surya Ghar |
 | 08:00 | Personalised member digest |
 | Every 15 min | Deadline and expiry check |
 
 ## What is deliberately not built yet
-- **Investment, Trade, Acquisition, Event, Commission, Innovation and Market agents.** They have no approved official
-  source yet, so they stay off rather than show made-up listings. Candidate sources still to be checked for API access
+- **Trade, Acquisition, Event and Innovation agents.** They have no approved official source yet, so they stay off rather
+  than show made-up listings. Candidate sources still to be checked for API access
   and licence: UNGM, AfDB, IBBI (insolvency asset sales), India Exim Bank, UN Comtrade (statistics, not leads), stock
   exchange announcements, trade-promotion and embassy event pages.
 - **SAM.gov** (US federal contracts) needs a free API key. Add it in the environment settings when wanted. Never paste it

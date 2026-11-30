@@ -19,13 +19,17 @@ import { z } from 'zod';
 import { InjectDb, type Db } from '../../db/client';
 import { config } from '../../config';
 import { llmAvailable, llmText } from '../../common/llm';
-import { bieDigests, collabIntents, memberships, notifications, partnerProfiles, webItems, webRuns, webSources } from '../../db/schema';
+import { bieDigests, collabIntents, directOfferRecipients, directOffers, memberships, notifications, organizations, partnerProfiles, webItems, webRuns, webSources } from '../../db/schema';
+import { OpportunitiesModule } from '../opportunities/opportunities.controller';
+import { OpportunitiesService } from '../opportunities/opportunities.service';
 import { bieValue, matchOpportunity, NOT_DISCLOSED, qualityScore, type SourceReliability, BIE_AGENTS, BIE_CATEGORIES } from '@collabiz/types';
 import { body } from '../../common/http';
 import { Ctx, type RequestContext } from '../../common/context';
 import { AuditService } from '../../common/audit.service';
-import { classify, hash, parseCppp, parsePmSuryaGhar, parseSeci, parseTed, parseWorldBank, robotsAllows, TED_ENERGY_CPV, type FeedItem } from './parsers';
+import { classify, hash, parseAdbProjects, parseCppp, parsePmSuryaGhar, parseSeci, parseTed, parseWorldBank, robotsAllows, TED_ENERGY_CPV, type FeedItem } from './parsers';
 
+/** Agents whose input is COLLABIZ's own member posts and Unite offers rather than an outside source. */
+const MEMBER_FED: Record<string, string> = { partnership: 'COLLABIZ member posts (projects and services)', commission: 'Unite offers with rewards, sent to your company', market: 'Member supply and dealership posts' };
 const staff = (ctx: RequestContext) => ctx.platformRoles.some((r) => r === 'super_admin' || r === 'unite_admin');
 const today = () => new Date().toISOString().slice(0, 10);
 const UA = 'COLLABIZ-OpportunityFeed/1.0 (+public tender and scheme notices; one request per source per day)';
@@ -34,6 +38,7 @@ export const SOURCES = [
   { code: 'cppp', name: 'CPPP — Central Public Procurement Portal', kind: 'tenders', url: 'https://eprocure.gov.in/cppp/latestactivetendersnew/cpppdata', homepage: 'https://eprocure.gov.in/cppp/', agent: 'tender', reliability: 'official_portal', region: 'India', runAtIst: '06:30' },
   { code: 'pm_surya_ghar', name: 'PM Surya Ghar: Muft Bijli Yojana', kind: 'scheme', url: 'https://pmsuryaghar.gov.in/', homepage: 'https://pmsuryaghar.gov.in/', agent: 'energy', reliability: 'official_portal', region: 'India', runAtIst: '06:30' },
   { code: 'worldbank', name: 'World Bank procurement notices', kind: 'tenders', url: 'https://search.worldbank.org/api/v2/procnotices?format=json&rows=200&srt=submission_date&order=desc&apilang=en', homepage: 'https://projects.worldbank.org/en/projects-operations/procurement', agent: 'tender', reliability: 'official_api', region: 'Global', runAtIst: '00:30' },
+  { code: 'adb_projects', name: 'ADB proposed projects (financing pipeline)', kind: 'projects', url: 'https://www.adb.org/rss/proposed-projects', homepage: 'https://www.adb.org/projects', agent: 'investment', reliability: 'official_portal', region: 'Asia-Pacific', runAtIst: '01:00' },
   { code: 'ted', name: 'TED — EU public contracts (energy)', kind: 'tenders', url: 'https://api.ted.europa.eu/v3/notices/search', homepage: 'https://ted.europa.eu', agent: 'energy', reliability: 'official_api', region: 'Europe', runAtIst: '00:45' },
 ] as const;
 const SEEDED_APPROVAL = 'Requested by the COLLABIZ owner on 29 Nov 2026 (start with CPPP, SECI and PM Surya Ghar). Check each site’s terms of use before production.';
@@ -43,18 +48,19 @@ const istMinutes = (d: Date) => { const ist = new Date(d.getTime() + 5.5 * 3600_
 const hm = (s: string) => { const [h, m] = s.split(':').map(Number); return h * 60 + (m || 0); };
 const ymd = (d: Date) => d.toISOString().slice(0, 10).replace(/-/g, '');
 /** The one request a source makes per day. */
-export function requestFor(code: string, url: string, now = new Date()): { url: string; init: RequestInit; json: boolean } {
+export function requestFor(code: string, url: string, now = new Date()): { url: string; init: RequestInit; json: boolean; ext?: string } {
   if (code === 'ted') {
     const since = ymd(new Date(now.getTime() - 7 * 86400_000));
     const query = `publication-date>=${since} AND notice-type=cn-standard AND classification-cpv IN (${TED_ENERGY_CPV.join(' ')})`;
     return { url, json: true, init: { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify({ query, limit: 100, fields: ['publication-number', 'notice-title', 'buyer-name', 'buyer-country', 'publication-date', 'deadline-receipt-tender-date-lot', 'classification-cpv', 'estimated-value-lot', 'estimated-value-cur-lot', 'links', 'description-lot'] }) } };
   }
+  if (code === 'adb_projects') return { url, json: false, ext: 'xml', init: { headers: { accept: 'application/rss+xml, application/xml' } } };
   return { url, json: code === 'worldbank', init: { headers: { accept: code === 'worldbank' ? 'application/json' : 'text/html,application/xhtml+xml' } } };
 }
 
 @Injectable()
 export class WebFeedService implements OnModuleInit, OnModuleDestroy {
-  constructor(@InjectDb() private db: Db, private audit: AuditService) {}
+  constructor(@InjectDb() private db: Db, private audit: AuditService, private opps: OpportunitiesService) {}
   private readonly log = new Logger('WebFeed');
   private timer?: NodeJS.Timeout;
   private seeded?: Promise<void>;
@@ -97,7 +103,7 @@ export class WebFeedService implements OnModuleInit, OnModuleDestroy {
   private async fetchText(srcUrl: string, code: string): Promise<string> {
     const req = requestFor(code, srcUrl);
     const dir = config().WEB_FEED_FIXTURE_DIR;
-    if (dir) return readFile(join(dir, `${code}.${req.json ? 'json' : 'html'}`), 'utf8'); // tests and offline demos read saved pages
+    if (dir) return readFile(join(dir, `${code}.${req.ext ?? (req.json ? 'json' : 'html')}`), 'utf8'); // tests and offline demos read saved pages
     let res: Response;
     try { res = await fetch(req.url, { ...req.init, headers: { ...(req.init.headers as Record<string, string>), 'user-agent': UA }, redirect: 'follow', signal: AbortSignal.timeout(45_000) }); }
     catch (e) { const c = (e as { cause?: { code?: string } }).cause?.code; throw new Error(`Could not connect to the site${c ? ` (${c})` : ''}. Some government portals accept only visitors from India — run the server in an Indian region.`); }
@@ -138,6 +144,7 @@ export class WebFeedService implements OnModuleInit, OnModuleDestroy {
       else if (code === 'pm_surya_ghar') { const r = parsePmSuryaGhar(html, src.url, src.contentHash); items = r.items; contentHash = r.contentHash; }
       else if (code === 'worldbank') items = parseWorldBank(html);
       else if (code === 'ted') items = parseTed(html);
+      else if (code === 'adb_projects') items = parseAdbProjects(html);
       else throw new Error('No reader for this source');
       let added = 0, updated = 0;
       const toSummarise: { id: string; it: FeedItem }[] = [];
@@ -195,7 +202,9 @@ export class WebFeedService implements OnModuleInit, OnModuleDestroy {
     const old = new Date(Date.now() - 60 * 86400_000).toISOString().slice(0, 10);
     return this.db.update(webItems).set({ status: 'expired', updatedAt: new Date() })
       .where(and(code ? eq(webItems.sourceCode, code) : undefined, inArray(webItems.status, ['pending', 'approved']),
-        or(lt(webItems.closesOn, today()), and(eq(webItems.kind, 'award'), lt(webItems.publishedOn, old))))).returning({ id: webItems.id });
+        or(lt(webItems.closesOn, today()), and(eq(webItems.kind, 'award'), lt(webItems.publishedOn, old)),
+          // Pipeline projects have no closing date: they expire once the source has stopped listing them for 14 days.
+          and(eq(webItems.kind, 'project'), lt(webItems.lastSeenAt, new Date(Date.now() - 14 * 86400_000)))))).returning({ id: webItems.id });
   }
 
   /** The member's Finder answers (latest intent) and sectors — used to rank and to send the morning digest. */
@@ -233,6 +242,38 @@ export class WebFeedService implements OnModuleInit, OnModuleDestroy {
     return { sent };
   }
 
+  /**
+   * "Member posts" (BIE source 3): marketplace opportunities this member may see (the marketplace's own visibility
+   * rules apply) and open Unite offers addressed to the member's company (rewards as set by Unite). Shown in Discover
+   * with a COLLABIZ link, never copied into the public-notice tables.
+   */
+  async memberPosts(ctx: RequestContext | null): Promise<ReturnType<typeof view>[]> {
+    if (!ctx?.userId) return [];
+    const now = new Date();
+    const opps = (await this.opps.list(ctx, {}, 60, 0, 'newest')).filter((o) => o.status !== 'draft' && (!o.deadline || new Date(o.deadline) >= now));
+    const offers = ctx.orgId ? await this.db.select({ o: directOffers, issuer: organizations.displayName }).from(directOfferRecipients)
+      .innerJoin(directOffers, eq(directOffers.id, directOfferRecipients.offerId)).innerJoin(organizations, eq(organizations.id, directOffers.issuerOrgId))
+      .where(and(eq(directOfferRecipients.organizationId, ctx.orgId), eq(directOffers.status, 'open'), gte(directOffers.deadline, now))).limit(40) : [];
+    const card = (x: { id: string; kind: string; title: string; summary: string | null; organisation: string | null; refNo: string | null; url: string; publishedOn: string | null; closesOn: string | null;
+      sector: string | null; country: string | null; state: string | null; categories: string[]; businessTypes: string[]; goals: string[]; valueAmount: number | null; valueCurrency: string | null; source: string; foundOn: string }) => {
+      const q = qualityScore({ reliability: 'member_post', organisation: x.organisation, refNo: x.refNo, publishedOn: x.publishedOn, closesOn: x.closesOn, lastCheckedAt: now, country: x.country, summary: x.summary,
+        valueAmount: x.valueAmount, quantity: null, eligibility: null, documents: 0, contact: false });
+      return { ...x, sourceCode: 'collabiz', city: null, status: 'approved', value: bieValue(x.valueAmount, x.valueCurrency), quantity: NOT_DISCLOSED, eligibility: NOT_DISCLOSED, contact: null, aiSummary: null,
+        documents: [], quality: q.total, qualityParts: q.parts, verification: 'member_post', lastCheckedAt: now.toISOString(),
+        note: 'Posted on COLLABIZ — open it to apply or respond through the platform (lead protection and agreements apply).' };
+    };
+    const OPP_CATS: Record<string, string[]> = { project: ['collaboration'], service: ['collaboration'], rfq: ['manufacturing', 'trade'], product_supply: ['manufacturing', 'trade'], distributorship: ['franchise'] };
+    const OFFER_CATS: Record<string, string[]> = { sell_products: ['commission'], marketing: ['commission'], project_work: ['commission', 'collaboration'], manpower: ['commission'], local_presence: ['commission', 'franchise'], partnership: ['commission', 'collaboration'] };
+    const iso = (d: Date | string | null) => (d ? new Date(d).toISOString().slice(0, 10) : null);
+    return [
+      ...opps.map((o) => card({ id: o.id, kind: 'post', title: o.title, summary: o.summary, organisation: o.publisher ?? null, refNo: o.code, url: `/opportunities/${o.id}`, publishedOn: iso(o.publishedAt), closesOn: iso(o.deadline),
+        sector: o.sector, country: o.country === 'IN' ? 'IND' : o.country, state: o.region, categories: [...(OPP_CATS[o.kind] ?? ['collaboration']), ...(o.sector === 'solar' || o.sector === 'energy' ? ['energy'] : [])],
+        businessTypes: [], goals: [], valueAmount: o.estimatedValue != null ? o.estimatedValue / 100 : null, valueCurrency: o.currency, source: 'COLLABIZ marketplace', foundOn: iso(o.publishedAt) ?? iso(now)! })),
+      ...offers.map(({ o, issuer }) => card({ id: o.id, kind: 'offer', title: o.title, summary: o.summary, organisation: issuer, refNo: o.code, url: `/offers/${o.id}`, publishedOn: iso(o.createdAt), closesOn: iso(o.deadline),
+        sector: o.sector, country: 'IND', state: null, categories: OFFER_CATS[o.kind] ?? ['commission'], businessTypes: [], goals: [], valueAmount: null, valueCurrency: null, source: 'Unite offer to your company', foundOn: iso(o.createdAt)! })),
+    ];
+  }
+
   private async notifyStaff(title: string, text: string) {
     const admins = await this.db.selectDistinct({ u: memberships.userId }).from(memberships).where(and(inArray(memberships.role, ['unite_admin', 'super_admin']), eq(memberships.status, 'active')));
     if (admins.length) await this.db.insert(notifications).values(admins.map((a) => ({ userId: a.u, kind: 'announcement', title, body: text, link: '/web-feed' })));
@@ -255,10 +296,13 @@ export class WebFeedService implements OnModuleInit, OnModuleDestroy {
   }
 
   /** Member home feed: category counts, approved open items ranked by fit then quality, and agent coverage. */
-  async today(orgId: string | null | undefined, f: { category?: string; country?: string; q?: string }) {
+  async today(ctx: RequestContext | null, f: { category?: string; country?: string; q?: string }) {
     await this.ensure();
+    const orgId = ctx?.orgId;
     const prof = await this.profileFor(orgId);
-    const items = await this.published({ ...f, limit: 100, sort: 'quality' });
+    const posts = (await this.memberPosts(ctx)).filter((p) => (!f.category || p.categories.includes(f.category)) && (!f.country || p.country === f.country)
+      && (!f.q || `${p.title} ${p.summary ?? ''}`.toLowerCase().includes(f.q.toLowerCase())));
+    const items = [...await this.published({ ...f, limit: 100, sort: 'quality' }), ...posts];
     const ranked = items.map((i) => ({ ...i, match: prof ? matchOpportunity(prof, { ...i, categories: i.categories }) : null }))
       .sort((a, b) => (b.match?.score ?? 0) - (a.match?.score ?? 0) || b.quality - a.quality).slice(0, 60);
     const open = and(eq(webItems.status, 'approved'), or(isNull(webItems.closesOn), gte(webItems.closesOn, today())));
@@ -267,7 +311,7 @@ export class WebFeedService implements OnModuleInit, OnModuleDestroy {
     const [{ fresh }] = await this.db.select({ fresh: sql<number>`count(*)::int` }).from(webItems).where(and(open, gte(webItems.firstSeenAt, new Date(Date.now() - 86400_000))));
     return {
       generatedAt: new Date().toISOString(), personalised: !!prof, newToday: Number(fresh),
-      categories: BIE_CATEGORIES.map((c) => ({ ...c, count: Number(cats.find((x) => x.c === c.code)?.n ?? 0) })),
+      categories: BIE_CATEGORIES.map((c) => ({ ...c, count: Number(cats.find((x) => x.c === c.code)?.n ?? 0) + posts.filter((p) => p.categories.includes(c.code)).length })),
       countries: countries.filter((c) => c.c).map((c) => ({ code: c.c!, count: Number(c.n) })),
       items: ranked,
       agents: await this.agents(),
@@ -280,8 +324,11 @@ export class WebFeedService implements OnModuleInit, OnModuleDestroy {
     return BIE_AGENTS.map((a) => {
       const mine = srcs.filter((s) => s.agent === a.code);
       const process = a.code === 'verification' || a.code === 'matching';
-      return { code: a.code, name: a.name, job: a.job, active: process || mine.some((s) => s.enabled), sources: mine.map((s) => ({ code: s.code, name: s.name, enabled: s.enabled, lastRunAt: s.lastRunAt, lastStatus: s.lastStatus })),
-        note: process ? 'Runs on every item (source check, duplicates, quality score, member fit)' : mine.length ? null : 'No approved source yet' };
+      const member = MEMBER_FED[a.code];
+      const sources = mine.map((s) => ({ code: s.code, name: s.name, enabled: s.enabled, lastRunAt: s.lastRunAt, lastStatus: s.lastStatus }));
+      return { code: a.code, name: a.name, job: a.job, active: process || !!member || mine.some((s) => s.enabled), sources,
+        note: process ? 'Runs on every item (source check, duplicates, quality score, member fit)'
+          : member ? [member, ...sources.map((s) => s.name)].join(', ') : mine.length ? null : 'No approved source yet' };
     });
   }
 }
@@ -315,7 +362,7 @@ export class WebFeedController {
   /** COLLABIZ BIE home feed for the signed-in member: today's opportunities ranked by fit. */
   @Get('bie/today')
   today(@Ctx() ctx: RequestContext, @Query() q: Record<string, string>) {
-    return this.feed.today(ctx.orgId, { category: q.category?.replace(/[^a-z]/g, '') || undefined, country: q.country?.slice(0, 40) || undefined, q: q.q?.slice(0, 80) || undefined });
+    return this.feed.today(ctx, { category: q.category?.replace(/[^a-z]/g, '') || undefined, country: q.country?.slice(0, 40) || undefined, q: q.q?.slice(0, 80) || undefined });
   }
 
   @Post('admin/bie/digest')
@@ -373,5 +420,5 @@ export class WebFeedController {
   }
 }
 
-@Module({ controllers: [WebFeedController], providers: [WebFeedService], exports: [WebFeedService] })
+@Module({ imports: [OpportunitiesModule], controllers: [WebFeedController], providers: [WebFeedService], exports: [WebFeedService] })
 export class WebFeedModule {}
