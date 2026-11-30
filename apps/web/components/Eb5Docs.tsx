@@ -45,7 +45,7 @@ export function ApplicationSheet({ a, office }: { a: { code: string; status: str
 export function AgreementSheet({ ag }: { ag: { code: string; version: number; state: string; body: string; bodyHash: string; clientSignedName: string | null; clientSignedAt: string | null; counterSignedAt: string | null } }) {
   return (
     <article className="cz-eb5-a4" aria-label={`Agreement ${ag.code}`}>
-      <header className="cz-eb5-a4-head"><div><h1>Consultancy Agreement</h1><p style={{ margin: '4px 0 0' }}>{ag.code} · version {ag.version} · {ag.state}</p></div></header>
+      <header className="cz-eb5-a4-head"><div><img src="/brands/goeb5.png" alt="GO EB5" width={150} height={50} /><h1>Consultancy Agreement</h1><p style={{ margin: '4px 0 0' }}>{ag.code} · version {ag.version} · {ag.state}</p></div></header>
       <div className="cz-eb5-body" style={{ marginTop: 16 }}>{ag.body}</div>
       <h2>Signatures</h2>
       <p>Client: {ag.clientSignedName ? `${ag.clientSignedName} — signed electronically ${new Date(ag.clientSignedAt!).toUTCString()}` : 'not signed'}</p>
@@ -58,7 +58,7 @@ export function AgreementSheet({ ag }: { ag: { code: string; version: number; st
 export function ReceiptSheet({ inv }: { inv: { number: string; receiptNumber: string | null; description: string; amountCents: number; currency: string; status: string; verifiedAt: string | null; paymentReference: string | null; entity: string; lead: { code: string; fullName: string } } }) {
   return (
     <article className="cz-eb5-a4" aria-label={`Receipt ${inv.receiptNumber ?? inv.number}`}>
-      <header className="cz-eb5-a4-head"><div><p style={{ margin: 0, fontSize: 12, textTransform: 'uppercase', letterSpacing: '.08em', color: '#475467' }}>{inv.entity}</p><h1>{inv.status === 'verified' ? 'Payment receipt' : 'Invoice'}</h1>
+      <header className="cz-eb5-a4-head"><div><img src="/brands/goeb5.png" alt="GO EB5" width={150} height={50} /><p style={{ margin: '6px 0 0', fontSize: 12, textTransform: 'uppercase', letterSpacing: '.08em', color: '#475467' }}>{inv.entity}</p><h1>{inv.status === 'verified' ? 'Payment receipt' : 'Invoice'}</h1>
         <p style={{ margin: '4px 0 0' }}>{inv.status === 'verified' ? `Receipt ${inv.receiptNumber} for invoice ${inv.number}` : `Invoice ${inv.number}`}</p></div></header>
       <Rows rows={[['Client', `${inv.lead.fullName} (${inv.lead.code})`], ['Description', inv.description], ['Amount', `${usd(inv.amountCents)} ${inv.currency}`], ['Status', inv.status === 'verified' ? 'Payment verified by finance' : inv.status.replace('_', ' ')], ['Verified on', inv.verifiedAt ? new Date(inv.verifiedAt).toLocaleDateString('en-IN') : '—'], ['Payment reference', inv.paymentReference]]} />
       <p style={{ fontSize: 11.5, color: '#475467', marginTop: 24 }}>Consultancy fee only. EB-5 investment capital is paid under the project's offering documents and is never received by {inv.entity} or COLLABIZ.</p>

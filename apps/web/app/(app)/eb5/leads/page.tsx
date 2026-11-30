@@ -17,7 +17,7 @@ export default function Eb5Leads() {
   const rows = (r.data ?? []).filter((l) => !l.duplicate);
   return (
     <Screen page={{ key: 'eb5-leads', title: 'GO EB5 leads', access: 'authenticated' }} eyebrow="GO EB5" description="Protected introductions and the consultancy pipeline. Signature and payment stages move only when the record exists."
-      actions={has('bd_partner', 'referral_consultant', 'business_manager', 'citrus_admin') ? <ButtonLink href="/eb5/leads/new" variant="accent">New lead</ButtonLink> : undefined}>
+      actions={<>{has('super_admin', 'citrus_admin', 'business_manager', 'immigration_consultant') && <ButtonLink href="/eb5/leads/import" variant="secondary">Import CSV</ButtonLink>}{has('bd_partner', 'referral_consultant', 'business_manager', 'citrus_admin') && <ButtonLink href="/eb5/leads/new" variant="accent">New lead</ButtonLink>}</>}>
       <div className="cz-ugp-filters" role="group" aria-label="Lead filters">
         <label className="cz-mini-field" style={{ flex: 1, minWidth: 220 }}>Search<input aria-label="Search leads" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Name or reference" /></label>
         {staff && <Segmented label="View" value={view} onChange={setView} options={[{ value: 'board', label: 'Pipeline' }, { value: 'list', label: 'List' }]} />}

@@ -22,6 +22,7 @@ export default function Eb5Dashboard() {
     <Screen page={{ key: 'eb5', title: 'GO EB5 · Consultancy operations', access: 'authenticated' }} eyebrow="GO EB5 · CITRUS360 LLC"
       description="EB-5 consultancy, partner referrals and client management. Every figure comes from records on COLLABIZ."
       actions={<>{has('lead.introduce', 'bd_partner', 'referral_consultant', 'business_manager', 'citrus_admin') && <ButtonLink href="/eb5/leads/new" variant="accent">New lead</ButtonLink>}{has('client') && <ButtonLink href="/eb5/portal" variant="secondary">My EB-5 portal</ButtonLink>}</>}>
+      <div className="cz-eb5-brand"><img src="/brands/goeb5.png" alt="GO EB5 — U.S. Investor Visa Program" width={210} height={70} /><p>EB-5 consultancy operations for <strong>CITRUS360 LLC</strong>, coordinated on COLLABIZ. Not a law firm; nothing is promised.</p></div>
       <MfaHint me={me} />
       {q.error ? <ApiErrorView error={q.error} onRetry={q.reload} /> : !d ? <LoadingState /> : <>
         <Grid cols={4}>

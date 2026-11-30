@@ -5,6 +5,7 @@
  * provenance, evidence-gated projects and compliance-only compensation.
  */
 import type { INestApplication } from '@nestjs/common';
+import { Pool } from 'pg';
 import { api, auth, bootApp, login, loginAll, resetDatabase, seed } from './helpers';
 
 const PNG = Buffer.from('89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000d4944415478da63f8ffff3f0005fe02fea7d6a3c50000000049454e44ae426082', 'hex');
@@ -176,6 +177,8 @@ describe('GO EB5', () => {
     await api(app).post('/v1/eb5/public/enquiries').send({ ...enq, website: 'spam.example' }).expect(400);
     await api(app).post('/v1/eb5/public/enquiries').send({ ...enq, consent: false }).expect(400);
     expect((await api(app).post('/v1/eb5/public/enquiries').send(enq).expect(201)).body.reference).toMatch(/^EB5L-/);
+    expect((await api(app).post('/v1/eb5/public/enquiries').send({ kind: 'brochure', fullName: 'Brochure Reader', email: 'brochure.reader@example.com', country: 'Kenya', consent: true }).expect(201)).body.reference).toMatch(/^EB5L-/);
+    await api(app).post('/v1/eb5/public/enquiries').send({ ...enq, kind: 'newsletter' }).expect(400);
     const form = { fullName: 'Lakshmi Iyer', personal: { dateOfBirth: '1979-02-02', nationality: 'Indian', countryOfResidence: 'India', cityState: 'Chennai, Tamil Nadu', residentialAddress: '4 Boat Club Road, Chennai', mobile: '+91 94444 11111', email: 'lakshmi.iyer@example.com' },
       professional: { occupation: 'Doctor' }, family: { maritalStatus: 'Married', numberOfChildren: 1 }, purpose: { objectives: ['Family relocation'] },
       readiness: { budgetBand: '$1,050,000 and above', timeline: 'Within 12 months', sourceOfFunds: ['Personal savings', 'Property sale'] },
@@ -191,6 +194,40 @@ describe('GO EB5', () => {
     await api(app).post('/v1/auth/invitations/accept').send({ token: r.devInviteToken, password: 'Collabiz#2026y' }).expect(200);
     const lk = await login(app, 'lakshmi.iyer@example.com', { password: 'Collabiz#2026y' });
     expect((await get('/eb5/portal', lk).expect(200)).body.application.code).toBe(r.reference);
+  });
+
+  it('team inbox: every new enquiry and application notifies info@goeb5.com without contact or financial details', async () => {
+    const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+    try {
+      const rows = (await pool.query("select subject, body from outbox_messages where recipient = 'info@goeb5.com' order by created_at")).rows as { subject: string; body: string }[];
+      const subjects = rows.map((r) => r.subject);
+      expect(subjects.some((x) => /^\[GO EB5\] New enquiry EB5L-/.test(x))).toBe(true);
+      expect(subjects.some((x) => /^\[GO EB5\] New online application EB5A-/.test(x))).toBe(true);
+      expect(subjects.some((x) => /^\[GO EB5\] Online application from an existing prospect/.test(x))).toBe(true);
+      expect(subjects.some((x) => /^\[GO EB5\] New partner application/.test(x))).toBe(true);
+      expect(subjects.filter((x) => /Lakshmi|application EB5A/.test(x)).length).toBe(1); // one notice per application, not one per lead + application
+      const all = rows.map((r) => r.body).join('\n');
+      for (const secret of ['visitor.web@example.com', '90909', 'lakshmi.iyer@example.com', '94444', 'Boat Club', 'Property sale', '1,050,000']) expect(all).not.toContain(secret);
+      expect(all).toMatch(/\/eb5\/(leads|applications)\//);
+    } finally { await pool.end(); }
+  });
+
+  it('CSV import: staff only, consent per row, duplicates become ownership claims, one inbox summary', async () => {
+    const csv = 'Full name,Country,City,Email,Phone,Readiness,Consent\nImran Sheikh,India,Pune,imran.import@example.com,,Exploring,yes\nNo Consent,India,,nc@example.com,,,no\nRohan K,India,,rohan.kapoor@example.com,,,yes';
+    await post('/eb5/leads/import', t.ravi, { csv }).expect(403); // partners cannot bulk-import
+    await post('/eb5/leads/import', s.manager, { csv: 'name,email\nA,a@b.co' }).expect(400);
+    const dry = (await post('/eb5/leads/import', s.manager, { csv, dryRun: true }).expect(200)).body;
+    expect(dry).toMatchObject({ dryRun: true, valid: 2 }); expect(dry.errors).toHaveLength(1);
+    const r = (await post('/eb5/leads/import', s.manager, { csv }).expect(200)).body;
+    expect(r.created.map((x: any) => x.row)).toEqual([2]); expect(r.duplicates.map((x: any) => x.row)).toEqual([4]); expect(r.errors[0].row).toBe(3);
+    const lead = (await get(`/eb5/leads/${r.created[0].id}`, s.manager).expect(200)).body;
+    expect(lead).toMatchObject({ source: 'import', city: 'Pune', contact: { email: 'imran.import@example.com' } });
+    const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+    try {
+      const n = (await pool.query("select count(*)::int n from outbox_messages where recipient = 'info@goeb5.com' and subject like '[GO EB5] CSV import:%'")).rows[0].n;
+      const perRow = (await pool.query("select count(*)::int n from outbox_messages where recipient = 'info@goeb5.com' and body like '%Imran Sheikh%'")).rows[0].n;
+      expect(n).toBe(1); expect(perRow).toBe(0);
+    } finally { await pool.end(); }
   });
 
   it('settings: changing the contracting entity withdraws the template approval', async () => {

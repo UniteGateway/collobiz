@@ -45,7 +45,7 @@ export class Eb5CoreController {
     const legal = { ...s.legal, ...(changed ? { feesApproved: false } : {}), ...(termsChanged ? { agreementTemplateApproved: false } : {}) };
     const values = { ...s, ...b, legal };
     await this.db.insert(eb5Settings).values({ id: 1, values, updatedBy: ctx.userId }).onConflictDoUpdate({ target: eb5Settings.id, set: { values, updatedBy: ctx.userId, updatedAt: new Date() } });
-    await this.audit.record(ctx, { action: 'eb5.settings_changed', objectType: 'eb5_settings', objectId: '1', before: { fee: s.consultancyFeeUsd, pct: s.commencementPct }, after: { fee: b.consultancyFeeUsd, pct: b.commencementPct, entity: b.consultancyEntity, feeApprovalWithdrawn: changed, templateApprovalWithdrawn: termsChanged } });
+    await this.audit.record(ctx, { action: 'eb5.settings_changed', objectType: 'eb5_settings', objectId: '1', before: { fee: s.consultancyFeeUsd, pct: s.commencementPct }, after: { fee: b.consultancyFeeUsd, pct: b.commencementPct, entity: b.consultancyEntity, inboxChanged: b.notifyEmail !== undefined && b.notifyEmail !== s.notifyEmail, feeApprovalWithdrawn: changed, templateApprovalWithdrawn: termsChanged } });
     return this.getSettings(ctx);
   }
 

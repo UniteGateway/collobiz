@@ -6,17 +6,17 @@ import { Badge, MfaHint, day, useEb5, usd } from '@/components/Eb5';
 import { api } from '@/lib/api';
 import { useMutation, useQuery } from '@/lib/hooks';
 
-interface S { brand: string; consultancyEntity: string; entityJurisdiction: string; consultantAddress: string; consultantEmail: string; governingLaw: string; disputeForum: string; summaryBusinessDays: number; indicativeInvestmentUsd: number; consultancyFeeUsd: number; commencementPct: number; schedule: { total: number; commencement: number; balance: number };
+interface S { brand: string; consultancyEntity: string; entityJurisdiction: string; consultantAddress: string; consultantEmail: string; notifyEmail?: string; governingLaw: string; disputeForum: string; summaryBusinessDays: number; indicativeInvestmentUsd: number; consultancyFeeUsd: number; commencementPct: number; schedule: { total: number; commencement: number; balance: number };
   gates: { key: string; label: string; approved: boolean; approval: { by: string; ref: string; at: string } | null }[] }
 
 /** Fee configuration (proposed terms) and the legal approvals that switch agreements, invoices and compensation on. */
 export default function Eb5Settings() {
   const { me, has } = useEb5();
   const q = useQuery<S>('/eb5/settings');
-  const [f, setF] = useState({ indicativeInvestmentUsd: '', consultancyFeeUsd: '', commencementPct: '', consultancyEntity: '', entityJurisdiction: '', consultantAddress: '', consultantEmail: '', governingLaw: '', disputeForum: '', summaryBusinessDays: '' });
+  const [f, setF] = useState({ indicativeInvestmentUsd: '', consultancyFeeUsd: '', commencementPct: '', consultancyEntity: '', entityJurisdiction: '', consultantAddress: '', consultantEmail: '', notifyEmail: '', governingLaw: '', disputeForum: '', summaryBusinessDays: '' });
   const [refs, setRefs] = useState<Record<string, string>>({});
   useEffect(() => { if (q.data) setF({ indicativeInvestmentUsd: String(q.data.indicativeInvestmentUsd), consultancyFeeUsd: String(q.data.consultancyFeeUsd), commencementPct: String(q.data.commencementPct),
-    consultancyEntity: q.data.consultancyEntity, entityJurisdiction: q.data.entityJurisdiction, consultantAddress: q.data.consultantAddress ?? '', consultantEmail: q.data.consultantEmail ?? '', governingLaw: q.data.governingLaw ?? '', disputeForum: q.data.disputeForum ?? '', summaryBusinessDays: String(q.data.summaryBusinessDays ?? 0) }); }, [q.data]);
+    consultancyEntity: q.data.consultancyEntity, entityJurisdiction: q.data.entityJurisdiction, consultantAddress: q.data.consultantAddress ?? '', consultantEmail: q.data.consultantEmail ?? '', notifyEmail: q.data.notifyEmail ?? '', governingLaw: q.data.governingLaw ?? '', disputeForum: q.data.disputeForum ?? '', summaryBusinessDays: String(q.data.summaryBusinessDays ?? 0) }); }, [q.data]);
   const save = useMutation(async () => { const r = await api.put<S>('/eb5/settings', { ...f, indicativeInvestmentUsd: Number(f.indicativeInvestmentUsd), consultancyFeeUsd: Number(f.consultancyFeeUsd), commencementPct: Number(f.commencementPct), summaryBusinessDays: Number(f.summaryBusinessDays || 0) }); q.setData(r); return r; });
   const gate = useMutation(async (key: string, approved: boolean) => { const r = await api.post<S>(`/eb5/settings/gates/${key}`, { approved, reference: refs[key] ?? '' }); q.setData(r); setRefs({ ...refs, [key]: '' }); return r; });
   const s = q.data;
@@ -35,6 +35,7 @@ export default function Eb5Settings() {
               <TextInput label="Entity jurisdiction" value={f.entityJurisdiction} onChange={(e) => setF({ ...f, entityJurisdiction: e.target.value })} disabled={!canConfigure} />
               <TextInput label="Consultant legal / business address" value={f.consultantAddress} onChange={(e) => setF({ ...f, consultantAddress: e.target.value })} disabled={!canConfigure} />
               <TextInput label="Consultant official email" value={f.consultantEmail} onChange={(e) => setF({ ...f, consultantEmail: e.target.value })} disabled={!canConfigure} error={save.fieldErrors.consultantEmail} />
+              <TextInput label="Team inbox for new enquiries" type="email" value={f.notifyEmail} onChange={(e) => setF({ ...f, notifyEmail: e.target.value })} disabled={!canConfigure} error={save.fieldErrors.notifyEmail} hint="Gets a short notice (reference, name, country, CRM link) for every new enquiry, application and partner application. Contact and financial details stay in the CRM. Leave empty to stop." />
               <TextInput label="Governing law (after counsel confirms)" value={f.governingLaw} onChange={(e) => setF({ ...f, governingLaw: e.target.value })} disabled={!canConfigure} />
               <TextInput label="Dispute forum / venue (after counsel confirms)" value={f.disputeForum} onChange={(e) => setF({ ...f, disputeForum: e.target.value })} disabled={!canConfigure} />
               <TextInput label="Preliminary summary within (business days)" inputMode="numeric" value={f.summaryBusinessDays} onChange={(e) => setF({ ...f, summaryBusinessDays: e.target.value.replace(/\D/g, '') })} disabled={!canConfigure} />

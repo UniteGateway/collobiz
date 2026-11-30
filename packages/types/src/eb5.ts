@@ -51,6 +51,9 @@ export const EB5_DEFAULT_SETTINGS = {
   brand: 'GO EB5', consultancyEntity: 'CITRUS360 LLC', entityJurisdiction: 'USA',
   /** Blanks in the legal draft — completed only after counsel confirms them. */
   consultantAddress: '', consultantEmail: '', governingLaw: '', disputeForum: '', summaryBusinessDays: 0,
+  /** Team inbox that receives a short notice of every new website enquiry, application, lead and partner application.
+   *  The notice carries a reference, name, country and a CRM link only — never contact details, financials or documents. */
+  notifyEmail: 'info@goeb5.com',
   indicativeInvestmentUsd: 800_000, consultancyFeeUsd: 200_000, commencementPct: 10,
   legal: {
     feesApproved: false, agreementTemplateApproved: false, invoicingApproved: false, compensationApproved: false,
@@ -76,6 +79,7 @@ export const usd = (cents: number) => `$${(cents / 100).toLocaleString('en-US', 
 export const Eb5SettingsSchema = z.object({
   consultancyEntity: z.string().trim().min(3).max(120), entityJurisdiction: z.string().trim().min(2).max(60),
   consultantAddress: z.string().trim().max(300), consultantEmail: z.union([z.literal(''), z.string().trim().email()]),
+  notifyEmail: z.union([z.literal(''), z.string().trim().toLowerCase().email('Enter a valid team inbox address')]).optional(),
   governingLaw: z.string().trim().max(120), disputeForum: z.string().trim().max(160), summaryBusinessDays: z.number().int().min(0).max(120),
   indicativeInvestmentUsd: z.number().int().positive().max(10_000_000),
   consultancyFeeUsd: z.number().int().positive().max(5_000_000),
@@ -114,6 +118,35 @@ export const Eb5LeadSchema = z.object({
 /** Normalised identifiers for duplicate checks (hashed before storage). */
 export const normEmail = (e?: string | null) => (e ? e.trim().toLowerCase() : null);
 export const normPhone = (p?: string | null) => (p ? p.replace(/\D/g, '').slice(-10) : null);
+
+/** CSV lead import (staff). One row per prospect; consent must be recorded as yes for each row. */
+export const EB5_IMPORT_COLUMNS = ['fullName', 'country', 'city', 'email', 'phone', 'familyMembers', 'readiness', 'timeline', 'contactPreference', 'notes', 'consent'] as const;
+export const EB5_IMPORT_MAX_ROWS = 500;
+const pick = <T extends readonly string[]>(list: T, v: string, fallback: T[number]): T[number] => list.find((x) => x.toLowerCase() === v.trim().toLowerCase()) ?? (v.trim() ? (v as T[number]) : fallback);
+/** Turns CSV rows (first row = header, any column order, case-insensitive) into lead candidates or per-row errors. */
+export function eb5ImportRows(rows: string[][]) {
+  const [head, ...body] = rows.filter((r) => r.some((c) => c.trim()));
+  if (!head) return { ok: [] as { row: number; lead: z.infer<typeof Eb5LeadSchema> }[], errors: [{ row: 1, message: 'The file is empty' }], missing: [...EB5_IMPORT_COLUMNS] as string[] };
+  const idx = Object.fromEntries(EB5_IMPORT_COLUMNS.map((c) => [c, head.findIndex((h) => h.trim().toLowerCase().replace(/[\s_-]/g, '') === c.toLowerCase())]));
+  const missing = (['fullName', 'country', 'consent'] as const).filter((c) => idx[c] < 0) as string[];
+  const ok: { row: number; lead: z.infer<typeof Eb5LeadSchema> }[] = []; const errors: { row: number; message: string }[] = [];
+  if (missing.length) return { ok, errors: [{ row: 1, message: `Missing column${missing.length > 1 ? 's' : ''}: ${missing.join(', ')}` }], missing };
+  if (body.length > EB5_IMPORT_MAX_ROWS) return { ok, errors: [{ row: 1, message: `Import at most ${EB5_IMPORT_MAX_ROWS} rows at a time` }], missing };
+  body.forEach((r, i) => {
+    const g = (c: (typeof EB5_IMPORT_COLUMNS)[number]) => (idx[c] >= 0 ? (r[idx[c]] ?? '').trim() : '');
+    const email = g('email'); const phone = g('phone');
+    const candidate = {
+      fullName: g('fullName'), country: g('country'), city: g('city') || undefined, email: email || undefined, phone: phone || undefined, familyMembers: g('familyMembers') || undefined,
+      readiness: pick(EB5_READINESS, g('readiness'), 'Not sure'), timeline: pick(EB5_TIMELINES, g('timeline'), '6–12 months'),
+      contactPreference: pick(EB5_CONTACT, g('contactPreference'), phone ? 'Phone' : 'Email'), notes: g('notes') || undefined,
+      consent: /^(y|yes|true|1)$/i.test(g('consent')) ? true : undefined,
+    };
+    const p = Eb5LeadSchema.safeParse(candidate);
+    if (p.success) ok.push({ row: i + 2, lead: p.data });
+    else errors.push({ row: i + 2, message: p.error.issues.map((x) => `${x.path.join('.') || 'row'}: ${x.message}`).join('; ') });
+  });
+  return { ok, errors, missing };
+}
 
 // ============================================================================ preliminary application
 export const SOURCE_OF_FUNDS = ['Business income', 'Personal savings', 'Property sale', 'Investment proceeds', 'Gift / inheritance', 'Borrowed funds', 'Other'] as const;
@@ -158,7 +191,7 @@ export const Eb5ApplicationDraftSchema = z.record(z.string(), z.unknown());
 export const Eb5PublicApplicationSchema = Eb5ApplicationSchema.extend({ website: z.string().max(0).optional() });
 /** Public consultation booking / early-access interest from the GO EB5 micro site. `website` is a honeypot and must stay empty. */
 export const Eb5PublicEnquirySchema = z.object({
-  kind: z.enum(['consultation', 'portal_interest']), fullName: z.string().trim().min(3).max(120), email: z.string().trim().toLowerCase().email(),
+  kind: z.enum(['consultation', 'portal_interest', 'brochure', 'project_updates']), fullName: z.string().trim().min(3).max(120), email: z.string().trim().toLowerCase().email(),
   phone: z.string().trim().min(7).max(20).optional(), country: z.string().trim().min(2).max(60), interest: opt(80), readiness: opt(60), timeline: opt(60), family: opt(80),
   currentlyInUs: opt(60), language: opt(30), preferredDate: opt(40), message: opt(1000), consent: z.literal(true, { message: 'Consent to be contacted is required' }), website: z.string().max(0).optional(),
 });

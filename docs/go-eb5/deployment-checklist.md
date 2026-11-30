@@ -17,6 +17,8 @@ Nothing has been deployed. Do not deploy without explicit authorisation.
 - [ ] Storage: the local driver writes encrypted files with mode 600. S3 needs credentials (blocker B-03); if S3 is used, also turn on bucket encryption.
 - [ ] Malware scanning: the local hook only rejects the EICAR test file. Connect ClamAV or a vendor scanner for production.
 - [ ] Email delivery: invitations and notifications go to the outbox. Set `MAIL_DRIVER=smtp` and `SMTP_URL` to deliver them. SMS has no provider (blocker B-04).
+- [ ] Confirm the team inbox in **GO EB5 → Settings** (default `info@goeb5.com`) and that the mailbox exists. Send a test enquiry and check it arrives.
+- [ ] Microsite: set `window.GOEB5_API` in the microsite's `assets/site.js`, and add the microsite origin to `CORS_ORIGINS`.
 - [ ] Create the staff accounts and grant roles in **GO EB5 → Settings → Staff roles**. Each person must turn on two-step sign-in before the role works.
 - [ ] Do **not** run the demo seed in production. It switches the `go_eb5` flag on and creates demo users, a demo partner, demo leads and the proposed Texas project.
 - [ ] Switch the flag on in production only when the legal checklist above is complete:

@@ -27,7 +27,7 @@ Public endpoints (no sign-in; rate-limited):
 | Endpoint | Use | Limit |
 |---|---|---|
 | `GET /api/v1/eb5/public/info` | Brand, contracting entity, whether terms are approved | — |
-| `POST /api/v1/eb5/public/enquiries` | Consultation booking (`kind: "consultation"`) or portal early access (`kind: "portal_interest"`) | 5 per minute per IP |
+| `POST /api/v1/eb5/public/enquiries` | Consultation booking (`kind: "consultation"`), portal early access (`"portal_interest"`), brochure request (`"brochure"`) or project updates (`"project_updates"`) | 5 per minute per IP |
 | `POST /api/v1/eb5/public/applications` | Full preliminary application (same body as the hosted form) | 3 per minute per IP |
 
 The enquiry body is validated by `Eb5PublicEnquirySchema` in `packages/types/src/eb5.ts`:
@@ -59,6 +59,14 @@ Responses:
 - Add the microsite origin to the API's `CORS_ORIGINS`, for example `CORS_ORIGINS=https://<collabiz-web-host>,https://eb5new.vercel.app`. This is only needed for Option 2.
 - Turn on the `go_eb5` feature flag in the admin console.
 - Before the microsite says that consultations or agreements are offered, record counsel's approvals in GO EB5 → Settings.
+
+### The GO EB5 microsite is now wired for Option 2
+
+The microsite repository (`UniteGateway/eb5`) sends every form to these endpoints once `window.GOEB5_API` at the top of `assets/site.js` is set to the API address (for example `https://<collabiz-web-host>/api/v1`). Until then the forms are checked but nothing is sent, and visitors are asked to email info@goeb5.com.
+
+- `apply.html` is the same Preliminary Consultancy Application (sections A–J), with the same field names as `Eb5PublicApplicationSchema`. It asks for no passport numbers or documents.
+- The consultation, brochure, project-update and portal forms post to `/eb5/public/enquiries`.
+- Each one creates a protected lead and a notice to the team inbox (info@goeb5.com).
 
 ## Content points to resolve before launch
 

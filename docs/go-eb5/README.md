@@ -90,13 +90,13 @@ The client reports their transfer reference. Finance then confirms cleared funds
 - **Projects:** each project is recorded as *proposed*. Five claims must each have evidence submitted and then verified by a different compliance officer before a project can be marked "offering": TEA, business plan, economic report, I-956F and offering documents. The **Texas Solar + BESS** project is seeded as PROPOSED ONLY.
 - **Wording:** the shared rule `EB5_FORBIDDEN_CLAIMS` flags promises of visas, approvals or returns. Every client-facing screen shows the "not a law firm, nothing promised" notice.
 
-## Screens (34)
+## Screens (35)
 
 | Area | Screens |
 |---|---|
 | Dashboard and configuration | `/eb5`, `/eb5/settings`, `/eb5/roles` |
 | Partners | `/eb5/partners`, `/eb5/partners/apply`, `/eb5/partners/[id]`, `/eb5/partner` |
-| Leads | `/eb5/leads`, `/eb5/leads/new`, `/eb5/leads/[id]`, public `/go-eb5/[token]`, `/eb5/disputes` |
+| Leads | `/eb5/leads`, `/eb5/leads/new`, `/eb5/leads/import`, `/eb5/leads/[id]`, public `/go-eb5/[token]`, `/eb5/disputes` |
 | Applications | `/eb5/apply`, `/eb5/applications`, `/eb5/applications/[id]`, `/eb5/applications/[id]/print` |
 | Agreements | `/eb5/agreements`, `/eb5/agreements/[id]`, `/eb5/agreements/[id]/print` |
 | Invoices | `/eb5/invoices`, `/eb5/invoices/[id]`, `/eb5/invoices/[id]/receipt` |
@@ -127,3 +127,17 @@ See also: [permission-matrix.md](permission-matrix.md) · [deployment-checklist.
 - The agreement body follows the **Consultancy Engagement Agreement legal draft** (sections 1–13 and Schedules A–C). While the template is not approved it carries a "LEGAL DRAFT — NOT FOR EXECUTION" banner.
 - These fields in Settings fill the draft's blanks: entity, jurisdiction, address, email, governing law, dispute forum and summary days. Changing any of them withdraws the template approval.
 - Microsite hook-up: see [microsite-integration.md](microsite-integration.md).
+
+## Team inbox, CSV import and branding (update, 30 Nov 2026)
+
+- **Team inbox — info@goeb5.com.** Every new enquiry, website application, partner introduction, ownership claim, partner application and CSV import sends a short email to the team inbox set in **GO EB5 → Settings → Team inbox for new enquiries** (default `info@goeb5.com`; leave empty to stop).
+  - The email carries the reference, name, country, readiness, source and a CRM link that needs sign-in. It never carries email addresses, phone numbers, addresses, financial details or documents.
+  - A website application sends one notice (not one for the lead and another for the application). A CSV import sends one summary.
+  - Emails go through the existing `MailService` outbox. They are delivered only when `MAIL_DRIVER=smtp` and `SMTP_URL` are set. A failure never blocks the enquiry.
+- **CSV lead import** at `/eb5/leads/import` (`POST /v1/eb5/leads/import`, permission `lead.manage`).
+  - Check first (`dryRun`); nothing is saved until you import.
+  - Up to 500 rows. Columns can be in any order. Every row needs `consent` = yes and an email or phone.
+  - Rows go through the same protected-lead path as manual leads (source `import`), so duplicates become ownership claims for compliance.
+  - Rules: `eb5ImportRows` in `packages/types/src/eb5.ts`.
+- **Public enquiry kinds** now include `brochure` and `project_updates`, so the lead notes say what the visitor asked for.
+- **GO EB5 logo** on the dashboard, and on the A4 agreement and invoice/receipt pages (the application already had it).

@@ -7,7 +7,7 @@ import { BadRequestException, Body, ConflictException, Controller, ForbiddenExce
 import { ApiTags } from '@nestjs/swagger';
 import { and, desc, eq, isNull, or, sql } from 'drizzle-orm';
 import { z } from 'zod';
-import { EB5_LEAD_STAGES, EB5_SYSTEM_STAGES, Eb5LeadSchema, Eb5PublicApplicationSchema, Eb5PublicEnquirySchema, eb5Can, normEmail, normPhone } from '@collabiz/types';
+import { EB5_IMPORT_MAX_ROWS, EB5_LEAD_STAGES, EB5_SYSTEM_STAGES, Eb5LeadSchema, eb5ImportRows, parseCsv, Eb5PublicApplicationSchema, Eb5PublicEnquirySchema, eb5Can, normEmail, normPhone } from '@collabiz/types';
 import { Throttle } from '@nestjs/throttler';
 import { InjectDb, type Db } from '../../db/client';
 import { eb5Applications, eb5Leads, eb5Partners, organizations, otpCodes, users } from '../../db/schema';
@@ -45,6 +45,7 @@ export class Eb5LeadsController {
     if (!p) throw new ConflictException('Your business has already applied');
     await this.audit.record(ctx, { action: 'eb5.partner_applied', objectType: 'eb5_partner', objectId: p.id, after: { kind: b.kind, role: b.role, jurisdiction: b.jurisdiction } });
     await this.a.notifyUsers(await this.a.staffUsers(['compliance']), 'GO EB5 partner application', `${ctx.memberships.find((m) => m.organizationId === ctx.orgId)?.orgName} applied as a ${b.role === 'bd_partner' ? 'business development partner' : 'referral consultant'}.`, `/eb5/partners/${p.id}`);
+    await this.a.inbox('New partner application', [`Business: ${ctx.memberships.find((m) => m.organizationId === ctx.orgId)?.orgName ?? '—'}`, `Applying as: ${b.role === 'bd_partner' ? 'Business development partner' : 'Referral consultant'} (${b.kind.replace(/_/g, ' ')})`, `Jurisdiction: ${b.jurisdiction}`, 'Compliance review is required before any introduction is accepted.'], `/eb5/partners/${p.id}`);
     return { id: p.id, status: p.complianceStatus };
   }
 
@@ -124,7 +125,7 @@ export class Eb5LeadsController {
   @HttpCode(201)
   async publicEnquiry(@Body(body(Eb5PublicEnquirySchema)) b: z.infer<typeof Eb5PublicEnquirySchema>) {
     if (!(await this.a.enabled())) throw new NotFoundException('Not found');
-    const notes = [b.kind === 'consultation' ? 'Consultation requested on the GO EB5 website' : 'Registered interest in the investor portal',
+    const notes = [({ consultation: 'Consultation requested on the GO EB5 website', portal_interest: 'Registered interest in the investor portal', brochure: 'Brochure requested on the GO EB5 website', project_updates: 'Asked for project updates on the GO EB5 website' } as const)[b.kind],
       b.interest && `Interest: ${b.interest}`, b.family && `Family: ${b.family}`, b.currentlyInUs && `In the US: ${b.currentlyInUs}`, b.language && `Language: ${b.language}`,
       b.preferredDate && `Preferred date: ${b.preferredDate}`, b.message].filter(Boolean).join(' · ');
     const readiness = /now/i.test(b.readiness ?? '') ? 'Funds ready' : /6/.test(b.readiness ?? '') ? 'Funds identified' : 'Exploring';
@@ -143,8 +144,11 @@ export class Eb5LeadsController {
     const timeline = ({ Immediate: 'Within 3 months', 'Within 3 months': 'Within 3 months', 'Within 6 months': '3–6 months', 'Within 12 months': '6–12 months', 'Exploring opportunities': 'Over 12 months' } as Record<string, string>)[b.readiness.timeline];
     const readiness = b.readiness.budgetBand === 'Require financial planning' ? 'Not sure' : b.readiness.budgetBand === 'Below $800,000' ? 'Exploring' : 'Funds identified';
     const r = await this.register(null, null, { fullName: b.fullName, country: b.personal.countryOfResidence, city: b.personal.cityState, email: b.personal.email, phone: b.personal.mobile,
-      familyMembers: b.family.familyMembersProposed, readiness, timeline, contactPreference: b.preferences.meetingMode === 'Video call' ? 'Video call' : 'Phone', consent: true, notes: b.preferences.referralSource ? `Referral: ${b.preferences.referralSource}` : undefined } as never, 'website');
-    if (r.duplicate) return { received: true, reference: null, message: 'Thank you — we already have your details on file. Your GO EB5 manager will contact you; no new application was created.' };
+      familyMembers: b.family.familyMembersProposed, readiness, timeline, contactPreference: b.preferences.meetingMode === 'Video call' ? 'Video call' : 'Phone', consent: true, notes: b.preferences.referralSource ? `Referral: ${b.preferences.referralSource}` : undefined } as never, 'website', false);
+    if (r.duplicate) {
+      await this.a.inbox(`Online application from an existing prospect (${r.code})`, [`Name: ${b.fullName}`, `Country: ${b.personal.countryOfResidence}`, 'Matches an existing lead; no new application was created. Compliance decides ownership.'], '/eb5/disputes');
+      return { received: true, reference: null, message: 'Thank you — we already have your details on file. Your GO EB5 manager will contact you; no new application was created.' };
+    }
     const email = b.personal.email.toLowerCase();
     let [u] = await this.db.select().from(users).where(sql`lower(${users.email}) = ${email}`).limit(1);
     let token: string | undefined;
@@ -158,12 +162,13 @@ export class Eb5LeadsController {
     const [ap] = await this.db.insert(eb5Applications).values({ code, leadId: r.id, clientUserId: u.id, status: 'submitted', dataEnc: encryptField(JSON.stringify(data)), signedName: b.signature, submittedAt: new Date() }).returning();
     await this.audit.record(null, { action: 'eb5.application_submitted', objectType: 'eb5_application', objectId: ap.id, after: { source: 'website' } });
     await this.mail.send('email', email, 'Your GO EB5 application', token ? `We received application ${code}. Set your password to follow it in your GO EB5 portal: ${config().WEB_BASE_URL}/invite?token=${token}` : `We received application ${code}. Sign in to COLLABIZ to follow it: ${config().WEB_BASE_URL}/eb5/portal`);
+    await this.a.inbox(`New online application ${code}`, [`Name: ${b.fullName}`, `Country of residence: ${b.personal.countryOfResidence}`, `Lead: ${r.code}`, `Preferred meeting: ${b.preferences.meetingMode}`, 'Source: GO EB5 website'], `/eb5/applications/${ap.id}`);
     await this.a.notifyUsers([r.assignedManagerId], `GO EB5 online application ${code}`, `${b.fullName} · ${b.personal.countryOfResidence}`, `/eb5/applications/${ap.id}`);
     return { received: true, reference: code, message: 'Thank you. Your preliminary application has been received. We have emailed you a link to your GO EB5 portal. This is not a USCIS petition or an investment agreement.', ...(token && (config().DEV_EXPOSE_OTP || config().NODE_ENV === 'test') ? { devInviteToken: token } : {}) };
   }
 
   // ------------------------------------------------------------------ leads
-  private async register(ctx: RequestContext | null, partner: typeof eb5Partners.$inferSelect | null, b: z.infer<typeof Eb5LeadSchema>, source: string) {
+  private async register(ctx: RequestContext | null, partner: typeof eb5Partners.$inferSelect | null, b: z.infer<typeof Eb5LeadSchema>, source: string, inbox = true) {
     const eh = hashId(normEmail(b.email)); const ph = hashId(normPhone(b.phone));
     const [dup] = await this.db.select().from(eb5Leads).where(and(isNull(eb5Leads.duplicateOf), or(eh ? eq(eb5Leads.emailHash, eh) : sql`false`, ph ? eq(eb5Leads.phoneHash, ph) : sql`false`))).limit(1);
     const code = await this.a.code(eb5Leads, 'EB5L');
@@ -180,6 +185,10 @@ export class Eb5LeadsController {
     await this.audit.record(ctx, { action: dup ? 'eb5.lead_duplicate_claim' : 'eb5.lead_registered', objectType: 'eb5_lead', objectId: l.id, after: { code, source, partner: partner?.id ?? null, duplicateOf: dup?.id ?? null } });
     if (dup) await this.a.notifyUsers(await this.a.staffUsers(['compliance']), 'GO EB5 lead ownership claim', `${code} matches an existing prospect. Decide ownership in Compliance.`, '/eb5/compliance');
     else await this.a.notifyUsers(managers, `New GO EB5 lead ${code}`, `${b.fullName} · ${b.country} · ${b.readiness}`, `/eb5/leads/${l.id}`);
+    if (inbox) {
+      const via = ({ website: 'GO EB5 website', partner: 'Approved partner introduction', partner_link: 'Partner referral link', direct: 'Added by staff', import: 'CSV import' } as Record<string, string>)[source] ?? source;
+      await this.a.inbox(dup ? `Possible duplicate enquiry (${code})` : `New enquiry ${code}`, [`Name: ${b.fullName}`, `Country: ${b.country}${b.city ? ` · ${b.city}` : ''}`, `Readiness: ${b.readiness} · Timeline: ${b.timeline}`, `Preferred contact: ${b.contactPreference}`, `Source: ${via}`, dup && 'Matches an existing lead — compliance decides ownership.'], dup ? '/eb5/disputes' : `/eb5/leads/${l.id}`);
+    }
     return { ...l, duplicate: !!dup };
   }
 
@@ -191,6 +200,25 @@ export class Eb5LeadsController {
     const r = await this.register(ctx, partner, b, partner ? 'partner' : 'direct');
     if (r.duplicate) return { id: r.id, code: r.code, duplicate: true, message: 'This prospect is already registered with GO EB5. Your introduction is recorded as an ownership claim for compliance to review; no details of the existing record are shared.' };
     return { id: r.id, code: r.code, duplicate: false, protectedFrom: r.createdAt };
+  }
+
+  /** CSV import of prospects (staff). Each row needs consent recorded as yes; duplicates become ownership claims as usual.
+   *  `dryRun` checks the file without saving. One summary goes to the team inbox instead of one email per row. */
+  @Post('leads/import')
+  @HttpCode(200)
+  async importLeads(@Ctx() ctx: RequestContext, @Body(body(z.object({ csv: z.string().min(1, 'Choose a CSV file').max(1_000_000, 'The file is too large'), dryRun: z.boolean().optional() }))) b: { csv: string; dryRun?: boolean }) {
+    await this.a.need(ctx, 'lead.manage');
+    const parsed = eb5ImportRows(parseCsv(b.csv));
+    if (parsed.missing.length || (parsed.errors[0]?.row === 1 && !parsed.ok.length)) throw new BadRequestException(parsed.errors[0]?.message ?? 'The file could not be read');
+    if (b.dryRun) return { dryRun: true, valid: parsed.ok.length, errors: parsed.errors, max: EB5_IMPORT_MAX_ROWS };
+    const created: { row: number; code: string; id: string }[] = []; const duplicates: { row: number; code: string; id: string }[] = [];
+    for (const { row, lead } of parsed.ok) {
+      const r = await this.register(ctx, null, lead, 'import', false);
+      (r.duplicate ? duplicates : created).push({ row, code: r.code, id: r.id });
+    }
+    await this.audit.record(ctx, { action: 'eb5.leads_imported', objectType: 'eb5_lead', objectId: 'import', after: { created: created.length, duplicates: duplicates.length, rejected: parsed.errors.length } });
+    if (created.length || duplicates.length) await this.a.inbox(`CSV import: ${created.length} new lead${created.length === 1 ? '' : 's'}`, [`New leads: ${created.length}`, `Possible duplicates sent to compliance: ${duplicates.length}`, `Rows rejected: ${parsed.errors.length}`], '/eb5/leads');
+    return { dryRun: false, created, duplicates, errors: parsed.errors };
   }
 
   private view(ctx: RequestContext, w: Eb5Who, l: Lead, extra: Record<string, unknown> = {}) {

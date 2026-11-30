@@ -10,12 +10,14 @@ import { InjectDb, type Db } from '../../db/client';
 import { eb5Leads, eb5Partners, eb5Roles, eb5Settings, featureFlags, notifications } from '../../db/schema';
 import type { RequestContext } from '../../common/context';
 import type { PgTable } from 'drizzle-orm/pg-core';
+import { MailService } from '../../common/adapters';
+import { config } from '../../config';
 
 export interface Eb5Who { roles: string[]; partner: typeof eb5Partners.$inferSelect | null; staff: boolean; isClient: boolean; mfaNeeded: boolean }
 
 @Injectable()
 export class Eb5Access {
-  constructor(@InjectDb() private db: Db) {}
+  constructor(@InjectDb() private db: Db, private mail: MailService) {}
 
   async enabled() { const [f] = await this.db.select().from(featureFlags).where(eq(featureFlags.key, 'go_eb5')); return !!f?.enabled; }
 
@@ -79,6 +81,16 @@ export class Eb5Access {
   async notifyUsers(userIds: (string | null | undefined)[], title: string, body: string, link: string) {
     const ids = [...new Set(userIds.filter((x): x is string => !!x))];
     if (ids.length) await this.db.insert(notifications).values(ids.map((u) => ({ userId: u, kind: 'eb5', title, body, link })));
+  }
+  /** Short notice to the GO EB5 team inbox (Settings → team inbox; default info@goeb5.com). Reference, name, country and a CRM
+   *  link only: contact details, financial information and documents stay inside COLLABIZ behind sign-in. Never throws. */
+  async inbox(subject: string, lines: (string | null | undefined | false)[], link: string) {
+    try {
+      const to = (await this.settings()).notifyEmail;
+      if (!to) return;
+      const body = [...lines.filter(Boolean), '', `Open in GO EB5 CRM (sign-in required): ${config().WEB_BASE_URL}${link}`, '', 'Personal and financial details are kept in the CRM and are not included in this email.'].join('\n');
+      await this.mail.send('email', to, `[GO EB5] ${subject}`, body);
+    } catch { /* a notice must never block the enquiry itself */ }
   }
   async staffUsers(roles: string[]) {
     return (await this.db.selectDistinct({ u: eb5Roles.userId }).from(eb5Roles).where(inArray(eb5Roles.role, roles))).map((r) => r.u);
