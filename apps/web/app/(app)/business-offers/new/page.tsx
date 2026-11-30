@@ -1,6 +1,6 @@
 'use client';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ASSET_LABELS, OFFER_CATEGORIES, SECTORS, isRegulatedCategory, type AssetKind } from '@collabiz/types';
 import { Alert, Button, Card, Checkbox, ChipSelect, LoadingState, Segmented, Select, TextArea, TextInput } from '@collabiz/ui';
 import { Screen } from '@/components/Screen';
@@ -13,6 +13,14 @@ export default function PublishOffer() {
   const router = useRouter();
   const p = useQuery<{ assets: { id: string; kind: AssetKind; title: string }[]; verified: boolean; canEdit: boolean }>('/collab/profile');
   const [f, setF] = useState({ side: 'offering', category: 'idle_capacity', title: '', summary: '', sector: 'technology', city: '', region: '', territory: '', value: '', upfront: false, upfrontAmount: '', eligibility: '', confidential: false, uniteFirst: false, expiresOn: inAMonth(), assetIds: [] as string[] });
+  // Prefill from a link (e.g. POWERROI "Convert to Business Opportunity"); nothing is saved until the member presses save.
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    if (!q.get('title')) return;
+    setF((cur) => ({ ...cur, side: q.get('side') === 'seeking' ? 'seeking' : cur.side, category: OFFER_CATEGORIES.some((c) => c.code === q.get('category')) ? q.get('category')! : cur.category,
+      title: (q.get('title') ?? '').slice(0, 140), summary: (q.get('summary') ?? '').slice(0, 2000), sector: SECTORS.some((x) => x.code === q.get('sector')) ? q.get('sector')! : cur.sector,
+      city: q.get('city') ?? cur.city, value: q.get('value') ?? cur.value }));
+  }, []);
   const save = useMutation(async (submit: boolean) => {
     const o = await send<{ id: string }>('/business-offers', {
       category: f.category, side: f.side, title: f.title, summary: f.summary, sector: f.sector, city: f.city || undefined, region: f.region || undefined, territory: f.territory || undefined,
