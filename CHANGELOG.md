@@ -4,6 +4,12 @@ All notable changes to COLLABIZ. Format: [Keep a Changelog](https://keepachangel
 
 ## [Unreleased]
 
+### Unite Solar HT leads (confidential)
+- Protected workspace under Unite Solar for the DISCOM HT consumer list. To open it, a person needs an administrator grant (viewer, agent or manager, by circle) and the module password. The unlock is time-limited, failed tries are rate-limited, and removing access or changing the password signs people out
+- Encrypted personal fields; contacts masked until revealed with a reason; append-only access log (DB trigger); no export; admin delete-all
+- Segments (open access, project leasing, rooftop EPC) with editable rules; approximate consumption and plant size; site visits with outcome, existing solar, roof area and GPS; satellite view from coordinates; automatic proposals (EPC rate card, leasing, open access) with print to PDF
+- Migration 0082; docs/unite-solar/ht-leads.md; API tests (7) and a browser journey use invented data only
+
 ### POWERROI: renewable energy investment calculator
 - New engine package `@collabiz/powerroi`: solar, wind, generation cost and LCOE, standalone BESS (charging sources, ageing, replacement), hybrid hour-by-hour balance with delivered CUF, IEX time-block dispatch, bank finance, 25-year cash flows, IRR, NPV, DSCR, captive and group captive, BOOT/RESCO/leasing, sensitivity and comparison. 30 formula tests reproduce every figure in the blueprint
 - Web calculators with instant results, saved projects and scenarios, comparison, Excel export with live formulas, A4 report, DPR outline and investor proposal, and Convert to Business Opportunity (member chooses what to share; opens a draft offer)
