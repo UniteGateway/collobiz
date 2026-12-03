@@ -18,6 +18,17 @@ const socialUrl = (hosts: readonly string[]) => z.string().trim().url().refine((
 export const SocialLinksSchema = z.object(Object.fromEntries(SOCIAL_NETWORKS.map((n) => [n.key, socialUrl(n.hosts).optional().or(z.literal('').transform(() => undefined))])) as unknown as Record<SocialKey, z.ZodTypeAny>);
 export type SocialLinks = Partial<Record<SocialKey, string>>;
 
+/** Mobile app store pages. Until a link is set, the site shows the store button as "Coming soon" (not a link). */
+export const APP_STORES = [
+  { key: 'android', label: 'Google Play', note: 'Android', hosts: ['play.google.com'] },
+  { key: 'ios', label: 'App Store', note: 'iPhone and iPad', hosts: ['apps.apple.com'] },
+] as const;
+export type AppStoreKey = (typeof APP_STORES)[number]['key'];
+export const AppLinksSchema = z.object(Object.fromEntries(APP_STORES.map((n) => [n.key, socialUrl(n.hosts).optional().or(z.literal('').transform(() => undefined))])) as unknown as Record<AppStoreKey, z.ZodTypeAny>);
+export type AppLinks = Partial<Record<AppStoreKey, string>>;
+/** Unite's contact number shown on every page; used for WhatsApp until a WhatsApp link is set in Website content. */
+export const UNITE_WHATSAPP_FALLBACK = 'https://wa.me/919667660773';
+
 /** Extracts the 11-character video id from any usual YouTube link (watch, youtu.be, shorts, embed, live). */
 export function youtubeId(input: string): string | null {
   const s = input.trim();

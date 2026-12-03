@@ -12,8 +12,18 @@ describe('Website content, guide chat and U meet', () => {
   const put = (p: string, b: object, tok: string) => api(app).put(`/v1${p}`).set(auth(tok)).send(b);
   const uid = async (email: string) => (await pool.query('select id from users where email = $1', [email])).rows[0].id as string;
 
+  it('app store links: official store hosts only, admins only; empty means "coming soon"', async () => {
+    await put('/admin/site/apps', { android: 'https://play.google.com/store/apps/details?id=co.collabiz.app' }, t.asha).expect(403);
+    await put('/admin/site/apps', { ios: 'https://example.com/app' }, t.uniteAdmin).expect(400);
+    await put('/admin/site/apps', { android: 'http://play.google.com/store/apps/details?id=x' }, t.uniteAdmin).expect(400); // https only
+    await put('/admin/site/apps', { android: 'https://play.google.com/store/apps/details?id=co.collabiz.app', ios: '' }, t.uniteAdmin).expect(200);
+    expect((await get('/public/site').expect(200)).body.apps).toEqual({ android: 'https://play.google.com/store/apps/details?id=co.collabiz.app' });
+    await put('/admin/site/apps', {}, t.uniteAdmin).expect(200);
+    expect((await get('/public/site').expect(200)).body.apps).toEqual({});
+  });
+
   it('admins set social links (official hosts only) and the public site shows only what is set', async () => {
-    expect((await get('/public/site').expect(200)).body).toEqual({ social: {}, videos: [] });
+    expect((await get('/public/site').expect(200)).body).toEqual({ social: {}, apps: {}, videos: [] });
     await put('/admin/site/social', { youtube: 'https://www.youtube.com/@unitegroup' }, t.asha).expect(403);
     await put('/admin/site/social', { facebook: 'https://evil.example/unite' }, t.uniteAdmin).expect(400);
     await put('/admin/site/social', { facebook: 'http://facebook.com/unite' }, t.uniteAdmin).expect(400); // https only

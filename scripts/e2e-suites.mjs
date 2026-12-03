@@ -3758,6 +3758,11 @@ suites.push({
       await page.getByLabel('YouTube').fill('https://www.youtube.com/@e2e-test-channel');
       await page.getByRole('button', { name: 'Save social links' }).click();
       await page.getByText('Saved. The links now appear').waitFor();
+      await page.getByRole('button', { name: 'App store links' }).click();
+      await page.getByLabel('Google Play (Android)').fill('https://play.google.com/store/apps/details?id=co.collabiz.e2e');
+      await page.getByLabel('App Store (iPhone and iPad)').fill('');
+      await page.getByRole('button', { name: 'Save app store links' }).click();
+      await page.getByText('Saved. The store buttons').waitFor();
       await page.getByRole('button', { name: 'Videos' }).click();
       await page.getByRole('button', { name: 'Add a video' }).click();
       await page.getByLabel('YouTube link').fill('https://youtu.be/dQw4w9WgXcQ');
@@ -3770,7 +3775,14 @@ suites.push({
     }
     await page.goto(WEB + '/about');
     await page.locator('[data-hero="cover"]').waitFor();
-    await page.locator('footer [data-network="youtube"]').waitFor();
+    await page.locator('footer a[data-network="youtube"]').waitFor();
+    await page.locator('footer a[data-network="whatsapp"][href="https://wa.me/919667660773"]').waitFor(); // Unite's contact number
+    expect(await page.locator('footer [data-network="facebook"][data-pending]').count() === 1, 'networks without a link show as coming soon');
+    expect(await page.locator('footer a[data-network="facebook"]').count() === 0, 'no placeholder link for facebook');
+    await page.locator('footer a[data-store="android"]').waitFor();
+    await page.locator('footer [data-store="ios"][data-pending]').getByText('Coming soon on').waitFor();
+    await page.locator('[data-apps]').scrollIntoViewIfNeeded();
+    await shot('footer-social-apps');
     await page.locator('[data-video="dQw4w9WgXcQ"]').scrollIntoViewIfNeeded();
     await page.getByRole('button', { name: 'Play video: E2E test video' }).click();
     expect(await page.locator('iframe[src*="youtube-nocookie.com/embed/dQw4w9WgXcQ"]').count() === 1, 'the video player loads on click');
