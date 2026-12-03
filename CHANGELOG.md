@@ -4,6 +4,11 @@ All notable changes to COLLABIZ. Format: [Keep a Changelog](https://keepachangel
 
 ## [Unreleased]
 
+### U meet: self-hosted video with token sign-in
+- Optional Jitsi Meet services in the single-server setup (`setup.sh --meet <domain>`, profile `meet`, pinned release, HTTPS via Caddy, UDP 10000)
+- Signed per-meeting join tokens: only invited attendees join, the organiser moderates, and tokens expire 30 minutes after the meeting; plain links remain for testing
+- Website build carries the meeting host for its security policy; docs list the remaining Unite content (social accounts, YouTube videos)
+
 ### Self-hosted AI (Ollama, optional)
 - `AI_PROVIDER=ollama` with `OLLAMA_URL`: one shared AI client (`common/llm.ts`) for Claude and Ollama, used by the Finder free-text reader, Venture AI agents (₹0 per-use cost), bill photos (with an optional vision model) and the opportunity engine
 - English AI summaries (labelled drafts) for foreign-language TED notices, at most 30 per run, written once per notice version (`BIE_AI_SUMMARIES`); migration 0080
