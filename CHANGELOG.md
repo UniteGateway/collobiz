@@ -4,6 +4,10 @@ All notable changes to COLLABIZ. Format: [Keep a Changelog](https://keepachangel
 
 ## [Unreleased]
 
+### Large footer: social icons and app download
+- All social networks shown as large brand-coloured icons; networks without an official link are dimmed with "Soon" and are not links; WhatsApp uses Unite's contact number until set
+- "Get the COLLABIZ app" buttons (Google Play, App Store) that read "Coming soon" until admins enter the store pages (Admin → Website content → App store links; official store hosts only)
+
 ### U meet: self-hosted video with token sign-in
 - Optional Jitsi Meet services in the single-server setup (`setup.sh --meet <domain>`, profile `meet`, pinned release, HTTPS via Caddy, UDP 10000)
 - Signed per-meeting join tokens: only invited attendees join, the organiser moderates, and tokens expire 30 minutes after the meeting; plain links remain for testing

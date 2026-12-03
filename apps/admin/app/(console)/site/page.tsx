@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { SOCIAL_NETWORKS, VIDEO_PAGES } from '@collabiz/types';
+import { APP_STORES, SOCIAL_NETWORKS, VIDEO_PAGES } from '@collabiz/types';
 import { Alert, Button, Card, Checkbox, EmptyState, LoadingState, Segmented, TextArea, TextInput } from '@collabiz/ui';
 import { BannerHeader } from '@/components/Banner';
 import { ApiErrorView } from '@/components/Screen';
@@ -8,7 +8,7 @@ import { api } from '@/lib/api';
 import { useMutation, useQuery } from '@/lib/hooks';
 
 interface Video { id: string; youtubeId: string; title: string; description: string | null; placements: string[]; sort: number; published: boolean }
-interface Site { social: Record<string, string>; videos: Video[] }
+interface Site { social: Record<string, string>; apps?: Record<string, string>; videos: Video[] }
 interface Product { slug: string; name: string }
 
 /** Website content: social links shown in every page footer, and the YouTube video library placed on pages. */
@@ -18,9 +18,29 @@ export default function SiteContent() {
   return (
     <div className="cz-stack" style={{ gap: 16 }}>
       <BannerHeader title="Website content" description="Add Unite's YouTube videos and choose the pages they appear on, and set the social media links shown at the bottom of every page. Pages show nothing for empty slots, so there are never blank boxes." />
-      <Segmented label="Show" value={tab} onChange={setTab} options={[{ value: 'videos', label: 'Videos' }, { value: 'social', label: 'Social links' }]} />
-      {q.error ? <ApiErrorView error={q.error} onRetry={q.reload} /> : !q.data ? <LoadingState /> : tab === 'social' ? <Social initial={q.data.social} onDone={q.reload} /> : <Videos list={q.data.videos} onDone={q.reload} />}
+      <Segmented label="Show" value={tab} onChange={setTab} options={[{ value: 'videos', label: 'Videos' }, { value: 'social', label: 'Social links' }, { value: 'apps', label: 'App store links' }]} />
+      {q.error ? <ApiErrorView error={q.error} onRetry={q.reload} /> : !q.data ? <LoadingState /> : tab === 'social' ? <Social initial={q.data.social} onDone={q.reload} /> : tab === 'apps' ? <Apps initial={q.data.apps ?? {}} onDone={q.reload} /> : <Videos list={q.data.videos} onDone={q.reload} />}
     </div>
+  );
+}
+
+/** Google Play and App Store pages for the COLLABIZ app; until set, the footer shows "Coming soon". */
+function Apps({ initial, onDone }: { initial: Record<string, string>; onDone: () => void }) {
+  const [f, setF] = useState<Record<string, string>>(initial);
+  const [ok, setOk] = useState(false);
+  const m = useMutation(async () => { await api.put('/admin/site/apps', f); setOk(true); onDone(); return true; });
+  return (
+    <Card>
+      <form className="cz-stack" style={{ gap: 12 }} onSubmit={(e) => { e.preventDefault(); setOk(false); m.run(); }} data-form="site-apps">
+        {m.error && <Alert tone="danger" title={m.error}>Please check the links.</Alert>}
+        {ok && <Alert tone="success">Saved. The store buttons in the footer now link to these pages.</Alert>}
+        <div className="cz-grid cz-grid-2">
+          {APP_STORES.map((n) => <TextInput key={n.key} label={`${n.label} (${n.note})`} type="url" placeholder={`https://${n.hosts[0]}/…`} value={f[n.key] ?? ''} onChange={(e) => setF({ ...f, [n.key]: e.target.value })} error={m.fieldErrors[n.key]} />)}
+        </div>
+        <p className="cz-muted" style={{ margin: 0, fontSize: 13 }}>Add each link only once the app is live in that store. Until then the footer shows the button as "Coming soon" (not a link).</p>
+        <div><Button type="submit" loading={m.pending}>Save app store links</Button></div>
+      </form>
+    </Card>
   );
 }
 
