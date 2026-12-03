@@ -71,6 +71,9 @@ describe('Unite Solar HT leads', () => {
   it('agents see only their circles, with segments; contacts are masked and revealed only with a reason and assignment', async () => {
     const l = (await req('get', '/ht/consumers', t.asha).expect(200)).body;
     expect(l.total).toBe(3);
+    const sm = (await req('get', '/ht/summary', t.asha).expect(200)).body;
+    expect(sm).toMatchObject({ total: 3, bySegment: { open_access: 1, leasing: 2 }, role: 'agent' });
+    expect(sm.circles).toEqual([{ circle: 'TEST NORTH', count: 3 }]);
     const by = Object.fromEntries(l.items.map((i: any) => [i.name, i]));
     expect(by['Test Consumer Alpha'].segment).toBe('open_access');
     expect(by['Test Consumer Beta'].segment).toBe('leasing');

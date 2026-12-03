@@ -147,7 +147,7 @@ export class HtLeadsController {
     const seg = this.svc.segmentSql(s);
     const where = this.svc.circleFilter(g);
     const [bySeg, byStatus, byCircle, [{ total }], visitsDue] = await Promise.all([
-      this.db.select({ k: seg, n: count() }).from(htConsumers).where(where).groupBy(seg),
+      this.db.select({ k: seg, n: count() }).from(htConsumers).where(where).groupBy(sql`1`), // by position: the parameterised CASE is not matched textually
       this.db.select({ k: htConsumers.status, n: count() }).from(htConsumers).where(where).groupBy(htConsumers.status),
       this.db.select({ k: htConsumers.circle, n: count() }).from(htConsumers).where(where).groupBy(htConsumers.circle).orderBy(asc(htConsumers.circle)),
       this.db.select({ total: count() }).from(htConsumers).where(where),
