@@ -129,6 +129,49 @@ suites.push({
   },
 });
 
+// POWERROI: BESS blueprint case, instant recalculation, save, report, convert to a draft business offer; hybrid and IEX.
+suites.push({
+  name: 'POWERROI · BESS blueprint figures, save, report, convert to business opportunity; hybrid energy flow; IEX prices',
+  run: async ({ page, WEB, label, shot }) => {
+    await webLogin(page, WEB, 'asha@voltepc.example');
+    await page.goto(WEB + '/powerroi');
+    await page.locator('[data-calc="bess"]').click();
+    await page.waitForURL(/\/powerroi\/bess/);
+    const kpi = (name) => page.locator('.pr-kpi', { hasText: name }).first().locator('strong');
+    await kpi('Daily discharge').getByText('9.0 MWh').waitFor();
+    await kpi('Daily charging need').getByText('10.0 MWh').waitFor();
+    await kpi('Margin before O&M').getByText('₹54.75 L').waitFor();
+    await kpi('Margin after O&M').getByText('₹50.75 L').waitFor();
+    await page.getByLabel('Average selling tariff (₹/kWh)').fill('6');
+    await kpi('Margin after O&M').getByText('₹83.60 L').waitFor();     // instant recalculation (blueprint tariff bar)
+    await shot('powerroi-bess');
+    await page.getByLabel('Project name').fill(`E2E BESS ${label}`);
+    await page.getByRole('button', { name: 'Save project' }).click();
+    await page.getByText(/Saved\. The server recalculated/).waitFor();
+    await page.getByRole('button', { name: 'Convert to Business Opportunity' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: /Share these and open the draft/ }).click();
+    await page.waitForURL(/\/business-offers\/new/);
+    await page.waitForFunction(() => [...document.querySelectorAll('input')].some((i) => /Standalone BESS project/.test(i.value)));
+    await shot('powerroi-convert-draft');
+    await page.goto(WEB + '/powerroi');
+    await page.locator('tr', { hasText: `E2E BESS ${label}` }).getByRole('link', { name: 'Report' }).click();
+    await page.getByText('Year-wise cash flow').waitFor();
+    await page.getByRole('button', { name: 'Investor proposal' }).click();
+    await page.getByText('The opportunity').waitFor();
+    await shot('powerroi-report');
+    await page.goto(WEB + '/powerroi/hybrid');
+    await page.locator('figure[aria-label="Energy flow, year 1"]').waitFor();
+    await page.locator('.pr-kpi', { hasText: 'Delivered CUF' }).waitFor();
+    await shot('powerroi-hybrid');
+    await page.goto(WEB + '/powerroi/iex');
+    await page.getByLabel('Paste CSV prices').fill(Array.from({ length: 24 }, (_, h) => `${h},${h < 6 ? 3000 : h >= 18 && h < 22 ? 8000 : 4000}`).join('\n'));
+    await page.getByRole('button', { name: 'Use pasted prices' }).click();
+    await page.locator('.pr-kpi', { hasText: 'Daily margin' }).locator('strong').filter({ hasText: /₹/ }).waitFor();
+    await page.locator('td', { hasText: 'discharge' }).first().waitFor();
+    await shot('powerroi-iex');
+  },
+});
+
 // Trust Score, WhatsApp Collab (link code + in-browser preview) and Bill-to-proposal.
 suites.push({
   name: 'Trust Score, WhatsApp Collab and Bill to proposal',
@@ -3758,6 +3801,11 @@ suites.push({
       await page.getByLabel('YouTube').fill('https://www.youtube.com/@e2e-test-channel');
       await page.getByRole('button', { name: 'Save social links' }).click();
       await page.getByText('Saved. The links now appear').waitFor();
+      await page.getByRole('button', { name: 'App store links' }).click();
+      await page.getByLabel('Google Play (Android)').fill('https://play.google.com/store/apps/details?id=co.collabiz.e2e');
+      await page.getByLabel('App Store (iPhone and iPad)').fill('');
+      await page.getByRole('button', { name: 'Save app store links' }).click();
+      await page.getByText('Saved. The store buttons').waitFor();
       await page.getByRole('button', { name: 'Videos' }).click();
       await page.getByRole('button', { name: 'Add a video' }).click();
       await page.getByLabel('YouTube link').fill('https://youtu.be/dQw4w9WgXcQ');
@@ -3770,7 +3818,14 @@ suites.push({
     }
     await page.goto(WEB + '/about');
     await page.locator('[data-hero="cover"]').waitFor();
-    await page.locator('footer [data-network="youtube"]').waitFor();
+    await page.locator('footer a[data-network="youtube"]').waitFor();
+    await page.locator('footer a[data-network="whatsapp"][href="https://wa.me/919667660773"]').waitFor(); // Unite's contact number
+    expect(await page.locator('footer [data-network="facebook"][data-pending]').count() === 1, 'networks without a link show as coming soon');
+    expect(await page.locator('footer a[data-network="facebook"]').count() === 0, 'no placeholder link for facebook');
+    await page.locator('footer a[data-store="android"]').waitFor();
+    await page.locator('footer [data-store="ios"][data-pending]').getByText('Coming soon on').waitFor();
+    await page.locator('[data-apps]').scrollIntoViewIfNeeded();
+    await shot('footer-social-apps');
     await page.locator('[data-video="dQw4w9WgXcQ"]').scrollIntoViewIfNeeded();
     await page.getByRole('button', { name: 'Play video: E2E test video' }).click();
     expect(await page.locator('iframe[src*="youtube-nocookie.com/embed/dQw4w9WgXcQ"]').count() === 1, 'the video player loads on click');

@@ -84,7 +84,7 @@ tariff) from the current TGERC tariff order. The proposal page prints to PDF.
 
 ## Code
 - Rules: `packages/types/src/ht-leads.ts` (`htSegment`, `htEstimate`, `htProposal`, `satelliteLink`, `parseLatLng`).
-- API: `apps/api/src/modules/ht-leads/ht-leads.controller.ts`. Database: migration `0081_ht_leads` (append-only log trigger).
+- API: `apps/api/src/modules/ht-leads/ht-leads.controller.ts`. Database: migration `0082_ht_leads` (append-only log trigger).
 - Web: `apps/web/components/HtLeads.tsx`, `/unite-solar/ht`, `/unite-solar/ht/[id]`, `/unite-solar/ht/visits`,
   `/unite-solar/ht/proposals/[id]`. Admin: `apps/admin/app/(console)/ht-leads`.
 - Tests: `apps/api/test/ht-leads.e2e.ts` (7) and the browser suite "Unite Solar HT leads". Both use invented test rows only.

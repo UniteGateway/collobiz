@@ -38,15 +38,17 @@ const PART_LABEL: Record<string, string> = { source: 'Source reliability', compa
 export function BieCard({ i }: { i: BieItem }) {
   const [open, setOpen] = useState(false);
   const days = left(i.closesOn);
+  const internal = i.url.startsWith('/'); // member posts and Unite offers open inside COLLABIZ
   const teamHref = `/teams/new?kind=consortium&name=${encodeURIComponent(i.title.slice(0, 110))}&purpose=${encodeURIComponent(`Bid together for: ${i.title}\nSource: ${i.source} — ${i.url}`)}`;
   return (
     <article className="cz-bie-card" data-bie={i.id}>
       <div className="cz-bie-meta">
         <span className="cz-bie-flag" aria-hidden>{countryFlag(i.country)}</span>
-        <span>{[bieCountryName(i.country) ?? 'Country not stated', i.categories.includes('energy') ? 'Renewable energy' : null, i.kind === 'award' ? 'Contract awarded' : i.kind === 'tender' ? 'Tender' : 'Scheme'].filter(Boolean).join(' · ')}</span>
+        <span>{[bieCountryName(i.country) ?? 'Country not stated', i.categories.includes('energy') ? 'Renewable energy' : null, i.kind === 'award' ? 'Contract awarded' : i.kind === 'tender' ? 'Tender' : i.kind === 'project' ? 'Proposed project' : i.kind === 'post' ? 'Member post' : i.kind === 'offer' ? 'Unite offer' : 'Scheme'].filter(Boolean).join(' · ')}</span>
         {i.match?.label && <span className="cz-finder-tag" data-tone="green" title={i.match.reasons.join(' · ')}>{i.match.label}</span>}
       </div>
-      <a href={i.url} target="_blank" rel="noopener noreferrer" className="cz-bie-title">{i.title} <Icon name="external" size={13} /></a>
+      {internal ? <Link href={i.url} className="cz-bie-title">{i.title}</Link>
+        : <a href={i.url} target="_blank" rel="noopener noreferrer" className="cz-bie-title">{i.title} <Icon name="external" size={13} /></a>}
       {i.aiSummary && <p className="cz-bie-ai" title={i.aiSummary.note}><span className="cz-finder-tag" data-tone="sky">AI summary · draft</span> {i.aiSummary.text}</p>}
       <div className="cz-bie-facts">
         <div><small>Value</small><strong>{i.value}</strong></div>
@@ -74,7 +76,8 @@ export function BieCard({ i }: { i: BieItem }) {
         <small className="cz-muted">Source: {i.source} · found {fmt(i.foundOn)} · checked {fmt(i.lastCheckedAt)}</small>
         <span className="cz-row" style={{ gap: 8 }}>
           <Link className="cz-btn cz-btn-secondary cz-btn-sm" href={teamHref}>Form a team</Link>
-          <a className="cz-btn cz-btn-primary cz-btn-sm" href={i.url} target="_blank" rel="noopener noreferrer">Official notice</a>
+          {internal ? <Link className="cz-btn cz-btn-primary cz-btn-sm" href={i.url}>{i.kind === 'offer' ? 'View offer' : 'Open on COLLABIZ'}</Link>
+            : <a className="cz-btn cz-btn-primary cz-btn-sm" href={i.url} target="_blank" rel="noopener noreferrer">Official notice</a>}
         </span>
       </div>
     </article>

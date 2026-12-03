@@ -1,5 +1,5 @@
 {
-  "id": "a4cd9e10-a655-48b7-9693-0e67a9a90008",
+  "id": "402377ff-c344-4cc2-868a-5658a3d9fc08",
   "prevId": "0fa1f153-a1c5-42bd-8af7-71c5cb37e473",
   "version": "7",
   "dialect": "postgresql",
@@ -46617,207 +46617,50 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.ht_access_grants": {
-      "name": "ht_access_grants",
+    "public.powerroi_assumptions": {
+      "name": "powerroi_assumptions",
       "schema": "",
       "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "user_id": {
-          "name": "user_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "role": {
-          "name": "role",
+        "type": {
+          "name": "type",
           "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "circles": {
-          "name": "circles",
-          "type": "text[]",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'{}'::text[]"
-        },
-        "granted_by": {
-          "name": "granted_by",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "expires_at": {
-          "name": "expires_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "revoked_at": {
-          "name": "revoked_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "ht_access_grants_user_idx": {
-          "name": "ht_access_grants_user_idx",
-          "columns": [
-            {
-              "expression": "user_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "ht_access_grants_user_id_users_id_fk": {
-          "name": "ht_access_grants_user_id_users_id_fk",
-          "tableFrom": "ht_access_grants",
-          "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        },
-        "ht_access_grants_granted_by_users_id_fk": {
-          "name": "ht_access_grants_granted_by_users_id_fk",
-          "tableFrom": "ht_access_grants",
-          "tableTo": "users",
-          "columnsFrom": [
-            "granted_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.ht_access_log": {
-      "name": "ht_access_log",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
           "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "user_id": {
-          "name": "user_id",
-          "type": "uuid",
-          "primaryKey": false,
           "notNull": true
         },
-        "action": {
-          "name": "action",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "consumer_id": {
-          "name": "consumer_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "detail": {
-          "name": "detail",
+        "inputs": {
+          "name": "inputs",
           "type": "jsonb",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true
         },
-        "ip": {
-          "name": "ip",
+        "note": {
+          "name": "note",
           "type": "text",
           "primaryKey": false,
           "notNull": false
         },
-        "created_at": {
-          "name": "created_at",
+        "updated_by": {
+          "name": "updated_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updated_at": {
+          "name": "updated_at",
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": true,
           "default": "now()"
         }
       },
-      "indexes": {
-        "ht_access_log_user_idx": {
-          "name": "ht_access_log_user_idx",
-          "columns": [
-            {
-              "expression": "user_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "created_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "ht_access_log_consumer_idx": {
-          "name": "ht_access_log_consumer_idx",
-          "columns": [
-            {
-              "expression": "consumer_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
+      "indexes": {},
       "foreignKeys": {
-        "ht_access_log_user_id_users_id_fk": {
-          "name": "ht_access_log_user_id_users_id_fk",
-          "tableFrom": "ht_access_log",
+        "powerroi_assumptions_updated_by_users_id_fk": {
+          "name": "powerroi_assumptions_updated_by_users_id_fk",
+          "tableFrom": "powerroi_assumptions",
           "tableTo": "users",
           "columnsFrom": [
-            "user_id"
+            "updated_by"
           ],
           "columnsTo": [
             "id"
@@ -46832,8 +46675,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.ht_consumers": {
-      "name": "ht_consumers",
+    "public.powerroi_comparisons": {
+      "name": "powerroi_comparisons",
       "schema": "",
       "columns": {
         "id": {
@@ -46843,150 +46686,161 @@
           "notNull": true,
           "default": "gen_random_uuid()"
         },
-        "scno_hash": {
-          "name": "scno_hash",
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "org_id": {
+          "name": "org_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "name": {
+          "name": "name",
           "type": "text",
           "primaryKey": false,
           "notNull": true
         },
-        "scno_enc": {
-          "name": "scno_enc",
+        "project_ids": {
+          "name": "project_ids",
+          "type": "uuid[]",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "powerroi_comparisons_user_id_users_id_fk": {
+          "name": "powerroi_comparisons_user_id_users_id_fk",
+          "tableFrom": "powerroi_comparisons",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "powerroi_comparisons_org_id_organizations_id_fk": {
+          "name": "powerroi_comparisons_org_id_organizations_id_fk",
+          "tableFrom": "powerroi_comparisons",
+          "tableTo": "organizations",
+          "columnsFrom": [
+            "org_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.powerroi_projects": {
+      "name": "powerroi_projects",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "org_id": {
+          "name": "org_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
           "type": "text",
           "primaryKey": false,
           "notNull": true
         },
-        "name_enc": {
-          "name": "name_enc",
+        "type": {
+          "name": "type",
           "type": "text",
           "primaryKey": false,
           "notNull": true
         },
-        "address_enc": {
-          "name": "address_enc",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "phone_enc": {
-          "name": "phone_enc",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "email_enc": {
-          "name": "email_enc",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "category": {
-          "name": "category",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "voltage_kv": {
-          "name": "voltage_kv",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "cmd_kva": {
-          "name": "cmd_kva",
-          "type": "double precision",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "govt": {
-          "name": "govt",
+        "shared_with_org": {
+          "name": "shared_with_org",
           "type": "boolean",
           "primaryKey": false,
           "notNull": true,
           "default": false
         },
-        "industry_type": {
-          "name": "industry_type",
+        "country": {
+          "name": "country",
           "type": "text",
           "primaryKey": false,
           "notNull": false
         },
-        "energy_sales": {
-          "name": "energy_sales",
-          "type": "double precision",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "demand_raw": {
-          "name": "demand_raw",
-          "type": "double precision",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "circle": {
-          "name": "circle",
+        "state": {
+          "name": "state",
           "type": "text",
           "primaryKey": false,
           "notNull": false
         },
-        "division": {
-          "name": "division",
+        "location": {
+          "name": "location",
           "type": "text",
           "primaryKey": false,
           "notNull": false
         },
-        "section": {
-          "name": "section",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "lat": {
-          "name": "lat",
-          "type": "double precision",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "lng": {
-          "name": "lng",
-          "type": "double precision",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "existing_solar": {
-          "name": "existing_solar",
+        "currency": {
+          "name": "currency",
           "type": "text",
           "primaryKey": false,
           "notNull": true,
-          "default": "'unknown'"
+          "default": "'INR'"
         },
-        "existing_solar_kw": {
-          "name": "existing_solar_kw",
-          "type": "double precision",
+        "inputs": {
+          "name": "inputs",
+          "type": "jsonb",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true
         },
-        "roof_area_sqm": {
-          "name": "roof_area_sqm",
-          "type": "double precision",
+        "summary": {
+          "name": "summary",
+          "type": "jsonb",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true
         },
-        "status": {
-          "name": "status",
+        "formula_version": {
+          "name": "formula_version",
           "type": "text",
           "primaryKey": false,
-          "notNull": true,
-          "default": "'new'"
+          "notNull": true
         },
-        "assigned_to": {
-          "name": "assigned_to",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "batch_id": {
-          "name": "batch_id",
-          "type": "uuid",
+        "archived_at": {
+          "name": "archived_at",
+          "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false
         },
@@ -47006,32 +46860,17 @@
         }
       },
       "indexes": {
-        "ht_consumers_scno_uq": {
-          "name": "ht_consumers_scno_uq",
+        "powerroi_projects_user_idx": {
+          "name": "powerroi_projects_user_idx",
           "columns": [
             {
-              "expression": "scno_hash",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "ht_consumers_circle_idx": {
-          "name": "ht_consumers_circle_idx",
-          "columns": [
-            {
-              "expression": "circle",
+              "expression": "user_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
             },
             {
-              "expression": "status",
+              "expression": "updated_at",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -47042,11 +46881,11 @@
           "method": "btree",
           "with": {}
         },
-        "ht_consumers_assigned_idx": {
-          "name": "ht_consumers_assigned_idx",
+        "powerroi_projects_org_idx": {
+          "name": "powerroi_projects_org_idx",
           "columns": [
             {
-              "expression": "assigned_to",
+              "expression": "org_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -47059,12 +46898,12 @@
         }
       },
       "foreignKeys": {
-        "ht_consumers_assigned_to_users_id_fk": {
-          "name": "ht_consumers_assigned_to_users_id_fk",
-          "tableFrom": "ht_consumers",
-          "tableTo": "users",
+        "powerroi_projects_org_id_organizations_id_fk": {
+          "name": "powerroi_projects_org_id_organizations_id_fk",
+          "tableFrom": "powerroi_projects",
+          "tableTo": "organizations",
           "columnsFrom": [
-            "assigned_to"
+            "org_id"
           ],
           "columnsTo": [
             "id"
@@ -47072,12 +46911,12 @@
           "onDelete": "no action",
           "onUpdate": "no action"
         },
-        "ht_consumers_batch_id_ht_import_batches_id_fk": {
-          "name": "ht_consumers_batch_id_ht_import_batches_id_fk",
-          "tableFrom": "ht_consumers",
-          "tableTo": "ht_import_batches",
+        "powerroi_projects_user_id_users_id_fk": {
+          "name": "powerroi_projects_user_id_users_id_fk",
+          "tableFrom": "powerroi_projects",
+          "tableTo": "users",
           "columnsFrom": [
-            "batch_id"
+            "user_id"
           ],
           "columnsTo": [
             "id"
@@ -47092,8 +46931,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.ht_import_batches": {
-      "name": "ht_import_batches",
+    "public.powerroi_reports": {
+      "name": "powerroi_reports",
       "schema": "",
       "columns": {
         "id": {
@@ -47103,44 +46942,33 @@
           "notNull": true,
           "default": "gen_random_uuid()"
         },
-        "file_name": {
-          "name": "file_name",
+        "project_id": {
+          "name": "project_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "kind": {
+          "name": "kind",
           "type": "text",
           "primaryKey": false,
           "notNull": true
         },
-        "source": {
-          "name": "source",
+        "branding": {
+          "name": "branding",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'collabiz'"
+        },
+        "formula_version": {
+          "name": "formula_version",
           "type": "text",
           "primaryKey": false,
           "notNull": true
         },
-        "rows": {
-          "name": "rows",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "added": {
-          "name": "added",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "updated": {
-          "name": "updated",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "rejected": {
-          "name": "rejected",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "imported_by": {
-          "name": "imported_by",
+        "created_by": {
+          "name": "created_by",
           "type": "uuid",
           "primaryKey": false,
           "notNull": true
@@ -47155,12 +46983,25 @@
       },
       "indexes": {},
       "foreignKeys": {
-        "ht_import_batches_imported_by_users_id_fk": {
-          "name": "ht_import_batches_imported_by_users_id_fk",
-          "tableFrom": "ht_import_batches",
+        "powerroi_reports_project_id_powerroi_projects_id_fk": {
+          "name": "powerroi_reports_project_id_powerroi_projects_id_fk",
+          "tableFrom": "powerroi_reports",
+          "tableTo": "powerroi_projects",
+          "columnsFrom": [
+            "project_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "powerroi_reports_created_by_users_id_fk": {
+          "name": "powerroi_reports_created_by_users_id_fk",
+          "tableFrom": "powerroi_reports",
           "tableTo": "users",
           "columnsFrom": [
-            "imported_by"
+            "created_by"
           ],
           "columnsTo": [
             "id"
@@ -47175,8 +47016,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.ht_proposals": {
-      "name": "ht_proposals",
+    "public.powerroi_scenarios": {
+      "name": "powerroi_scenarios",
       "schema": "",
       "columns": {
         "id": {
@@ -47186,14 +47027,14 @@
           "notNull": true,
           "default": "gen_random_uuid()"
         },
-        "consumer_id": {
-          "name": "consumer_id",
+        "project_id": {
+          "name": "project_id",
           "type": "uuid",
           "primaryKey": false,
           "notNull": true
         },
-        "segment": {
-          "name": "segment",
+        "name": {
+          "name": "name",
           "type": "text",
           "primaryKey": false,
           "notNull": true
@@ -47222,16 +47063,45 @@
           "primaryKey": false,
           "notNull": true,
           "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
         }
       },
-      "indexes": {},
+      "indexes": {
+        "powerroi_scenarios_uq": {
+          "name": "powerroi_scenarios_uq",
+          "columns": [
+            {
+              "expression": "project_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "name",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
       "foreignKeys": {
-        "ht_proposals_consumer_id_ht_consumers_id_fk": {
-          "name": "ht_proposals_consumer_id_ht_consumers_id_fk",
-          "tableFrom": "ht_proposals",
-          "tableTo": "ht_consumers",
+        "powerroi_scenarios_project_id_powerroi_projects_id_fk": {
+          "name": "powerroi_scenarios_project_id_powerroi_projects_id_fk",
+          "tableFrom": "powerroi_scenarios",
+          "tableTo": "powerroi_projects",
           "columnsFrom": [
-            "consumer_id"
+            "project_id"
           ],
           "columnsTo": [
             "id"
@@ -47239,9 +47109,9 @@
           "onDelete": "no action",
           "onUpdate": "no action"
         },
-        "ht_proposals_created_by_users_id_fk": {
-          "name": "ht_proposals_created_by_users_id_fk",
-          "tableFrom": "ht_proposals",
+        "powerroi_scenarios_created_by_users_id_fk": {
+          "name": "powerroi_scenarios_created_by_users_id_fk",
+          "tableFrom": "powerroi_scenarios",
           "tableTo": "users",
           "columnsFrom": [
             "created_by"
@@ -47259,8 +47129,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.ht_unlocks": {
-      "name": "ht_unlocks",
+    "public.powerroi_shares": {
+      "name": "powerroi_shares",
       "schema": "",
       "columns": {
         "id": {
@@ -47270,126 +47140,32 @@
           "notNull": true,
           "default": "gen_random_uuid()"
         },
-        "user_id": {
-          "name": "user_id",
+        "project_id": {
+          "name": "project_id",
           "type": "uuid",
           "primaryKey": false,
           "notNull": true
         },
-        "token_hash": {
-          "name": "token_hash",
+        "purpose": {
+          "name": "purpose",
           "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "ok": {
-          "name": "ok",
-          "type": "boolean",
           "primaryKey": false,
           "notNull": true
         },
-        "expires_at": {
-          "name": "expires_at",
-          "type": "timestamp with time zone",
+        "fields": {
+          "name": "fields",
+          "type": "text[]",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true
         },
-        "ip": {
-          "name": "ip",
-          "type": "text",
+        "approved_by": {
+          "name": "approved_by",
+          "type": "uuid",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true
         },
         "created_at": {
           "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "ht_unlocks_user_idx": {
-          "name": "ht_unlocks_user_idx",
-          "columns": [
-            {
-              "expression": "user_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "created_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "ht_unlocks_user_id_users_id_fk": {
-          "name": "ht_unlocks_user_id_users_id_fk",
-          "tableFrom": "ht_unlocks",
-          "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.ht_vault": {
-      "name": "ht_vault",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "integer",
-          "primaryKey": true,
-          "notNull": true,
-          "default": 1
-        },
-        "password_hash": {
-          "name": "password_hash",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "password_set_by": {
-          "name": "password_set_by",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "password_set_at": {
-          "name": "password_set_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "settings": {
-          "name": "settings",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'{}'::jsonb"
-        },
-        "updated_at": {
-          "name": "updated_at",
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": true,
@@ -47398,140 +47174,12 @@
       },
       "indexes": {},
       "foreignKeys": {
-        "ht_vault_password_set_by_users_id_fk": {
-          "name": "ht_vault_password_set_by_users_id_fk",
-          "tableFrom": "ht_vault",
-          "tableTo": "users",
+        "powerroi_shares_project_id_powerroi_projects_id_fk": {
+          "name": "powerroi_shares_project_id_powerroi_projects_id_fk",
+          "tableFrom": "powerroi_shares",
+          "tableTo": "powerroi_projects",
           "columnsFrom": [
-            "password_set_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.ht_visits": {
-      "name": "ht_visits",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "consumer_id": {
-          "name": "consumer_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "scheduled_at": {
-          "name": "scheduled_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "agent_user_id": {
-          "name": "agent_user_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "status": {
-          "name": "status",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'scheduled'"
-        },
-        "notes": {
-          "name": "notes",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "outcome": {
-          "name": "outcome",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "created_by": {
-          "name": "created_by",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "ht_visits_agent_idx": {
-          "name": "ht_visits_agent_idx",
-          "columns": [
-            {
-              "expression": "agent_user_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "scheduled_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "ht_visits_consumer_idx": {
-          "name": "ht_visits_consumer_idx",
-          "columns": [
-            {
-              "expression": "consumer_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "ht_visits_consumer_id_ht_consumers_id_fk": {
-          "name": "ht_visits_consumer_id_ht_consumers_id_fk",
-          "tableFrom": "ht_visits",
-          "tableTo": "ht_consumers",
-          "columnsFrom": [
-            "consumer_id"
+            "project_id"
           ],
           "columnsTo": [
             "id"
@@ -47539,25 +47187,12 @@
           "onDelete": "no action",
           "onUpdate": "no action"
         },
-        "ht_visits_agent_user_id_users_id_fk": {
-          "name": "ht_visits_agent_user_id_users_id_fk",
-          "tableFrom": "ht_visits",
+        "powerroi_shares_approved_by_users_id_fk": {
+          "name": "powerroi_shares_approved_by_users_id_fk",
+          "tableFrom": "powerroi_shares",
           "tableTo": "users",
           "columnsFrom": [
-            "agent_user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        },
-        "ht_visits_created_by_users_id_fk": {
-          "name": "ht_visits_created_by_users_id_fk",
-          "tableFrom": "ht_visits",
-          "tableTo": "users",
-          "columnsFrom": [
-            "created_by"
+            "approved_by"
           ],
           "columnsTo": [
             "id"

@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { countryCode, guessSector, OPS_STATES } from '@collabiz/types';
 
 export interface FeedItem {
-  externalId: string; kind: 'tender' | 'scheme' | 'scheme_update' | 'award'; title: string; summary: string | null; organisation: string | null; refNo: string | null;
+  externalId: string; kind: 'tender' | 'scheme' | 'scheme_update' | 'award' | 'project'; title: string; summary: string | null; organisation: string | null; refNo: string | null;
   url: string; publishedOn: string | null; closesOn: string | null;
   // Optional BIE fields — only what the source publishes.
   country?: string | null; city?: string | null; valueAmount?: number | null; valueCurrency?: string | null; quantity?: string | null; eligibility?: string | null;
@@ -100,7 +100,7 @@ export function classify(i: Pick<FeedItem, 'title' | 'summary' | 'kind'> & Parti
   const t = `${i.title} ${i.summary ?? ''}`;
   const solar = !!i.solarHint || /\b(solar|pv|photovoltaic|rooftop|bess|battery|storage|wind|hybrid|renewable|green hydrogen|re power|ists)\b/i.test(t);
   const sector = solar ? 'solar' : guessSector(t);
-  const work = i.kind === 'tender' || i.kind === 'award';
+  const work = i.kind === 'tender' || i.kind === 'award' || i.kind === 'project';
   const goals = new Set<string>(work ? ['tenders_epc', 'find_customers'] : ['discounted_power', 'energy_benefits']);
   const types = new Set<string>(work ? (i.typesHint?.length ? i.typesHint : ['contractor_epc']) : ['land_roof_owner', 'retail_store', 'office_bpo']);
   // Supply work suits manufacturers and traders (title only — summaries mention "procurement" everywhere).
@@ -115,6 +115,7 @@ export function classify(i: Pick<FeedItem, 'title' | 'summary' | 'kind'> & Parti
   const cats = new Set<string>(i.categoriesHint ?? []);
   if (i.kind === 'tender') cats.add('tender');
   if (i.kind === 'award') { cats.add('subcontracting'); goals.add('project_team'); }
+  if (i.kind === 'project') { goals.add('investment_jv'); goals.add('project_team'); }
   if (solar) cats.add('energy');
   if (/\b(joint venture|consortium|partnership|alliance)\b/i.test(t)) cats.add('collaboration');
   if (/\b(investors?|equity|private placement|fund ?raising)\b/i.test(t)) cats.add('investment');
@@ -208,6 +209,27 @@ export function parseTed(json: string, today = new Date().toISOString().slice(0,
         : cpv.every((c) => c.startsWith('0931') || c.startsWith('653') || c.startsWith('091')) ? ['trader_exporter'] : ['manufacturer', 'trader_exporter', 'contractor_epc'],
     });
   }
+  return out;
+}
+
+/**
+ * Asian Development Bank "proposed projects" RSS (www.adb.org/rss/proposed-projects): the bank's pipeline of projects
+ * being prepared for financing — early notice for EPC firms, suppliers, consultants and co-financiers. The feed gives
+ * title, link and description only; country, value and dates are left empty rather than guessed.
+ */
+export function parseAdbProjects(xml: string): FeedItem[] {
+  if (!/<rss\b|<channel\b/i.test(xml)) throw new Error('ADB answer was not an RSS feed');
+  const out: FeedItem[] = [];
+  for (const m of xml.matchAll(/<item>([\s\S]*?)<\/item>/gi)) {
+    const tag = (t: string) => { const v = m[1].match(new RegExp(`<${t}>([\\s\\S]*?)<\\/${t}>`, 'i'))?.[1] ?? ''; return text(v.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')); };
+    const title = tag('title'); const link = tag('link');
+    const projectNo = link.match(/\/projects\/([\w-]+)\//)?.[1];
+    if (!title || !link.startsWith('https://www.adb.org/') || !projectNo) continue;
+    out.push({ externalId: projectNo, kind: 'project', title: clip(title, 300)!, summary: clip(tag('description'), 1200), organisation: 'Asian Development Bank (proposed financing)',
+      refNo: `ADB ${projectNo}`, url: link, publishedOn: null, closesOn: null, country: null, documents: [],
+      categoriesHint: ['investment', 'collaboration'], typesHint: ['contractor_epc', 'consultant', 'manufacturer', 'investor'] });
+  }
+  if (!out.length) throw new Error('No projects found in the ADB feed — the feed may have changed');
   return out;
 }
 

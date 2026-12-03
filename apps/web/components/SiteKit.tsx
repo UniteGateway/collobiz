@@ -6,11 +6,11 @@
  */
 import React, { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { SOCIAL_NETWORKS, type SocialKey, type SocialLinks } from '@collabiz/types';
+import { APP_STORES, SOCIAL_NETWORKS, UNITE_WHATSAPP_FALLBACK, type AppLinks, type SocialKey, type SocialLinks } from '@collabiz/types';
 import { api } from '@/lib/api';
 
 export interface SiteVideo { youtubeId: string; title: string; description: string | null; placements: string[] }
-interface Site { social: SocialLinks; videos: SiteVideo[] }
+interface Site { social: SocialLinks; apps?: AppLinks; videos: SiteVideo[] }
 
 let cache: Site | null = null;
 let pending: Promise<Site> | null = null;
@@ -37,19 +37,51 @@ const ICON: Record<SocialKey, React.ReactNode> = {
   telegram: <path d="M21.5 3.5L2.8 10.7c-1 .4-1 1.6 0 1.9l4.6 1.5 1.8 5.6c.2.7 1.1.9 1.6.4l2.6-2.4 4.7 3.5c.7.5 1.6.1 1.8-.7l3-15.5c.2-1-.7-1.8-1.6-1.5zM9.6 14.2l8.6-7.6-6.8 8.9-.4 3z" fill="currentColor" />,
 };
 
-/** Social icons for the links admins have set (none shown when none are set — never placeholder links). */
-export function SocialIcons({ size = 'lg', className = '', heading }: { size?: 'md' | 'lg'; className?: string; heading?: React.ReactNode }) {
+/**
+ * Social icons. Networks with an official link (Admin → Website content) are links; the others can be shown as
+ * "coming soon" (not links, never placeholder URLs). WhatsApp uses Unite's contact number until a link is set.
+ */
+export function SocialIcons({ size = 'lg', className = '', heading, showPending = false }: { size?: 'md' | 'lg' | 'xl'; className?: string; heading?: React.ReactNode; showPending?: boolean }) {
   const s = useSite();
-  const links = SOCIAL_NETWORKS.filter((n) => s?.social?.[n.key]);
-  if (!links.length) return null;
+  const href = (k: SocialKey) => s?.social?.[k] || (k === 'whatsapp' ? UNITE_WHATSAPP_FALLBACK : undefined);
+  const list = SOCIAL_NETWORKS.filter((n) => showPending || href(n.key));
+  if (!list.length) return null;
   return (
     <>{heading}<ul className={`cz-social cz-social-${size} ${className}`} aria-label="Unite Group on social media" data-social>
-      {links.map((n) => (
-        <li key={n.key}><a href={s!.social[n.key]} target="_blank" rel="noopener noreferrer" aria-label={`${n.label} (opens in a new tab)`} data-network={n.key}>
-          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden>{ICON[n.key]}</svg><span>{n.label}</span>
-        </a></li>
-      ))}
+      {list.map((n) => {
+        const url = href(n.key);
+        const icon = <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden>{ICON[n.key]}</svg>;
+        return (
+          <li key={n.key}>{url
+            ? <a href={url} target="_blank" rel="noopener noreferrer" aria-label={`${n.label} (opens in a new tab)`} data-network={n.key}>{icon}<span>{n.label}</span></a>
+            : <span className="cz-social-soon" data-network={n.key} data-pending title={`${n.label} — coming soon`} aria-label={`${n.label} — coming soon`}>{icon}<span>{n.label}</span><em>Soon</em></span>}
+          </li>
+        );
+      })}
     </ul></>
+  );
+}
+
+const STORE_ICON = {
+  android: <path d="M7 3.5l1.3 2.2A7.4 7.4 0 0112 4.8c1.3 0 2.6.3 3.7.9L17 3.5M5 12a7 7 0 0114 0v.5H5zM5 13.5h14V18a2 2 0 01-2 2H7a2 2 0 01-2-2zM9.2 9.3a.8.8 0 100-1.6.8.8 0 000 1.6zm5.6 0a.8.8 0 100-1.6.8.8 0 000 1.6z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />,
+  ios: <><rect x="6.5" y="2.5" width="11" height="19" rx="2.6" fill="none" stroke="currentColor" strokeWidth="1.7" /><path d="M10.5 18.5h3" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" /></>,
+};
+/** "Get the COLLABIZ app": store buttons that become links once the store pages are set in Admin → Website content. */
+export function AppDownload({ heading }: { heading?: React.ReactNode }) {
+  const s = useSite();
+  return (
+    <div className="cz-apps" data-apps>
+      {heading}
+      <div className="cz-apps-row">
+        {APP_STORES.map((a) => {
+          const url = s?.apps?.[a.key];
+          const inner = <><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden>{STORE_ICON[a.key]}</svg><span><small>{url ? 'Get it on' : 'Coming soon on'}</small><strong>{a.label}</strong></span></>;
+          return url
+            ? <a key={a.key} href={url} target="_blank" rel="noopener noreferrer" className="cz-app-btn" data-store={a.key} aria-label={`Get the COLLABIZ app on ${a.label} (opens in a new tab)`}>{inner}</a>
+            : <span key={a.key} className="cz-app-btn is-soon" data-store={a.key} data-pending aria-label={`COLLABIZ app for ${a.note} — coming soon`}>{inner}</span>;
+        })}
+      </div>
+    </div>
   );
 }
 
