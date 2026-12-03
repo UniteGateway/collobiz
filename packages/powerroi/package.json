@@ -1,0 +1,21 @@
+{
+  "name": "@collabiz/powerroi",
+  "version": "0.1.0",
+  "private": true,
+  "description": "POWERROI renewable energy investment engine: solar, wind, BESS, hybrid, charging sources, IEX time-block dispatch, financing, cash flows, IRR/NPV/LCOE, sensitivity and comparison. Pure TypeScript, no I/O, no AI.",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint src",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@collabiz/config": "workspace:*",
+    "typescript": "~5.9.3",
+    "vitest": "^3.2.4",
+    "eslint": "^9.39.0",
+    "@types/node": "^22.15.0"
+  }
+}

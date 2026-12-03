@@ -1,7 +1,7 @@
 import { BadRequestException, CallHandler, ConflictException, ExecutionContext, Injectable, NestInterceptor, SetMetadata } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { and, eq, isNull } from 'drizzle-orm';
-import { from, of, switchMap, tap } from 'rxjs';
+import { catchError, concatMap, from, of, switchMap } from 'rxjs';
 import { InjectDb, type Db } from '../db/client';
 import { idempotencyKeys } from '../db/schema';
 import { sha256 } from './crypto';
@@ -45,13 +45,14 @@ export class IdempotencyInterceptor implements NestInterceptor {
         r.replay
           ? of(r.body)
           : next.handle().pipe(
-              tap({
-                next: async (body) => {
-                  await this.db.update(idempotencyKeys).set({ statusCode: res.statusCode ?? 200, response: body ?? null }).where(where);
-                },
-                error: async () => {
-                  await this.db.delete(idempotencyKeys).where(where);
-                },
+              // Save the outcome before the response leaves, so an immediate retry replays it instead of seeing "in progress".
+              concatMap(async (body) => {
+                await this.db.update(idempotencyKeys).set({ statusCode: res.statusCode ?? 200, response: body ?? null }).where(where);
+                return body;
+              }),
+              catchError(async (e) => {
+                await this.db.delete(idempotencyKeys).where(where);
+                throw e;
               }),
             ),
       ),

@@ -4,6 +4,11 @@ All notable changes to COLLABIZ. Format: [Keep a Changelog](https://keepachangel
 
 ## [Unreleased]
 
+### POWERROI: renewable energy investment calculator
+- New engine package `@collabiz/powerroi`: solar, wind, generation cost and LCOE, standalone BESS (charging sources, ageing, replacement), hybrid hour-by-hour balance with delivered CUF, IEX time-block dispatch, bank finance, 25-year cash flows, IRR, NPV, DSCR, captive and group captive, BOOT/RESCO/leasing, sensitivity and comparison. 30 formula tests reproduce every figure in the blueprint
+- Web calculators with instant results, saved projects and scenarios, comparison, Excel export with live formulas, A4 report, DPR outline and investor proposal, and Convert to Business Opportunity (member chooses what to share; opens a draft offer)
+- API with organisation sharing, admin-managed default assumptions and report history; migration 0081
+
 ### Business Intelligence Engine: more sources
 - ADB proposed projects (official RSS): the Asian Development Bank's financing pipeline, which turns on the Investment agent; pipeline items expire 14 days after ADB stops listing them
 - Member posts in Discover: marketplace opportunities the member may see and open Unite offers sent to their company, opened inside COLLABIZ (web and mobile); these feed the Partnership, Commission and Market agents (8 of 12 agents now working)
