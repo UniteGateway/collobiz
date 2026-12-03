@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useSession } from '@/lib/session';
 import { GuideChat } from './GuideChat';
-import { PageVideos, SocialIcons } from './SiteKit';
+import { AppDownload, PageVideos, SocialIcons } from './SiteKit';
 import { MegaAccordion, MegaNav, PUBLIC_MENUS } from './MegaMenu';
 
 /** Full-width mega menus with thumbnails (components/MegaMenu.tsx); an accordion of the same menus on phones. */
@@ -52,7 +52,8 @@ export function SiteFooter() {
             <a className="cz-bigfoot-phone" href="tel:+919667660773">+91 96676 60773</a>
           </div>
           <div className="cz-bigfoot-follow">
-            <SocialIcons size="lg" heading={<h4>Follow Unite Group</h4>} />
+            <SocialIcons size="xl" showPending heading={<h4>Follow Unite Group</h4>} />
+            <AppDownload heading={<h4>Get the COLLABIZ app</h4>} />
             <Link href="/start" className="cz-btn cz-btn-accent">Get started free</Link>
           </div>
         </div>

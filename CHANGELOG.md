@@ -9,6 +9,20 @@ All notable changes to COLLABIZ. Format: [Keep a Changelog](https://keepachangel
 - Web calculators with instant results, saved projects and scenarios, comparison, Excel export with live formulas, A4 report, DPR outline and investor proposal, and Convert to Business Opportunity (member chooses what to share; opens a draft offer)
 - API with organisation sharing, admin-managed default assumptions and report history; migration 0081
 
+### Business Intelligence Engine: more sources
+- ADB proposed projects (official RSS): the Asian Development Bank's financing pipeline, which turns on the Investment agent; pipeline items expire 14 days after ADB stops listing them
+- Member posts in Discover: marketplace opportunities the member may see and open Unite offers sent to their company, opened inside COLLABIZ (web and mobile); these feed the Partnership, Commission and Market agents (8 of 12 agents now working)
+- Checked and not used: ADB tender RSS (out of date), UNGM (no public feed), EBRD (no public feed), AfDB (refuses automated visitors), IBBI auction notices (login required)
+
+### Large footer: social icons and app download
+- All social networks shown as large brand-coloured icons; networks without an official link are dimmed with "Soon" and are not links; WhatsApp uses Unite's contact number until set
+- "Get the COLLABIZ app" buttons (Google Play, App Store) that read "Coming soon" until admins enter the store pages (Admin → Website content → App store links; official store hosts only)
+
+### U meet: self-hosted video with token sign-in
+- Optional Jitsi Meet services in the single-server setup (`setup.sh --meet <domain>`, profile `meet`, pinned release, HTTPS via Caddy, UDP 10000)
+- Signed per-meeting join tokens: only invited attendees join, the organiser moderates, and tokens expire 30 minutes after the meeting; plain links remain for testing
+- Website build carries the meeting host for its security policy; docs list the remaining Unite content (social accounts, YouTube videos)
+
 ### Self-hosted AI (Ollama, optional)
 - `AI_PROVIDER=ollama` with `OLLAMA_URL`: one shared AI client (`common/llm.ts`) for Claude and Ollama, used by the Finder free-text reader, Venture AI agents (₹0 per-use cost), bill photos (with an optional vision model) and the opportunity engine
 - English AI summaries (labelled drafts) for foreign-language TED notices, at most 30 per run, written once per notice version (`BIE_AI_SUMMARIES`); migration 0080

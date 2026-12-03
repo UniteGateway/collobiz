@@ -62,10 +62,15 @@ async function checkFooter(page, label, signedIn) {
   await foot.scrollIntoViewIfNeeded();
   await waitImages(page, '.cz-bigfoot-brands img');
   check((await foot.locator('.cz-bigfoot-brands img').count()) === 12 && await imagesLoaded(foot.locator('.cz-bigfoot-brands img')), `${label}: footer shows 12 Unite business logos`);
-  // Social icons mirror what admins set in Admin → Website content — never placeholder links.
-  const set = Object.values((await (await page.request.get(API + '/v1/public/site')).json()).social ?? {}).filter(Boolean).length;
-  const social = await foot.locator('[data-social] a').count();
-  check(social === set, `${label}: footer shows the ${set} social link(s) admins have set`);
+  // Social icons: links only for what admins set (WhatsApp falls back to Unite's contact number); the rest are shown as
+  // "coming soon" without a link — never placeholder URLs. App store buttons are links only once a store page is set.
+  const site = await (await page.request.get(API + '/v1/public/site')).json();
+  const set = Object.entries(site.social ?? {}).filter(([, v]) => !!v).map(([k]) => k);
+  const links = set.length + (set.includes('whatsapp') ? 0 : 1);
+  check((await foot.locator('[data-social] a').count()) === links, `${label}: footer links ${links} social network(s)`);
+  check((await foot.locator('[data-social] [data-pending]').count()) === 7 - links && (await foot.locator('[data-social] [data-pending] a, [data-social] [data-pending][href]').count()) === 0, `${label}: other networks show as "coming soon" without links`);
+  const stores = Object.values(site.apps ?? {}).filter(Boolean).length;
+  check((await foot.locator('[data-apps] a').count()) === stores && (await foot.locator('[data-apps] [data-pending]').count()) === 2 - stores, `${label}: app store buttons are links only when set`);
   check((await foot.getByRole('navigation', { name: 'Your account' }).count()) === (signedIn ? 1 : 0), `${label}: footer ${signedIn ? 'adds' : 'hides'} the "Your account" column`);
   await shot(page, `${label}-footer`);
 }

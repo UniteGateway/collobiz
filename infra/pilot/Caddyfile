@@ -26,3 +26,6 @@
 	respond @blocked "Not available from this network" 403
 	reverse_proxy admin:3001
 }
+
+# Optional extra sites written by setup.sh (e.g. sites/meet.caddy for self-hosted U meet video).
+import /etc/caddy/sites/*.caddy

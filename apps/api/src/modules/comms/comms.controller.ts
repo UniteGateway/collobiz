@@ -1,3 +1,4 @@
+import { createHmac } from 'node:crypto';
 /**
  * Stage 13 — Messaging, meetings and support (screens 105–112, 147, 150).
  *
@@ -109,6 +110,27 @@ export class CommsService {
     }
     return due.length;
   }
+}
+
+/**
+ * Jitsi join link. With MEETING_JITSI_APP_ID/SECRET set (self-hosted Jitsi, AUTH_TYPE=jwt) the link carries a signed
+ * token valid only for this room until 30 minutes after the meeting ends; the organiser is the moderator. Without them
+ * the plain room link is used (fine for testing; not for business meetings).
+ */
+export async function jitsiJoinUrl(m: { roomKey: string; organizerUserId: string; endsAt: Date }, ctx: RequestContext, name: string) {
+  const c = config();
+  const room = `collabiz-${m.roomKey}`;
+  const base = `${c.MEETING_JITSI_BASE_URL.replace(/\/+$/, '')}/${room}`;
+  if (!c.MEETING_JITSI_APP_ID || !c.MEETING_JITSI_APP_SECRET) return base;
+  const b64 = (o: unknown) => Buffer.from(JSON.stringify(o)).toString('base64url');
+  const now = Math.floor(Date.now() / 1000);
+  // sub '*': any domain on your own Jitsi; the room claim still limits the token to this one meeting.
+  const payload = { aud: 'jitsi', iss: c.MEETING_JITSI_APP_ID, sub: '*', room, nbf: now - 60,
+    exp: Math.floor(m.endsAt.getTime() / 1000) + 30 * 60, moderator: m.organizerUserId === ctx.userId,
+    context: { user: { id: ctx.userId, name, moderator: m.organizerUserId === ctx.userId ? 'true' : 'false' } } };
+  const head = `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64(payload)}`;
+  const sig = createHmac('sha256', c.MEETING_JITSI_APP_SECRET).update(head).digest('base64url');
+  return `${base}?jwt=${head}.${sig}`;
 }
 
 @ApiTags('messaging')
@@ -334,7 +356,12 @@ export class CommsController {
     const now = Date.now();
     const joinable = m.status === 'scheduled' && now >= m.startsAt.getTime() - 15 * 60_000 && now <= m.endsAt.getTime() + 30 * 60_000;
     return { ...m, roomKey: undefined, isOrganizer: m.organizerUserId === ctx.userId, attendees: att.map((x) => ({ userId: x.a.userId, name: x.name, org: x.org, rsvp: x.a.rsvp, joinedAt: x.a.joinedAt })),
-      video: { provider, configured: provider === 'jitsi', joinable, joinUrl: provider === 'jitsi' && joinable ? `${config().MEETING_JITSI_BASE_URL}/collabiz-${m.roomKey}` : null } };
+      video: { provider, configured: provider === 'jitsi', joinable, secured: !!(config().MEETING_JITSI_APP_ID && config().MEETING_JITSI_APP_SECRET),
+        joinUrl: provider === 'jitsi' && joinable ? await jitsiJoinUrl(m, ctx, await this.displayName(ctx.userId)) : null } };
+  }
+  private async displayName(userId: string) {
+    const [u] = await this.db.select({ name: users.fullName }).from(users).where(eq(users.id, userId)).limit(1);
+    return u?.name ?? 'COLLABIZ member';
   }
 
   @Post('meetings/:id/rsvp')

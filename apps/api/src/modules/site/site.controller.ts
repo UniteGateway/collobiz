@@ -12,7 +12,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { and, asc, desc, eq, inArray, ne, or } from 'drizzle-orm';
 import { z } from 'zod';
-import { GUIDE_WELCOME, GuideMessageSchema, SocialLinksSchema, VideoSchema, guideReply, youtubeId } from '@collabiz/types';
+import { GUIDE_WELCOME, GuideMessageSchema, AppLinksSchema, SocialLinksSchema, VideoSchema, guideReply, youtubeId } from '@collabiz/types';
 import { InjectDb, type Db } from '../../db/client';
 import { guideConversations, guideMessages, meetingAttendees, meetingMessages, meetings, memberships, notifications, organizations, siteSettings, siteVideos, users } from '../../db/schema';
 import { body } from '../../common/http';
@@ -36,16 +36,18 @@ export class SiteController {
   @Get('public/site')
   async site() {
     const [social] = await this.db.select().from(siteSettings).where(eq(siteSettings.key, 'social')).limit(1);
+    const [apps] = await this.db.select().from(siteSettings).where(eq(siteSettings.key, 'apps')).limit(1);
     const videos = await this.db.select({ youtubeId: siteVideos.youtubeId, title: siteVideos.title, description: siteVideos.description, placements: siteVideos.placements }).from(siteVideos)
       .where(eq(siteVideos.published, true)).orderBy(asc(siteVideos.sort), desc(siteVideos.createdAt)).limit(200);
-    return { social: social?.value ?? {}, videos };
+    return { social: social?.value ?? {}, apps: apps?.value ?? {}, videos };
   }
 
   @Get('admin/site')
   async adminSite(@Ctx() ctx: RequestContext) {
     if (!staff(ctx)) throw new ForbiddenException('Only Unite admins manage website content');
     const [social] = await this.db.select().from(siteSettings).where(eq(siteSettings.key, 'social')).limit(1);
-    return { social: social?.value ?? {}, videos: await this.db.select().from(siteVideos).orderBy(asc(siteVideos.sort), desc(siteVideos.createdAt)) };
+    const [apps] = await this.db.select().from(siteSettings).where(eq(siteSettings.key, 'apps')).limit(1);
+    return { social: social?.value ?? {}, apps: apps?.value ?? {}, videos: await this.db.select().from(siteVideos).orderBy(asc(siteVideos.sort), desc(siteVideos.createdAt)) };
   }
 
   @Put('admin/site/social')
@@ -55,6 +57,16 @@ export class SiteController {
     await this.db.insert(siteSettings).values({ key: 'social', value, updatedBy: ctx.userId }).onConflictDoUpdate({ target: siteSettings.key, set: { value, updatedBy: ctx.userId, updatedAt: new Date() } });
     await this.audit.record(ctx, { action: 'site.social_updated', objectType: 'site_settings', objectId: 'social', after: value });
     return { social: value };
+  }
+
+  /** App store pages for the COLLABIZ app (Google Play, App Store). Empty = "Coming soon" on the site. */
+  @Put('admin/site/apps')
+  async setApps(@Ctx() ctx: RequestContext, @Body(body(AppLinksSchema)) b: Record<string, string | undefined>) {
+    if (!staff(ctx)) throw new ForbiddenException();
+    const value = Object.fromEntries(Object.entries(b).filter(([, v]) => !!v));
+    await this.db.insert(siteSettings).values({ key: 'apps', value, updatedBy: ctx.userId }).onConflictDoUpdate({ target: siteSettings.key, set: { value, updatedBy: ctx.userId, updatedAt: new Date() } });
+    await this.audit.record(ctx, { action: 'site.apps_updated', objectType: 'site_settings', objectId: 'apps', after: value });
+    return { apps: value };
   }
 
   @Post('admin/site/videos')
