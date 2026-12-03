@@ -81,6 +81,9 @@ const Env = z.object({
   PUSH_PROVIDER: z.enum(['none', 'expo']).default('none'),
   EXPO_ACCESS_TOKEN: z.string().optional(),
   MEETING_JITSI_BASE_URL: z.string().url().default('https://meet.jit.si'),
+  /** Self-hosted Jitsi with token authentication (AUTH_TYPE=jwt): only invited attendees can join; the organiser moderates. */
+  MEETING_JITSI_APP_ID: opt(z.string()),
+  MEETING_JITSI_APP_SECRET: opt(z.string().min(32)),
   /** Shows the 'demonstration environment' ribbon; demo seeds are refused in production regardless. */
   DEMO_MODE: bool.default(false),
   FEATURE_INVESTOR_DATA_ROOM: bool.default(false),

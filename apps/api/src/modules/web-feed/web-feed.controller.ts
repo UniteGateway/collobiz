@@ -112,6 +112,13 @@ export class WebFeedService implements OnModuleInit, OnModuleDestroy {
     if (buf.length > 5_000_000) throw new Error('Page larger than 5 MB');
     return buf.toString('utf8');
   }
+  /** With saved pages (tests, offline demos): the date in captured-on.txt, so saved deadlines do not lapse with the calendar. */
+  private async fixtureDate(): Promise<string | undefined> {
+    const dir = config().WEB_FEED_FIXTURE_DIR;
+    if (!dir) return undefined;
+    const d = (await readFile(join(dir, 'captured-on.txt'), 'utf8').catch(() => '')).trim();
+    return /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : undefined;
+  }
   private async allowed(url: string, code: string) {
     if (config().WEB_FEED_FIXTURE_DIR) return true;
     const u = new URL(url);
@@ -138,12 +145,13 @@ export class WebFeedService implements OnModuleInit, OnModuleDestroy {
       // Documented public APIs are meant for programs; robots.txt applies to the web pages we read.
       if (src.reliability !== 'official_api' && !(await this.allowed(src.url, code))) return finish({ status: 'blocked_by_robots', error: 'The site’s robots.txt does not allow reading this page' });
       const html = await this.fetchText(src.url, code);
+      const asOf = await this.fixtureDate(); // saved pages are read as of the day they were saved
       let items: FeedItem[]; let contentHash: string | null = null;
       if (code === 'seci') items = parseSeci(html, src.url);
       else if (code === 'cppp') items = parseCppp(html, src.url);
       else if (code === 'pm_surya_ghar') { const r = parsePmSuryaGhar(html, src.url, src.contentHash); items = r.items; contentHash = r.contentHash; }
-      else if (code === 'worldbank') items = parseWorldBank(html);
-      else if (code === 'ted') items = parseTed(html);
+      else if (code === 'worldbank') items = parseWorldBank(html, asOf);
+      else if (code === 'ted') items = parseTed(html, asOf);
       else if (code === 'adb_projects') items = parseAdbProjects(html);
       else throw new Error('No reader for this source');
       let added = 0, updated = 0;

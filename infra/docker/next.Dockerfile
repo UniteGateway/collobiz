@@ -4,6 +4,9 @@ FROM node:22-bookworm-slim AS build
 ARG APP
 # Builds behind a proxy: pass --build-arg HTTPS_PROXY=… and --build-arg NODE_USE_ENV_PROXY=1 (Node's fetch, used by corepack)
 ARG NODE_USE_ENV_PROXY
+# U meet video host for the website's content-security policy (built into the site): your self-hosted Jitsi URL.
+ARG MEETING_JITSI_BASE_URL=https://meet.jit.si
+ENV MEETING_JITSI_BASE_URL=${MEETING_JITSI_BASE_URL}
 WORKDIR /repo
 COPY . .
 RUN --mount=type=secret,id=ca,required=false \
