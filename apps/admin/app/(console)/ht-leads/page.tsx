@@ -114,11 +114,11 @@ export default function HtLeadsAdmin() {
           {Object.entries(HT_CATEGORY_ROMAN).map(([c, roman]) => (
             <div key={c} className="cz-row" style={{ gap: 6, alignItems: 'flex-end' }}>
               <TextInput label={`${roman} name`} value={settings.categoryNames[c] ?? ''} onChange={(e) => setK('categoryNames', { ...settings.categoryNames, [c]: e.target.value })} />
-              <TextInput label="₹/kWh" inputMode="decimal" value={settings.tariffByCategory[c] == null ? '' : String(settings.tariffByCategory[c])} onChange={(e) => { const t = { ...settings.tariffByCategory }; const v = numOrNull(e.target.value); if (v == null) delete t[c]; else t[c] = v; setK('tariffByCategory', t); }} />
+              <TextInput label={`${roman} energy charge (₹/kWh)`} inputMode="decimal" value={settings.tariffByCategory[c] == null ? '' : String(settings.tariffByCategory[c])} onChange={(e) => { const t = { ...settings.tariffByCategory }; const v = numOrNull(e.target.value); if (v == null) delete t[c]; else t[c] = v; setK('tariffByCategory', t); }} />
             </div>
           ))}
         </div>
-        <Button style={{ marginTop: 12 }} disabled={!s || act.pending} onClick={() => act.run(async () => { await api.put('/admin/ht/settings', settings); setS(null); })}>Save settings</Button>
+        <Button style={{ marginTop: 12 }} disabled={!s || act.pending} onClick={() => act.run(async () => { await api.put('/admin/ht/settings', settings); setS(null); setResult('Settings saved'); })}>Save settings</Button>
       </Card>
 
       <Card title="5. Access log" subtitle="Every unlock, list, view, contact reveal, visit, proposal, import and change. It cannot be edited or deleted." flush>

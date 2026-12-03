@@ -4285,7 +4285,7 @@ suites.push({
 // filters by segment, schedules a visit, reveals the contact with a reason, records the outcome and creates a proposal.
 suites.push({
   name: 'Unite Solar HT leads · password, grant, import, segments, visit, contact reveal, satellite, proposal',
-  run: async ({ page, WEB, ADMIN, shot }) => {
+  run: async ({ page, WEB, ADMIN, label, shot }) => {
     const PW = 'e2e-ht-password-2026';
     const csv = ['SCNO,NAME,CAT,VOLTAGE,CMD,SERV_TYPE,INDUSTY_TYPE,ENERGY_SALES,DEMAND,ADDRESS,PHONENO,EMAILID,CIR_NAME,DIV_NAME,SEC_NAME',
       'E2E-001,E2E Test Spinning Mill,1,33,2400,NG,TEST SPINNING,520000,1,Plot 1 Test Estate,9000000101,mill@example.com,E2E CIRCLE,DIV 1,SEC 1',
@@ -4307,9 +4307,10 @@ suites.push({
     await page.getByLabel(/^File/).setInputFiles({ name: 'ht-e2e.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
     await page.getByRole('button', { name: 'Import' }).click();
     await page.getByText(/3 rows read/).waitFor();
-    await page.getByLabel('₹/kWh').first().fill('7.65');
+    await page.getByLabel('HT-I energy charge (₹/kWh)').fill(label === 'mobile' ? '7.70' : '7.65');
     await page.getByRole('button', { name: 'Save settings' }).click();
-    await page.locator('tr[data-action="import"]').first().waitFor();
+    await page.getByText('Settings saved').waitFor();
+    await page.locator('tr[data-action="settings"]').first().waitFor();
     await shot('ht-admin');
 
     await webLogin(page, WEB, 'asha@voltepc.example');
@@ -4320,9 +4321,11 @@ suites.push({
     await page.getByRole('button', { name: 'Unlock' }).click();
     await page.getByText('E2E Test Spinning Mill').waitFor();
     await page.locator('.cz-ht-kpis button[data-seg="leasing"]').click();
+    await page.getByText('1–1 of 1 consumers').waitFor();
     await page.getByText('E2E Test Government Hospital').waitFor();
     if (await page.getByText('E2E Test Spinning Mill').count()) throw new Error('segment filter did not apply');
-    await page.locator('.cz-ht-kpis button[data-seg="leasing"]').click();
+    await page.locator('.cz-ht-kpis button', { hasText: 'All HT consumers' }).click();
+    await page.getByText('1–3 of 3 consumers').waitFor();
     await page.getByText('E2E Test Food Works').waitFor();
     await shot('ht-list');
     if (await page.getByText('9000000103').count()) throw new Error('phone shown in the list');
