@@ -24,3 +24,8 @@ infra/erpnext/erpnext.env
 # Source exports shared with the owner (never committed)
 collabiz-source-*.zip
 .vercel
+
+# Confidential DISCOM HT consumer files: import on the server only, never commit
+HT_INFO*
+*HT_INFO*.xlsx
+ht-data/

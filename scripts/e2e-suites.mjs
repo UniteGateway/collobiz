@@ -4280,3 +4280,75 @@ suites.push({
     await shot('team-member-view');
   },
 });
+
+// Unite Solar HT leads (confidential): admin sets the password, gives access and imports a synthetic file; an agent unlocks,
+// filters by segment, schedules a visit, reveals the contact with a reason, records the outcome and creates a proposal.
+suites.push({
+  name: 'Unite Solar HT leads · password, grant, import, segments, visit, contact reveal, satellite, proposal',
+  run: async ({ page, WEB, ADMIN, shot }) => {
+    const PW = 'e2e-ht-password-2026';
+    const csv = ['SCNO,NAME,CAT,VOLTAGE,CMD,SERV_TYPE,INDUSTY_TYPE,ENERGY_SALES,DEMAND,ADDRESS,PHONENO,EMAILID,CIR_NAME,DIV_NAME,SEC_NAME',
+      'E2E-001,E2E Test Spinning Mill,1,33,2400,NG,TEST SPINNING,520000,1,Plot 1 Test Estate,9000000101,mill@example.com,E2E CIRCLE,DIV 1,SEC 1',
+      'E2E-002,E2E Test Government Hospital,2,11,350,G,,30000,1,2 Test Road,9000000102,,E2E CIRCLE,DIV 1,SEC 2',
+      'E2E-003,E2E Test Food Works,1,11,250,NG,TEST FOODS,18000,1,3 Test Lane,9000000103,food@example.com,E2E CIRCLE,DIV 2,SEC 3'].join('\n');
+    await adminLogin(page, ADMIN, 'superadmin@collabiz.local');
+    await page.goto(ADMIN + '/ht-leads');
+    await page.getByText('1. Module password').waitFor();
+    await page.getByLabel('New password (12+ characters)').fill(PW);
+    await page.getByLabel('Repeat').fill(PW);
+    await page.getByRole('button', { name: /(Set|Change) password/ }).click();
+    await page.getByText(/^Set \d/).waitFor();
+    await page.getByLabel('E-mail').fill('asha@voltepc.example');
+    await page.getByLabel('Role').selectOption('agent');
+    await page.getByRole('button', { name: 'Give access' }).click();
+    await page.locator('td', { hasText: 'asha@voltepc.example' }).first().waitFor();
+    await page.getByLabel('Module password (to import or delete)').fill(PW);
+    await page.getByRole('button', { name: 'Unlock' }).click();
+    await page.getByLabel(/^File/).setInputFiles({ name: 'ht-e2e.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
+    await page.getByRole('button', { name: 'Import' }).click();
+    await page.getByText(/3 rows read/).waitFor();
+    await page.getByLabel('₹/kWh').first().fill('7.65');
+    await page.getByRole('button', { name: 'Save settings' }).click();
+    await page.locator('tr[data-action="import"]').first().waitFor();
+    await shot('ht-admin');
+
+    await webLogin(page, WEB, 'asha@voltepc.example');
+    await page.goto(WEB + '/unite-solar/ht');
+    await page.getByRole('heading', { name: 'Enter the HT leads password' }).waitFor();
+    await shot('ht-lock');
+    await page.getByLabel('Password').fill(PW);
+    await page.getByRole('button', { name: 'Unlock' }).click();
+    await page.getByText('E2E Test Spinning Mill').waitFor();
+    await page.locator('.cz-ht-kpis button[data-seg="leasing"]').click();
+    await page.getByText('E2E Test Government Hospital').waitFor();
+    if (await page.getByText('E2E Test Spinning Mill').count()) throw new Error('segment filter did not apply');
+    await page.locator('.cz-ht-kpis button[data-seg="leasing"]').click();
+    await page.getByText('E2E Test Food Works').waitFor();
+    await shot('ht-list');
+    if (await page.getByText('9000000103').count()) throw new Error('phone shown in the list');
+    await page.getByRole('link', { name: 'E2E Test Food Works' }).click();
+    await page.getByText('Rooftop EPC').first().waitFor();
+    await page.getByText(/•+103/).waitFor();
+    await page.getByLabel('Date and time').fill(new Date(Date.now() + 86400000).toISOString().slice(0, 16));
+    await page.getByRole('button', { name: 'Schedule visit' }).click();
+    await page.getByText('Visit scheduled').first().waitFor();
+    await page.getByLabel('Why you need it (recorded)').fill('Confirm the site visit time');
+    await page.getByRole('button', { name: 'Show contact' }).click();
+    await page.getByText('9000000103').waitFor();
+    await page.getByLabel('Coordinates or Google Maps link').fill('17.4401, 78.3489');
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await page.getByRole('link', { name: /Open satellite view/ }).waitFor();
+    await page.getByRole('button', { name: 'Record outcome' }).click();
+    await page.getByLabel('Existing solar', { exact: true }).selectOption('rooftop');
+    await page.getByLabel('Usable roof (m²)').fill('1800');
+    await page.getByRole('button', { name: 'Save outcome' }).click();
+    await page.getByText('Has rooftop solar').first().waitFor();
+    await page.getByText('1,800 m²').waitFor();
+    await shot('ht-consumer');
+    await page.getByRole('button', { name: 'Create proposal' }).click();
+    await page.waitForURL(/\/unite-solar\/ht\/proposals\//);
+    await page.getByText(/Rooftop EPC for E2E Test Food Works/).waitFor();
+    await page.getByText('Simple payback').waitFor();
+    await shot('ht-proposal');
+  },
+});

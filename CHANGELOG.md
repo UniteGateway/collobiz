@@ -4,6 +4,12 @@ All notable changes to COLLABIZ. Format: [Keep a Changelog](https://keepachangel
 
 ## [Unreleased]
 
+### Unite Solar HT leads (confidential)
+- Protected workspace under Unite Solar for the DISCOM HT consumer list. To open it, a person needs an administrator grant (viewer, agent or manager, by circle) and the module password. The unlock is time-limited, failed tries are rate-limited, and removing access or changing the password signs people out
+- Encrypted personal fields; contacts masked until revealed with a reason; append-only access log (DB trigger); no export; admin delete-all
+- Segments (open access, project leasing, rooftop EPC) with editable rules; approximate consumption and plant size; site visits with outcome, existing solar, roof area and GPS; satellite view from coordinates; automatic proposals (EPC rate card, leasing, open access) with print to PDF
+- Migration 0081; docs/unite-solar/ht-leads.md; API tests (7) and a browser journey use invented data only
+
 ### Self-hosted AI (Ollama, optional)
 - `AI_PROVIDER=ollama` with `OLLAMA_URL`: one shared AI client (`common/llm.ts`) for Claude and Ollama, used by the Finder free-text reader, Venture AI agents (₹0 per-use cost), bill photos (with an optional vision model) and the opportunity engine
 - English AI summaries (labelled drafts) for foreign-language TED notices, at most 30 per run, written once per notice version (`BIE_AI_SUMMARIES`); migration 0080

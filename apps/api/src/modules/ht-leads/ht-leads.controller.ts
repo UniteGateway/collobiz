@@ -433,8 +433,9 @@ export class HtLeadsController {
   /** Deletes every HT consumer record, visit and proposal (the access log is kept). */
   @Post('admin/ht/purge')
   @HttpCode(200)
-  async purge(@Ctx() ctx: RequestContext, @Body(body(z.object({ confirm: z.literal('DELETE ALL HT DATA') }))) _b: { confirm: string }) {
+  async purge(@Ctx() ctx: RequestContext, @Req() req: Request, @Body(body(z.object({ confirm: z.literal('DELETE ALL HT DATA') }))) _b: { confirm: string }) {
     this.staff(ctx);
+    await this.svc.gate(ctx, req);
     const [{ n }] = await this.db.select({ n: count() }).from(htConsumers);
     await this.db.transaction(async (tx) => { await tx.delete(htProposals); await tx.delete(htVisits); await tx.delete(htConsumers); await tx.delete(htImportBatches); });
     await this.svc.log(ctx, 'purge', null, { consumers: Number(n) });
