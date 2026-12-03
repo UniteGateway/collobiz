@@ -110,6 +110,27 @@ describe('Business Intelligence Engine', () => {
     await post('/admin/bie/digest', t.ravi).expect(403);
   });
 
+  it('ADB proposed projects feed the Investment agent; member posts and Unite offers appear in Today with platform links', async () => {
+    const r = (await post('/admin/web-feed/sources/adb_projects/run', t.uniteAdmin).expect(200)).body;
+    expect(r).toMatchObject({ status: 'ok', found: 4, added: 4 });
+    const items = (await get('/admin/web-feed/items?status=pending&source=adb_projects', t.uniteAdmin).expect(200)).body;
+    expect(items[0]).toMatchObject({ kind: 'project', country: null, value: 'Not disclosed' });
+    expect(items[0].categories).toEqual(expect.arrayContaining(['investment', 'collaboration']));
+    expect(items[0].url).toMatch(/^https:\/\/www\.adb\.org\/projects\//);
+    await post('/admin/web-feed/items/review', t.uniteAdmin, { ids: items.map((i: any) => i.id), decision: 'approve' }).expect(200);
+    const o = (await get('/admin/web-feed', t.uniteAdmin).expect(200)).body;
+    expect(o.agents.find((a: any) => a.code === 'investment')).toMatchObject({ active: true });
+    expect(o.agents.find((a: any) => a.code === 'commission').note).toMatch(/Unite offers/);
+    const today = (await get('/bie/today', t.asha).expect(200)).body;
+    const posts = today.items.filter((i: any) => i.sourceCode === 'collabiz');
+    expect(posts.length).toBeGreaterThan(0); // seeded marketplace opportunities the member may see
+    expect(posts.every((p: any) => p.url.startsWith('/opportunities/') || p.url.startsWith('/offers/'))).toBe(true);
+    expect(today.items.some((i: any) => i.sourceCode === 'adb_projects')).toBe(true);
+    expect((await get('/bie/today?category=investment', t.asha).expect(200)).body.items.every((i: any) => i.categories.includes('investment'))).toBe(true);
+    await sql(`update web_items set last_seen_at = now() - interval '15 days' where source_code = 'adb_projects'`);
+    expect((await app.get(WebFeedService).expireDue('adb_projects')).length).toBe(4); // no longer listed by ADB for 14 days
+  });
+
   it('daily schedule uses each source’s own IST time; deadline check expires closed items', async () => {
     const feed = app.get(WebFeedService);
     await sql(`update web_sources set last_run_at = null`);
@@ -117,7 +138,7 @@ describe('Business Intelligence Engine', () => {
     expect(early.map((r) => r.source)).toEqual(['worldbank']);
     await sql(`update web_sources set last_run_at = '2026-12-01T19:10:00Z' where code = 'worldbank'`); // the run happened "then"
     const later = await feed.daily(new Date('2026-12-02T01:30:00Z')); // 07:00 IST same day: the rest are due
-    expect(later.map((r) => r.source).sort()).toEqual(['cppp', 'pm_surya_ghar', 'seci', 'ted']);
+    expect(later.map((r) => r.source).sort()).toEqual(['adb_projects', 'cppp', 'pm_surya_ghar', 'seci', 'ted']);
     const [it] = await sql(`select id from web_items where source_code = 'ted' and status = 'approved' limit 1`);
     await sql(`update web_items set closes_on = '2020-01-01' where id = $1`, [it.id]);
     const exp = await feed.expireDue();

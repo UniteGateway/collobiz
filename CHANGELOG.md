@@ -4,6 +4,11 @@ All notable changes to COLLABIZ. Format: [Keep a Changelog](https://keepachangel
 
 ## [Unreleased]
 
+### Business Intelligence Engine: more sources
+- ADB proposed projects (official RSS): the Asian Development Bank's financing pipeline, which turns on the Investment agent; pipeline items expire 14 days after ADB stops listing them
+- Member posts in Discover: marketplace opportunities the member may see and open Unite offers sent to their company, opened inside COLLABIZ (web and mobile); these feed the Partnership, Commission and Market agents (8 of 12 agents now working)
+- Checked and not used: ADB tender RSS (out of date), UNGM (no public feed), EBRD (no public feed), AfDB (refuses automated visitors), IBBI auction notices (login required)
+
 ### Large footer: social icons and app download
 - All social networks shown as large brand-coloured icons; networks without an official link are dimmed with "Soon" and are not links; WhatsApp uses Unite's contact number until set
 - "Get the COLLABIZ app" buttons (Google Play, App Store) that read "Coming soon" until admins enter the store pages (Admin → Website content → App store links; official store hosts only)
