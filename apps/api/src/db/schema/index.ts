@@ -43,3 +43,4 @@ export * from './comearn';
 export * from './collab-finder';
 export * from './ht-leads';
 export * from './powerroi';
+export * from './product-factory';
