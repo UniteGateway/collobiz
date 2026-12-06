@@ -237,3 +237,54 @@ export const dealSources = pgTable('deal_sources', {
   createdBy: uuid('created_by').notNull().references(() => users.id),
   createdAt: createdAt(),
 });
+
+/**
+ * Deal dashboard for one business deal: the owner's return projection, the protections offered, a market study with its
+ * sources, and video links. Who gave each part is shown with it; the Unite team may mark the return figures as checked.
+ */
+export const dealDashboards = pgTable('deal_dashboards', {
+  opportunityId: uuid('opportunity_id').primaryKey().references(() => opportunities.id),
+  roi: jsonb('roi').$type<{ investment: number; monthlyRevenue: number; monthlyCost: number; startMonth: number; horizonMonths: number; basis: string } | null>(),
+  roiCheckedBy: uuid('roi_checked_by').references(() => users.id),
+  roiCheckedAt: timestamp('roi_checked_at', { withTimezone: true }),
+  securities: jsonb('securities').$type<{ kind: string; detail: string; value?: string }[]>().notNull().default(sql`'[]'::jsonb`),
+  market: jsonb('market').$type<{ size?: string; demand?: string; competition?: string; location?: string; sources: { label: string; url?: string }[] } | null>(),
+  videos: jsonb('videos').$type<{ title: string; url: string }[]>().notNull().default(sql`'[]'::jsonb`),
+  /** Whether viewers may ask the Unite team for an online session about this deal. */
+  expertAvailable: boolean('expert_available').notNull().default(true),
+  updatedBy: uuid('updated_by').references(() => users.id),
+  updatedAt: updatedAt(),
+});
+
+/** Documents vault and pictures for a deal. Private storage; each file opens through a short signed link after an access check. */
+export const dealFiles = pgTable('deal_files', {
+  id: id(),
+  opportunityId: uuid('opportunity_id').notNull().references(() => opportunities.id),
+  kind: text('kind').notNull(), // presentation | pitch_deck | agreement | brochure | financials | licence | image | other
+  title: text('title').notNull(),
+  fileName: text('file_name').notNull(),
+  objectKey: text('object_key').notNull(),
+  sha256: text('sha256').notNull(),
+  size: integer('size').notNull(),
+  mime: text('mime').notNull(),
+  access: text('access').notNull(), // public | members | after_connect
+  uploadedBy: uuid('uploaded_by').notNull().references(() => users.id),
+  createdAt: createdAt(),
+}, (t) => [index('deal_files_opp_idx').on(t.opportunityId)]);
+
+/** "Expert advice": a business asks for an online session about a deal; the Unite team schedules it in U meet. */
+export const dealExpertSessions = pgTable('deal_expert_sessions', {
+  id: id(),
+  reference: text('reference').notNull().unique(),
+  opportunityId: uuid('opportunity_id').notNull().references(() => opportunities.id),
+  orgId: uuid('org_id').notNull().references(() => organizations.id),
+  userId: uuid('user_id').notNull().references(() => users.id),
+  topic: text('topic').notNull(),
+  preferred: jsonb('preferred').$type<string[]>().notNull().default(sql`'[]'::jsonb`),
+  status: text('status').notNull().default('requested'), // requested | scheduled | done | cancelled
+  meetingId: uuid('meeting_id'),
+  startsAt: timestamp('starts_at', { withTimezone: true }),
+  expertUserId: uuid('expert_user_id').references(() => users.id),
+  note: text('note'),
+  createdAt: createdAt(),
+}, (t) => [index('deal_expert_opp_idx').on(t.opportunityId), index('deal_expert_status_idx').on(t.status)]);

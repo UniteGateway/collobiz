@@ -16,11 +16,12 @@ export function PublicHeader() {
       <header className="cz-topbar cz-topbar-mega">
         <details className="cz-public-menu">
           <summary aria-label="Open menu">Menu</summary>
-          <nav aria-label="Mobile"><MegaAccordion menus={PUBLIC_MENUS} />{me ? <Link href="/dashboard" className="cz-btn cz-btn-accent">My dashboard</Link> : <><Link href="/start" className="cz-btn cz-btn-accent">Get started</Link><Link href="/login" className="cz-btn cz-btn-ghost">Sign in</Link></>}</nav>
+          <nav aria-label="Mobile"><MegaAccordion menus={PUBLIC_MENUS} /><Link href="/deals" className="cz-btn cz-btn-ghost">Business deals</Link>{me ? <Link href="/dashboard" className="cz-btn cz-btn-accent">My dashboard</Link> : <><Link href="/start" className="cz-btn cz-btn-accent">Get started</Link><Link href="/login" className="cz-btn cz-btn-ghost">Sign in</Link></>}</nav>
         </details>
         <Link href="/" className="cz-brand" aria-label="COLLABIZ home"><img src="/brand/collabiz-mark.svg" alt="" width={30} height={30} /><span>collabiz</span></Link>
         <MegaNav menus={PUBLIC_MENUS} />
         <div className="cz-spacer" />
+        <Link href="/deals" className="cz-btn cz-btn-ghost cz-btn-sm" data-deals-nav>Business deals</Link>
         {me ? <Link href="/dashboard" className="cz-btn cz-btn-accent cz-btn-sm">My dashboard</Link> : (
           <>
             <Link href="/login" className="cz-btn cz-btn-ghost cz-btn-sm cz-hide-xs">Sign in</Link>
@@ -59,7 +60,7 @@ export function SiteFooter() {
         </div>
         <div className="cz-bigfoot-grid" data-cols={me ? 5 : 4}>
           <nav aria-label="Get started"><h4>Get started</h4><Link href="/businesses">Buy from Unite</Link><Link href="/partner-with-unite">Sell Unite products</Link><Link href="/join">Grow my business</Link><Link href="/signup">Earn as a partner</Link></nav>
-          <nav aria-label="Explore"><h4>Explore</h4><Link href="/how-it-works">How it works</Link><Link href="/opportunities/public">Opportunities</Link><Link href="/club">Industry Club</Link><Link href="/unite-club">Unite Club</Link><Link href="/catalogue">Catalogue</Link><Link href="/store">Store</Link><Link href="/membership">Membership</Link></nav>
+          <nav aria-label="Explore"><h4>Explore</h4><Link href="/how-it-works">How it works</Link><Link href="/deals">Business deals</Link><Link href="/opportunities/public">Opportunities</Link><Link href="/club">Industry Club</Link><Link href="/unite-club">Unite Club</Link><Link href="/catalogue">Catalogue</Link><Link href="/store">Store</Link><Link href="/membership">Membership</Link></nav>
           <nav aria-label="Company"><h4>Company</h4><Link href="/about">About</Link><Link href="/group-companies">Unite Group</Link><Link href="/success-stories">Success stories</Link><Link href="/locations">Partner locations</Link><Link href="/umeet">U meet</Link></nav>
           {me && <nav aria-label="Your account"><h4>Your account</h4><Link href="/dashboard">Dashboard</Link><Link href="/action-os">My tasks</Link><Link href="/inbox">Messages</Link><Link href="/earnings">Earnings</Link><Link href="/profile">Settings</Link></nav>}
           <nav aria-label="Support"><h4>Support</h4><Link href="/support/contact">Contact &amp; FAQs</Link><Link href="/club/terms">Terms</Link><Link href="/club/legal">Legal documents</Link><Link href="/verify-certificate">Verify a certificate</Link><Link href="/settings/privacy">Privacy &amp; data rights</Link></nav>

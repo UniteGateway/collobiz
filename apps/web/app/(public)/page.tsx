@@ -97,7 +97,7 @@ export default function HomePage() {
           <div className="cz-hx-ctas">
             <Link href="/signup" className="cz-hx-btn cz-hx-btn-light">Join as a partner<Icon name="arrow" size={17} /></Link>
             <Link href={signInTo('/collab')} className="cz-hx-btn cz-hx-btn-glass" data-collab-cta>Collab with us<Icon name="teams" size={17} /></Link>
-            <Link href="#deals" className="cz-hx-btn cz-hx-btn-glass">See business deals</Link>
+            <Link href="/deals" className="cz-hx-btn cz-hx-btn-glass" data-hero-deals>Business deals</Link>
           </div>
         </div>
       </section>
@@ -108,13 +108,13 @@ export default function HomePage() {
           <div className="cz-hx-head">
             <p className="cz-hx-eyebrow">Business deals</p>
             <h2 id="deals-h">{deals.data ? (deals.data.total ? `${deals.data.total} business ${deals.data.total === 1 ? 'deal' : 'deals'} open now.` : 'Business deals, checked before they go live.') : 'Business deals open now.'}</h2>
-            <p className="cz-hx-sub">Franchises, dealerships, joint ventures, contracts, businesses for sale and more. The Unite team checks every deal before it goes live. Like one? Press Connect to send an expression of interest.</p>
+            <p className="cz-hx-sub">Franchises, dealerships, joint ventures, contracts, businesses for sale and more. The Unite team checks every deal before it goes live. Open any deal for its full dashboard: return chart, risk meter, protections, market study and documents. Like one? Press Connect to send an expression of interest.</p>
           </div>
-          <Link href={signInTo('/business-offers')} className="cz-hx-btn cz-hx-btn-dark">See all business deals<Icon name="arrow" size={16} /></Link>
+          <Link href="/deals" className="cz-hx-btn cz-hx-btn-dark">See all business deals<Icon name="arrow" size={16} /></Link>
         </div>
         {!!deals.data?.byType.length && (
           <ul className="cz-hx-deal-types" aria-label="Deal types">
-            {deals.data.byType.slice(0, 10).map((t) => <li key={t.category}><Link className="cz-chip" href={signInTo(`/business-offers?category=${t.category}`)}>{t.label} · {t.count}</Link></li>)}
+            {deals.data.byType.slice(0, 10).map((t) => <li key={t.category}><Link className="cz-chip" href={`/deals?category=${t.category}`}>{t.label} · {t.count}</Link></li>)}
           </ul>
         )}
         {deals.loading ? <div className="cz-hx-deals"><Skeleton height={180} /><Skeleton height={180} /><Skeleton height={180} /></div>
@@ -126,7 +126,7 @@ export default function HomePage() {
                   <h3>{d.title}</h3>
                   <small>{[d.city, d.region].filter(Boolean).join(', ') || 'Location on request'}{d.publisher ? ` · ${d.publisher}` : ''}</small>
                   <p>{d.summary}</p>
-                  <Link href={signInTo(`/business-offers/${d.id}`)} className="cz-hx-btn cz-hx-btn-green">Connect<Icon name="arrow" size={15} /></Link>
+                  <Link href={`/deals/${d.id}`} className="cz-hx-btn cz-hx-btn-green">View deal &amp; Connect<Icon name="arrow" size={15} /></Link>
                 </li>
               ))}
             </ul>

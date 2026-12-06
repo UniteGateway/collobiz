@@ -4,6 +4,7 @@ import { BannerHeader } from '@/components/Banner';
 import { OFFER_CATEGORIES, SECTORS } from '@collabiz/types';
 import { Alert, Button, Card, Checkbox, EmptyState, LoadingState, Segmented, Select, StatusBadge, TextArea, TextInput } from '@collabiz/ui';
 import { ApiErrorView } from '@/components/Screen';
+import { webUrl } from '@/components/Workspace';
 import { api } from '@/lib/api';
 import { useMutation, useQuery } from '@/lib/hooks';
 
@@ -73,6 +74,7 @@ function Review({ o, onDone }: { o: Offer; onDone: () => void }) {
         <p className="cz-muted" style={{ margin: 0, fontSize: 13 }}>Publisher KYB: <strong>{o.publisherKyb}</strong> · Expires {o.expiresOn} · {o.upfrontRequired ? 'Upfront payment required' : 'No upfront payment'}{o.regulated ? ' · Regulated category: discovery only' : ''}</p>
         {o.uniteFirst?.consent && o.status === 'pending_verification' && <p className="cz-muted" style={{ margin: 0, fontSize: 13 }}>Publisher asked for a Unite first look: on approval the matching Unite company sees it alone for 48 hours, then it is listed for everyone.</p>}
         {o.uniteFirst?.open && <p className="cz-muted" style={{ margin: 0, fontSize: 13 }}>In Unite first look until {new Date(o.uniteFirst.until ?? '').toLocaleString('en-IN')}.</p>}
+        <p style={{ margin: 0, fontSize: 13 }}><a href={webUrl(`/deals/${o.id}`)} target="_blank" rel="noopener noreferrer" data-deal-dashboard-link>Deal dashboard</a> · <a href={webUrl(`/deals/${o.id}/edit`)} target="_blank" rel="noopener noreferrer">Fill the dashboard (return, protections, market study, documents)</a></p>
         {act.error && <Alert tone="danger">{act.error}</Alert>}
         {o.source === 'agent' && <p style={{ margin: 0, fontSize: 13 }} data-agent-source>Found by the deal agent on <strong>{o.sourceName ?? 'a public page'}</strong>: <a href={o.sourceUrl ?? '#'} target="_blank" rel="noopener noreferrer">open the source</a>. Confirm the deal there before approving.</p>}
         {o.status === 'pending_verification' && (

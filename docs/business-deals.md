@@ -37,3 +37,22 @@ Every deal shows where it came from. A deal the agent found always keeps its sou
 - `GET/POST /v1/admin/deal-sources`, `PATCH /v1/admin/deal-sources/:id` (`enabled`), `POST /v1/admin/deal-sources/:id/run` (moderators).
 
 Tests: `apps/api/test/business-deals.e2e.ts`; browser suite "Business deals".
+
+## Business deals page and the deal dashboard
+
+The "Business deals" button (home page hero and site header) opens `/deals`: every live deal, grouped by category, with a category list, search, and on each card the investment and payback (owner's figures) and the risk band. Each deal opens its dashboard at `/deals/:id`, which anyone can read without signing in:
+
+| Part | What it shows | Where it comes from |
+| --- | --- | --- |
+| Return on investment | Investment, monthly revenue and costs, months to set up; a month-by-month chart of money still to recover and when it pays back; return over the period | The owner's (or the Unite team's) own figures, with the basis in their words. Marked "Checked by …" only when a Unite moderator checked them; changing the figures clears the check. Not shown for sales, acquisitions or investments |
+| Risk meter | A score from 5 to 100 and a band (lower / medium / higher), with every factor that moved it | Worked out from the facts on the page only (`riskMeter` in `packages/types/src/deal-room.ts`): who the owner is, money asked up front, protections, payback, whether figures were checked, market sources, documents. A guide, not advice |
+| Securities and protections | Deposit, bank guarantee, escrow, buy-back, collateral, insurance, exclusive territory, exit clause … | The owner |
+| Market study | Market size, demand, competition, location, and the sources used | The owner or the Unite team |
+| Documents vault | Presentations, pitch decks, agreements, brochures, financials, licences, other | Uploaded files (PDF, PNG, JPEG, WEBP, 15 MB). Titles are shown to everyone; each file opens for **Anyone**, **Signed-in businesses**, or **After your interest is accepted**. Agreements are never open to everyone. Each opening is audited |
+| Pictures and videos | Uploaded pictures; YouTube or Vimeo videos, loaded only when the viewer presses play | The owner |
+| Expert advice | A business asks for an online session (topic + up to three times); the Unite team books it (Admin → Expert sessions) and a U meet room is created for both | |
+| Connect | Expression of interest (as above) | |
+
+The deal owner's admins and Unite moderators fill the dashboard at `/deals/:id/edit` (also linked from the in-app deal page and Admin → Business deals).
+
+Endpoints: `GET /v1/public/deals?category&q`, `GET /v1/public/deals/:id`, `GET /v1/public/deals/:id/files/:fileId/url` (public, personalised when signed in); `PUT /v1/deals/:id/dashboard`, `POST /v1/deals/:id/dashboard/roi-check`, `POST/DELETE /v1/deals/:id/files[/:fileId]`; `POST /v1/deals/:id/expert`; `GET /v1/admin/expert-sessions`, `POST /v1/admin/expert-sessions/:id/schedule|close`. Migration 0087. Tests: `apps/api/test/deal-room.e2e.ts`; browser suite "Deal dashboard".

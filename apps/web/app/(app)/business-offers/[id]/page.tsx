@@ -47,7 +47,7 @@ export default function OfferDetail() {
   const canInvite = !!d && d.isOwner && ['active', 'negotiating'].includes(d.status) && !d.uniteFirst?.open;
   return (
     <Screen page={{ key: 'business-offer', title: d?.title ?? 'Business offer', access: 'partner' }} eyebrow={d ? `${d.code} · ${d.categoryLabel}` : 'BUSINESS OFFERS'}
-      actions={d ? <StatusBadge status={d.status} tone={STATUS_TONE[d.status]} label={d.statusLabel} /> : undefined}>
+      actions={d ? <><StatusBadge status={d.status} tone={STATUS_TONE[d.status]} label={d.statusLabel} /><ButtonLink href={`/deals/${d.id}`} variant="secondary" size="sm">Deal dashboard</ButtonLink>{d.isOwner && <ButtonLink href={`/deals/${d.id}/edit`} size="sm">Edit dashboard</ButtonLink>}</> : undefined}>
       {r.error ? <ApiErrorView error={r.error} onRetry={r.reload} /> : !d ? <LoadingState /> : (
         <div className="cz-collab-detail">
           <div className="cz-stack" style={{ gap: 16 }}>

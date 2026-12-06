@@ -11,6 +11,10 @@ All notable changes to COLLABIZ. Format: [Keep a Changelog](https://keepachangel
 - Deal agent (Admin → Deal agent): reads approved public pages (notice boards, "dealers / partners wanted" pages), honours robots.txt, drafts deals with their source link into the checks queue; a person must confirm the source before approving
 - Every deal shows where it came from (member, Unite team, AI agent)
 - Migration 0086; docs: `docs/business-deals.md`; tests: API `business-deals.e2e.ts`, browser suite "Business deals"
+- Business deals page (`/deals`): every live deal by category, with search; investment, payback and risk band on each card. Opened from the home hero and the site header
+- Deal dashboard (`/deals/:id`): return chart from the owner's figures (checked by the Unite team or not), risk meter with every factor listed, securities and protections, market study with sources, documents vault with per-file access (anyone / signed-in / after interest is accepted), pictures and videos, expert advice booked in U meet, and Connect
+- Dashboard editor for the deal owner's admins and the Unite team (`/deals/:id/edit`); Admin → Expert sessions
+- Migration 0087; tests: API `deal-room.e2e.ts`, browser suite "Deal dashboard"
 
 ### Own server
 - `infra/pilot/check-server.sh`: read-only check of system, CPU, memory, disk, chip, ports 80/443, internet, public IP, router/NAT and DNS

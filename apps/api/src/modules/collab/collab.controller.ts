@@ -39,6 +39,8 @@ import { viewerOf } from '../../common/viewer';
 import { OpportunitiesModule } from '../opportunities/opportunities.controller';
 import { OpportunitiesService } from '../opportunities/opportunities.service';
 import { draftsFrom, readPage, tidy } from './deal-agent';
+import { SOURCE_LABELS } from './labels';
+import { DealRoomController } from './deal-room.controller';
 
 type Offer = typeof businessOffers.$inferSelect;
 type Opp = typeof opportunities.$inferSelect;
@@ -53,7 +55,7 @@ export const CHECK_LABELS: Record<string, string> = {
   source_checked: 'Source page opened and the deal confirmed there',
 };
 /** Who put a deal on the list, as viewers see it. */
-export const SOURCE_LABELS: Record<string, string> = { member: 'Posted by a member', unite: 'Added by the Unite team', agent: 'Found by the AI agent · checked by the Unite team' };
+export { SOURCE_LABELS };
 const UniteDealSchema = z.object({
   ownerOrgId: z.string().uuid(), title: z.string().trim().min(8).max(160), summary: z.string().trim().min(20).max(4000), category: z.enum(OFFER_CATEGORY_CODES as unknown as [string, ...string[]]),
   side: z.enum(['offering', 'seeking']).default('offering'), sector: z.enum(SECTOR_CODES), city: z.string().trim().max(80).optional(), region: z.string().trim().max(80).optional(),
@@ -939,5 +941,5 @@ export class CollabController implements OnModuleInit, OnModuleDestroy {
   }
 }
 
-@Module({ imports: [OpportunitiesModule], controllers: [CollabController] })
+@Module({ imports: [OpportunitiesModule], controllers: [CollabController, DealRoomController] })
 export class CollabModule {}

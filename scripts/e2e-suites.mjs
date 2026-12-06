@@ -432,6 +432,7 @@ export default suites;
 
 // ---------------- Stage 02 ----------------
 import { createHmac } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
 const B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 function totp(secret) {
   let bits = 0, value = 0; const out = [];
@@ -3816,9 +3817,20 @@ suites.push({
     await card.getByText('Added by the Unite team').waitFor();
     expect((await page.locator('[data-collab-cta]').getAttribute('href')).includes('next=%2Fcollab'), 'Collab with us leads to Collab after sign-in');
     await shot('deals-home');
-    const href = await card.getByRole('link', { name: 'Connect' }).getAttribute('href');
-    expect(href.startsWith('/login?next=%2Fbusiness-offers%2F'), 'Connect asks a visitor to sign in first');
-    const dealPath = decodeURIComponent(href.split('next=')[1]);
+    // "Business deals" opens the deals page, category-wise; the deal opens its dashboard
+    await page.locator('[data-hero-deals]').click();
+    await page.locator('[data-deals-page]').waitFor();
+    await page.locator('[data-deal-categories]').getByRole('link', { name: /Franchise opportunity/ }).waitFor();
+    await page.locator('[data-deal-group="franchise"]').getByRole('heading', { name: 'Franchise opportunity' }).waitFor();
+    await shot('deals-page');
+    await page.locator('[data-deal-categories]').getByRole('link', { name: /Franchise opportunity/ }).click();
+    await page.waitForURL(/\/deals\?category=franchise/);
+    await page.locator('[data-deal-card]', { hasText: 'Solar store franchise for Warangal district' }).getByRole('link').click();
+    await page.locator('[data-deal-dashboard]').waitFor();
+    const dealPath = new URL(page.url()).pathname;
+    for (const h of ['The deal', 'Return on investment', 'Risk meter', 'Securities and protections', 'Market study', 'Documents vault', 'Pictures and videos', 'Expert advice']) await page.getByRole('heading', { level: 2, name: h }).waitFor();
+    await page.locator('[data-risk-meter]').waitFor();
+    expect((await page.locator('[data-connect-signin]').getAttribute('href')).includes(encodeURIComponent(dealPath)), 'Connect asks a visitor to sign in, then returns to the deal');
     await webLogin(page, WEB, 'deepak@deccan.example');
     await page.goto(WEB + dealPath);
     const c = page.locator('[data-connect]');
@@ -3826,6 +3838,89 @@ suites.push({
     await c.getByRole('button', { name: 'Send interest' }).click();
     await page.getByText(/Interest sent · EOI-\d{4}-\d{6}/).waitFor();
     await shot('deals-connect-sent');
+  },
+});
+
+suites.push({
+  name: 'Deal dashboard · the Unite team fills return figures, protections, market study, documents and a picture; a business reads the chart and risk meter, opens what it may, and books an expert session in U meet',
+  only: 'desktop',
+  run: async ({ page, WEB, ADMIN, expect, shot }) => {
+    await webLoginMfa(page, WEB, 'superadmin@collabiz.local');
+    await page.goto(WEB + '/deals');
+    await page.locator('[data-deal-card]', { hasText: 'Solar store franchise for Warangal district' }).getByRole('link').click();
+    await page.locator('[data-deal-dashboard]').waitFor();
+    const dealPath = new URL(page.url()).pathname;
+    await page.locator('[data-edit-dashboard]').click();
+    await page.locator('[data-deal-editor]').waitFor();
+    const roi = page.locator('[data-form="roi"]');
+    await roi.getByLabel('Investment (₹)').fill('1500000');
+    await roi.getByLabel('Monthly revenue (₹)').fill('400000');
+    await roi.getByLabel('Monthly costs (₹)').fill('280000');
+    await roi.getByLabel('Months to set up (no earnings)').fill('2');
+    await roi.getByLabel('Where these figures come from').fill('Average of the running Unite Solar stores in Telangana, FY 2025-26');
+    const sec = page.locator('[data-form="securities"]');
+    await sec.getByRole('button', { name: 'Add a protection' }).click();
+    await sec.getByLabel('Details').fill('Deposit refunded in full on exit after 24 months');
+    await sec.getByLabel('Amount (optional)').fill('₹2,00,000');
+    const m = page.locator('[data-form="market"]');
+    await m.getByLabel('Demand').fill('Rooftop solar enquiries under the PM Surya Ghar subsidy.');
+    await m.getByRole('button', { name: 'Add a source' }).click();
+    await m.getByLabel('Source').fill('PM Surya Ghar portal');
+    await m.getByLabel('Link (optional)').fill('https://pmsuryaghar.gov.in/');
+    await page.locator('[data-save-dashboard]').click();
+    await page.getByText('Dashboard saved.').waitFor();
+    await page.locator('[data-roi-check]').click();
+    await page.getByText(/^Checked by /).waitFor();
+    const up = page.locator('[data-form="deal-file"]');
+    const add = async (kind, title, file) => {
+      await up.getByLabel('Kind').selectOption(kind);
+      await up.getByLabel('Title').fill(title);
+      await up.getByLabel('File').setInputFiles(file);
+      await up.getByRole('button', { name: 'Add file' }).click();
+      await page.locator(`[data-edit-file="${title}"]`).waitFor();
+    };
+    const pdf = (name) => ({ name, mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\n% test document\n') });
+    await add('pitch_deck', 'Franchise pitch deck', pdf('deck.pdf'));
+    await add('agreement', 'Draft franchise agreement', pdf('agreement.pdf'));
+    await add('brochure', 'Store brochure', pdf('brochure.pdf'));
+    await add('image', 'A Unite Solar rooftop', fileURLToPath(new URL('../apps/web/public/photos/energy-rooftop-install.webp', import.meta.url)));
+    await shot('deals-editor');
+    // A visitor sees everything but the locked files
+    await page.context().clearCookies();
+    await page.goto(WEB + dealPath);
+    await page.locator('[data-roi-chart] svg').waitFor();
+    await page.getByText('Pays back · month 15').waitFor();
+    await page.getByText(/Checked by /).first().waitFor();
+    expect(await page.locator('[data-doc="Store brochure"]').getByRole('button', { name: 'Open' }).isVisible(), 'a brochure opens for anyone');
+    await page.locator('[data-doc="Franchise pitch deck"]').getByRole('link', { name: 'Sign in to open' }).waitFor();
+    await page.locator('#media img').first().waitFor();
+    expect(await page.locator('#media img').first().evaluate((i) => i.complete && i.naturalWidth > 0), 'the picture loads');
+    await shot('deals-dashboard-visitor', { fullPage: true });
+    // Deepak (interest sent in the previous suite) opens the deck; the agreement waits for acceptance
+    await webLogin(page, WEB, 'deepak@deccan.example');
+    await page.goto(WEB + dealPath);
+    await page.locator('[data-interest-status="sent"]').waitFor();
+    await page.locator('[data-doc="Franchise pitch deck"]').getByRole('button', { name: 'Open' }).waitFor();
+    await page.locator('[data-doc="Draft franchise agreement"]').getByText('Opens after the owner accepts your interest').waitFor();
+    const ex = page.locator('[data-form="expert"]');
+    await ex.getByLabel('What would you like advice on?').fill('Is the payback realistic for a town of 80,000 people?');
+    const t = new Date(Date.now() + 2 * 86400000); t.setMinutes(0, 0, 0);
+    const local = new Date(t.getTime() - t.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+    await ex.getByLabel('Time that suits you').fill(local);
+    await ex.getByRole('button', { name: 'Book an expert session' }).click();
+    await page.locator('[data-expert-mine]').getByText(/Requested · EXP-\d{4}-\d{6}/).waitFor();
+    await shot('deals-dashboard-member', { fullPage: true });
+    // The Unite team books it in U meet
+    await adminLogin(page, ADMIN, 'superadmin@collabiz.local');
+    await page.goto(ADMIN + '/expert-sessions');
+    const card = page.locator('[data-expert-session]').first();
+    await card.getByRole('button', { name: 'Book 30 minutes in U meet' }).click();
+    await page.getByRole('button', { name: 'Booked' }).click();
+    await page.locator('[data-expert-session]').first().getByRole('link', { name: 'Open U meet room' }).waitFor();
+    await shot('deals-admin-expert');
+    await webLogin(page, WEB, 'deepak@deccan.example');
+    await page.goto(WEB + dealPath);
+    await page.locator('[data-expert-mine]').getByRole('link', { name: 'Join in U meet' }).waitFor();
   },
 });
 
