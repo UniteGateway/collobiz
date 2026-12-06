@@ -31,7 +31,7 @@ export default function EditDealDashboard() {
   useEffect(() => {
     const d = q.data; if (!d || loaded) return;
     if (d.roi) setRoi({ investment: String(d.roi.investment), monthlyRevenue: String(d.roi.monthlyRevenue), monthlyCost: String(d.roi.monthlyCost), startMonth: String(d.roi.startMonth), horizonMonths: String(d.roi.horizonMonths), basis: d.roi.basis });
-    setNoRoi(!d.roi);
+    setNoRoi(!d.roi && !!d.updatedAt); // ticked only when the dashboard was saved without figures
     setSecs(d.securities.map((s) => ({ kind: s.kind, detail: s.detail, value: s.value ?? '' })));
     if (d.market) { setMarket({ size: d.market.size ?? '', demand: d.market.demand ?? '', competition: d.market.competition ?? '', location: d.market.location ?? '' }); setSources(d.market.sources.map((s) => ({ label: s.label, url: s.url ?? '' }))); }
     setVideos(d.videos); setExpertOn(d.expert.available); setLoaded(true);

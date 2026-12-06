@@ -52,7 +52,7 @@ export default function DealDashboard() {
     <div className="cz-dr" data-deal-dashboard={d.id}>
       <section className="cz-dr-hero">
         <div className="cz-dr-wrap">
-          <nav className="cz-dr-crumbs" aria-label="Breadcrumb"><Link href="/">Home</Link><span aria-hidden>/</span><Link href="/deals">Business deals</Link><span aria-hidden>/</span><Link href={`/deals?category=${d.category}`}>{d.categoryLabel}</Link></nav>
+          <div className="cz-dr-hero-top"><nav className="cz-dr-crumbs" aria-label="Breadcrumb"><Link href="/">Home</Link><span aria-hidden>/</span><Link href="/deals">Business deals</Link><span aria-hidden>/</span><Link href={`/deals?category=${d.category}`}>{d.categoryLabel}</Link></nav>{v.canEdit && <Link className="cz-dr-edit" href={`/deals/${d.id}/edit`} data-edit-dashboard><Icon name="edit" size={15} />Edit dashboard</Link>}</div>
           <div className="cz-dr-pills">
             <span className="cz-dr-pill">{d.categoryLabel}</span>
             <span className="cz-dr-pill">{d.side === 'seeking' ? 'Seeking partners' : 'Offering'}</span>
@@ -191,7 +191,6 @@ export default function DealDashboard() {
               {v.isOwner ? (
                 <div className="cz-stack" style={{ gap: 8 }}>
                   <p className="cz-dr-note" style={{ marginTop: 0 }}>This is your deal. Interests arrive in your notifications.</p>
-                  {v.canEdit && <Link className="cz-dr-cta" href={`/deals/${d.id}/edit`} data-edit-dashboard>Edit dashboard</Link>}
                   <Link className="cz-dr-cta ghost" href={`/business-offers/${d.id}`}>Manage interests</Link>
                 </div>
               ) : connect.data ? (
