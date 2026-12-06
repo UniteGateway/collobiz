@@ -152,6 +152,8 @@ export const uniteVentures = pgTable('unite_ventures', {
   oemPartner: text('oem_partner'),
   oemStatus: text('oem_status'), // planned | agreement_signed | producing
   oemPublic: boolean('oem_public').notNull().default(false),
+  /** The app's own features (live COLLABIZ data, posted work) work only when Unite switches this on; until then it is a microsite. */
+  featuresEnabled: boolean('features_enabled').notNull().default(false),
   updatedBy: uuid('updated_by').references(() => users.id),
   createdAt: createdAt(),
   updatedAt: updatedAt(),

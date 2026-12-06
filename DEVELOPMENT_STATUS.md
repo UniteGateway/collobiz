@@ -98,6 +98,10 @@ Everything needed to run a small, controlled pilot, without buying or registerin
 
 For running COLLABIZ on Unite's own server, including one at an office or home. `infra/pilot/check-server.sh` checks a server before setup (read-only; READY / READY WITH WARNINGS / NOT READY). `setup.sh` gains `--tunnel` (Cloudflare Tunnel: no public IP or open ports needed), `--firewall` (ufw: SSH, 80, 443) and a daily verified backup (`infra/pilot/backup.sh`, 14 days kept). Fixed: on a new server set up with `--demo`, demo administrators could not sign in because the demo data was encrypted with the development key; setup now re-encrypts it with the server's key (`dist/db/reencrypt-demo.js`, 3 unit tests). Run end to end on a test machine; see `docs/deploy-single-server.md` §6 for what was and wasn't tested.
 
+## Unite World — a separate space for Unite Group (added 2026-12-06)
+
+COLLABIZ is the open network for any business; Unite World is where members work with Unite Group (its businesses, products, energy, new ventures and club), with its own menu, look and home page. The COLLABIZ menu now shows 9 links before unfolding. Money stays in COLLABIZ. Details: `docs/navigation.md`. The home shows tiles for the ten main Unite businesses and a Unite Apps strip; each app has an admin "App features" switch (off by default except Unite Powertek and LeadDNA), and an app whose features are off is shown as a microsite only.
+
 ## Clear app — simpler menus and a role-based start (added 2026-12-06)
 
 The whole app now follows one sentence: find partners, protect your leads and get paid. Modules are grouped by task (Find work, My deals, Money, Unite, Network) with plain names and brand names as subtitles. Members answer "What best describes you?" to see their tools first; nothing is hidden. A new All features page lists everything, and Home starts with the next steps. Details: `docs/navigation.md`.

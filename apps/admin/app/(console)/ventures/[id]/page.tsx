@@ -11,7 +11,7 @@ import { useMutation, useQuery } from '@/lib/hooks';
 import { useSession } from '@/lib/session';
 
 interface Interest { id: string; partner: string; city: string | null; level: string; roles: string[]; regions: string[]; message: string; status: string; decisionNote: string | null; updatedAt: string }
-interface Detail { id: string; slug: string; name: string; category: string; sector: string; tagline: string; summary: string; stage: string; open: boolean; availability: string; company: string | null; groupCompanyOrgId: string | null; regulated: boolean; regulatedReason: string | null; cleared: boolean; clearanceNote: string | null; roles: string[]; interests: Interest[]; offers: { id: string; code: string; title: string; status: string }[]; sales: { leads: number; won: number; wonValue: number }; enquiries: Enquiry[] }
+interface Detail { id: string; slug: string; name: string; category: string; sector: string; tagline: string; summary: string; stage: string; open: boolean; availability: string; company: string | null; groupCompanyOrgId: string | null; regulated: boolean; regulatedReason: string | null; cleared: boolean; featuresEnabled: boolean; clearanceNote: string | null; roles: string[]; interests: Interest[]; offers: { id: string; code: string; title: string; status: string }[]; sales: { leads: number; won: number; wonValue: number }; enquiries: Enquiry[] }
 interface Enquiry { id: string; reference: string; kind: string | null; name: string; email: string; phone: string | null; city: string | null; organization: string | null; message: string; status: string; createdAt: string; introducedBy: string | null; crmDealId: string | null; details: { projectName?: string; visitDate?: string | null; item?: { type: string; title: string }; request?: { intentLabel: string; quantity: number | null; unit: string | null; feedstock: string | null; state: string | null } } | null }
 const INTEREST: Record<string, string> = { pending: 'Awaiting decision', approved: 'Promoter', declined: 'Declined', withdrawn: 'Withdrawn' };
 
@@ -55,6 +55,13 @@ export default function VentureAdmin() {
           <p style={{ marginTop: 0 }}>{v.summary}</p>
           <DescriptionList items={[['Sector', sectorName(v.sector)], ['Run by', v.company ?? 'Unite Group'], ['Partners can', v.roles.map((r) => VENTURE_ROLE_LABELS[r]).join(', ')]]} />
           <Select label="Stage" value={v.stage} onChange={(e) => save.run({ stage: e.target.value })} options={VENTURE_STAGES.map((s) => ({ value: s, label: VENTURE_STAGE_LABELS[s] }))} />
+          <div className="cz-stack" style={{ gap: 6, marginTop: 14 }} data-testid="venture-features">
+            <strong>App features</strong>
+            <p className="cz-muted" style={{ margin: 0 }}>{v.featuresEnabled
+              ? `On. The ${v.name} page shows its live listings and app features.`
+              : `Off. The ${v.name} page is a microsite only: what it is and how to get in touch. Live listings and app features stay hidden until the app is ready. Quote, dealer, register and listing forms still work.`}</p>
+            <div><Button size="sm" variant={v.featuresEnabled ? 'secondary' : 'accent'} loading={save.pending} onClick={() => save.run({ featuresEnabled: !v.featuresEnabled })}>{v.featuresEnabled ? 'Turn app features off' : 'Turn app features on'}</Button></div>
+          </div>
         </Card>
         <Card title="Offers for this business" actions={v.open ? <Link href={`/offers/new?venture=${v.id}`} className="cz-btn cz-btn-secondary cz-btn-sm">New offer</Link> : undefined}>
           {!v.offers.length ? <p className="cz-muted" style={{ margin: 0 }}>No offers yet.{v.open ? ' Send one to approved promoters or to any group of partners.' : ''}</p> : (
