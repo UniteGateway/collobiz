@@ -94,6 +94,10 @@ Everything needed to run a small, controlled pilot, without buying or registerin
 | **Pilot check-in** (web: Help & support → Pilot check-in; app: Account → Pilot check-in) | A two-minute weekly survey: usefulness 1–5, ease 1–5, recommend 0–10, features used, most valuable, blockers, wish, would keep using, may we contact you. One answer per person per 20 hours. |
 | **Pilot feedback results** (admin → Pilot feedback) | Check-ins, usefulness, ease, recommendation score (NPS) and would-keep-using against the pilot targets. Also features used, a week-by-week table, comments (contact details only with consent), CSV download, and **Send reminder** (in-app reminder to verified partner contacts who haven't checked in for 6 days; at most once a day). Visible to `analytics.read` roles only. Tests: `test/pilot.e2e.ts` (3), `apps/mobile/test/pilot.test.tsx` (2), browser journey (partner sends a check-in, a second one the same day is held back, Unite reads it). The admin page is checked by the gate sweep (X16, X17). |
 
+## Unite World — a separate space for Unite Group (added 2026-12-06)
+
+COLLABIZ is the open network for any business; Unite World is where members work with Unite Group (its businesses, products, energy, new ventures and club), with its own menu, look and home page. The COLLABIZ menu now shows 9 links before unfolding. Money stays in COLLABIZ. Details: `docs/navigation.md`. The home shows tiles for the ten main Unite businesses and a Unite Apps strip; each app has an admin "App features" switch (off by default except Unite Powertek and LeadDNA), and an app whose features are off is shown as a microsite only.
+
 ## Clear app — simpler menus and a role-based start (added 2026-12-06)
 
 The whole app now follows one sentence: find partners, protect your leads and get paid. Modules are grouped by task (Find work, My deals, Money, Unite, Network) with plain names and brand names as subtitles. Members answer "What best describes you?" to see their tools first; nothing is hidden. A new All features page lists everything, and Home starts with the next steps. Details: `docs/navigation.md`.

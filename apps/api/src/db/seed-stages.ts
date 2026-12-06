@@ -456,7 +456,7 @@ export async function venturesDemo(db: Db, refs: SeedRefs) {
   const have = new Set((await db.select({ slug: s.uniteVentures.slug }).from(s.uniteVentures)).map((r) => r.slug));
   const rows = VENTURES.filter((v) => !have.has(v.slug)).map((v) => ({
     num: v.num, slug: v.slug, name: v.name, category: v.category, sector: v.sector, tagline: v.tagline, summary: v.summary, stage: v.stage, roles: v.roles,
-    open: v.open && !v.regulated, regulatedReason: v.regulated ?? null, groupCompanyOrgId: v.company ? refs.orgs[v.company] ?? null : null,
+    open: v.open && !v.regulated, featuresEnabled: !!v.features, regulatedReason: v.regulated ?? null, groupCompanyOrgId: v.company ? refs.orgs[v.company] ?? null : null,
     rewardNote: 'Rewards are set in each offer from this business: commission, revenue share, fixed fee or reseller margin.',
   }));
   if (rows.length) await db.insert(s.uniteVentures).values(rows);

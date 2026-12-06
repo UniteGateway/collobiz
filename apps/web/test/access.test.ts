@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { accessDenial } from '../components/Screen';
 import { PERSONAS } from '@collabiz/types';
-import { ACCOUNT_KEYS, EVERYDAY, MODULES, NAV_GROUPS, moduleFor, partnerNav } from '../lib/navigation';
+import { ACCOUNT_KEYS, EVERYDAY, MODULES, NAV_GROUPS, UNITE_GROUPS, UNITE_WORLD_KEYS, inUniteWorld, moduleFor, partnerNav, uniteWorldNav } from '../lib/navigation';
 import type { Me } from '../lib/session';
 
 const base: Me = {
@@ -53,11 +53,12 @@ describe('client access gate (UX mirror of API rules)', () => {
   });
 
   it('clear app: every module is in exactly one place, in plain words, and nothing is lost', () => {
-    const placed = [...EVERYDAY, ...NAV_GROUPS.flatMap(([, keys]) => keys), ...ACCOUNT_KEYS, 'eb5'];
+    const placed = [...EVERYDAY, ...NAV_GROUPS.flatMap(([, keys]) => keys), ...UNITE_WORLD_KEYS, ...ACCOUNT_KEYS, 'eb5'];
     expect(new Set(placed).size).toBe(placed.length); // no module in two groups
     expect([...placed].sort()).toEqual(MODULES.map((m) => m.key).sort()); // and none left out
     for (const m of MODULES) { expect(m.desc, m.key).toBeTruthy(); expect(m.label).not.toMatch(/^[A-Z]{4,}$/); } // plain names; brand names are subtitles
-    expect(NAV_GROUPS.map(([t]) => t)).toEqual(['Find work', 'My deals', 'Money', 'Unite', 'Network']);
+    expect(NAV_GROUPS.map(([t]) => t)).toEqual(['Find work', 'My deals', 'Money', 'Network']);
+    expect(UNITE_GROUPS.map(([t]) => t)).toEqual(['Unite businesses', 'Energy', 'New ventures', 'Unite network']);
   });
   it('clear app: a role puts its modules first without hiding or repeating any', () => {
     const verified = { ...base, activeOrg: { ...base.activeOrg!, verificationStatus: 'verified' } };
@@ -68,9 +69,36 @@ describe('client access gate (UX mirror of API rules)', () => {
       const sections = partnerNav(verified, {}, null, p.key);
       const hrefs = sections.flatMap((s) => s.items).map((i) => i.href);
       expect(new Set(hrefs).size).toBe(hrefs.length);
-      expect([...hrefs].sort()).toEqual(plain); // same modules, only the order changes
+      // Every module of the plain menu is still there; the only extras are For you shortcuts into Unite World.
+      for (const h of plain) expect(hrefs, `${p.key} keeps ${h}`).toContain(h);
+      const uniteHomes = new Set(UNITE_WORLD_KEYS.map((k) => MODULES.find((m) => m.key === k)!.home));
+      for (const h of hrefs.filter((x) => !plain.includes(x))) expect(uniteHomes.has(h), `${p.key} extra ${h}`).toBe(true);
       if (p.modules.length) { const first = sections.find((s) => s.title?.startsWith('For you')); expect(first?.items.length).toBe(p.modules.length); }
     }
     expect(partnerNav(verified).flatMap((s) => s.items).some((i) => i.href === '/features')).toBe(true);
+  });
+
+  it('unite world: a separate space with its own menu; the COLLABIZ menu is short and keeps the money', () => {
+    const verified = { ...base, activeOrg: { ...base.activeOrg!, verificationStatus: 'verified' } };
+    const homeOf = (k: string) => MODULES.find((m) => m.key === k)!.home;
+    // COLLABIZ menu: no Unite World module, one door to it, and at most 10 links before anything is unfolded.
+    const main = partnerNav(verified, {}, null, null, '/dashboard');
+    const mainHrefs = main.flatMap((s) => s.items).map((i) => i.href);
+    for (const k of UNITE_WORLD_KEYS) expect(mainHrefs, k).not.toContain(homeOf(k));
+    expect(mainHrefs.filter((h) => h === '/unite-world')).toHaveLength(1);
+    expect(main.filter((s) => !s.collapsed).flatMap((s) => s.items).length).toBeLessThanOrEqual(10);
+    expect(mainHrefs).toContain('/earnings');
+    // Inside Unite World: every Unite module once, a way back, and the member's earnings (money stays in COLLABIZ).
+    for (const path of ['/unite-world', '/unite-solar/join', '/venture-ai/new', '/product-factory', '/powerroi/solar', '/dealer']) {
+      expect(inUniteWorld(path), path).toBe(true);
+      expect(partnerNav(verified, {}, null, null, path)).toEqual(uniteWorldNav());
+    }
+    for (const path of ['/dashboard', '/marketplace', '/earnings', '/collab', '/features', '/community']) expect(inUniteWorld(path), path).toBe(false);
+    const uw = uniteWorldNav().flatMap((s) => s.items).map((i) => i.href);
+    expect(new Set(uw).size).toBe(uw.length);
+    for (const k of UNITE_WORLD_KEYS) expect(uw).toContain(homeOf(k));
+    expect(uw).toEqual(expect.arrayContaining(['/dashboard', '/unite-world', '/earnings']));
+    // Members still setting up their company keep the normal menu (verification first) on every page.
+    expect(partnerNav({ ...base, activeOrg: null }, {}, null, null, '/unite-world')[0].items[0].href).toBe('/onboarding/account-type');
   });
 });

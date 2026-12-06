@@ -4,6 +4,19 @@ All notable changes to COLLABIZ. Format: [Keep a Changelog](https://keepachangel
 
 ## [Unreleased]
 
+### Unite World
+- Main business tiles on the Unite World home: Unite Solar, Unite Powertek, Unite Academy, Unite Exim, Unite Fintech, Unite EV, Unite Biofix, Elwin, UNITIF, Unite Manufacturing (Other only when needed), each with its own page `/unite-world/b/<key>`
+- Unite Apps (`/unite-world/apps`): all innovation apps apart from the main businesses, labelled with their main business and "App live" or "Microsite only"
+- Per-app "App features" switch for Unite admins (`unite_ventures.features_enabled`, migration 0085), off for every app except Unite Powertek and LeadDNA: unfinished apps show as a microsite; quote forms, dealer sign-up, the Biofix register and property/course listings stay on
+- New coming-soon businesses: Unite Academy, Unite Exim, Unite Fintech (regulated), Unite EV
+- Tests: API (gating, switch, hidden listings cannot be enquired about), web unit test, browser suite "Unite World · main business tiles"
+- Unite World: a separate space for working with Unite Group, with its own green menu and a "you are in Unite World" bar; 12 Unite tools inside (Unite businesses, Sell Unite products, Industry Club, Powertek, Start a business, Unite Solar, green energy, POWERTRADE, POWERROI, Venture AI, Product Factory, Unite Club)
+- COLLABIZ menu cut to 9 links before unfolding: Home, My tasks, Messages, Unite World, All features, four folded groups (Find work, My deals, Money, Network) and Account
+- Money stays in COLLABIZ; Unite World links to My earnings. One Unite World entry replaces "Unite" and "Explore Unite" in the top menu
+- Unite World home (`/unite-world`) with real business counts, businesses open to partners, a card per tool and the public Unite Group pages; Enter Unite World card on Home
+- Phone app: one Unite World row opening its own screen
+- Tests: unit test (two worlds, short menu, money kept, way back), browser suite "Unite World" (desktop and phone)
+
 ### Clear app: one sentence, five groups, plain names
 - Menu regrouped by task: Find work, My deals, Money, Unite, Network, on the web sidebar, web top menu and the app's Profile tab
 - Plain names first, brand names as subtitles (Earn by referring · COMEARN, Energy savings calculator · POWERROI, New product ideas · Product Factory…)

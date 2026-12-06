@@ -13,13 +13,14 @@ describe('Unite Group businesses (ventures)', () => {
   beforeAll(async () => { await resetDatabase(); await seed(); app = await bootApp(); t = await loginAll(app); pool = new Pool({ connectionString: process.env.DATABASE_URL }); });
   afterAll(async () => { await pool?.end(); await app?.close(); });
 
-  it('all 55 businesses (47 portfolio + BIZO + 5 Unite brand products + Sunora Paints + UNIECO) are loaded across sectors, not only solar; regulated ones are hidden from partners and the public', async () => {
+  it('all 59 businesses (47 portfolio + BIZO + 5 Unite brand products + Sunora Paints + UNIECO + 4 coming-soon Unite World businesses) are loaded across sectors, not only solar; regulated ones are hidden from partners and the public', async () => {
     const admin = await api(app).get('/v1/admin/ventures').set(auth(t.uniteAdmin)).expect(200);
-    expect(admin.body).toHaveLength(55);
+    expect(admin.body).toHaveLength(59);
+    expect(admin.body.filter((v: any) => ['unite-academy', 'unite-exim', 'unite-fintech', 'unite-ev'].includes(v.slug))).toHaveLength(4);
     expect(new Set(admin.body.map((v: any) => v.sector)).size).toBeGreaterThanOrEqual(10);
     expect(admin.body.filter((v: any) => v.regulated).map((v: any) => v.slug)).toEqual(expect.arrayContaining(['unite-digital-bank', 'bestpe', 'universal-trade-coin', 'payslip-app']));
     const partner = await api(app).get('/v1/ventures').set(auth(t.asha)).expect(200);
-    expect(partner.body.length).toBe(55 - admin.body.filter((v: any) => v.regulated).length);
+    expect(partner.body.length).toBe(59 - admin.body.filter((v: any) => v.regulated).length);
     expect(partner.body.some((v: any) => v.slug === 'universal-trade-coin')).toBe(false);
     await api(app).get('/v1/ventures/universal-trade-coin').set(auth(t.asha)).expect(404);
     const pub = await api(app).get('/v1/public/ventures').expect(200);
@@ -166,9 +167,15 @@ describe('Unite Group businesses (ventures)', () => {
     // XPERT: work posted through the XPERT page is a normal micro-contract tagged with its source
     const day = new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10);
     const job = { source: 'xpert', kind: 'site_survey', state: 'AP', title: 'Rooftop survey for 3 homes in Vijayawada', scope: 'Measure the roof, shading and meter location for three homes and upload photos.', acceptance: 'Survey sheet and photos for all three homes', quantity: 3, unit: 'surveys', priceRs: 1500, due: day };
+    // XPERT starts as a microsite: no work panel until a Unite admin switches its app features on
+    const xv = (await api(app).get('/v1/admin/ventures').set(auth(t.uniteAdmin)).expect(200)).body.find((x: any) => x.slug === 'xpert');
+    expect((await api(app).get('/v1/public/products/xpert').expect(200)).body).toMatchObject({ microsite: true, work: null });
+    await api(app).patch(`/v1/admin/ventures/${xv.id}`).set(auth(t.asha)).send({ featuresEnabled: true }).expect(403);
+    await api(app).patch(`/v1/admin/ventures/${xv.id}`).set(auth(t.uniteAdmin)).send({ featuresEnabled: true }).expect(200);
     const m = await api(app).post('/v1/micro').set(auth(t.asha)).set(idem()).send(job).expect(201);
     expect(m.body.source).toBe('xpert');
     const xp = await api(app).get('/v1/public/products/xpert').expect(200);
+    expect(xp.body.microsite).toBe(false);
     expect(xp.body.work.open).toBeGreaterThanOrEqual(1);
     expect(JSON.stringify(xp.body.work)).not.toContain('Vijayawada'); // counts only
   });

@@ -38,7 +38,7 @@ export default function Account() {
           <Row icon="globe" title="Become a country partner" onPress={go('/global/country-partner')} />
         </Section>
       )}
-      {/* Same groups and plain names as the web menu: Find work, My deals, Money, Unite, Network. */}
+      {/* Same groups and plain names as the web menu: Find work, My deals, Money, Network, and the door to Unite World. */}
       {org && (
         <Section title="Find work">
           <Row icon="briefcase" iconTint={theme.colors.green700} title="Offers for you" subtitle="Work and products Unite Group sent to you" onPress={go('/offers')} testID="offers-row" />
@@ -63,11 +63,8 @@ export default function Account() {
         </Section>
       )}
       {org && (
-        <Section title="Unite">
-          <Row icon="business" iconTint={theme.colors.green700} title="Unite businesses" subtitle="Every Unite Group business you can help grow" onPress={go('/ventures')} testID="ventures-row" />
-          <Row icon="sunny-outline" iconTint={theme.colors.green700} title="Unite Solar partnership" subtitle="Franchise / store: sales, stock and earnings" onPress={go('/unite-solar')} testID="unite-solar-row" />
-          <Row icon="flash-outline" iconTint={theme.colors.navy700} title="Powertek products" subtitle="Sell any Unite Powertek product and earn commission" onPress={go('/powertek')} testID="powertek-row" />
-          <Row icon="library-outline" iconTint={theme.colors.navy700} title="Catalogues & documents" subtitle="Brochures, catalogues, DPRs and datasheets" onPress={go('/library')} testID="library-row" />
+        <Section title="Unite World">
+          <Row icon="globe" iconTint={theme.colors.green700} title="Unite World" subtitle="Unite businesses, Powertek, Unite Solar and catalogues" onPress={go('/unite-world')} testID="unite-world-row" />
         </Section>
       )}
       {org && (

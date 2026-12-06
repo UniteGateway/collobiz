@@ -99,6 +99,13 @@ export default function DashboardPage() {
           </section>
         </div>
       )}
+      {org && (
+        <Link href="/unite-world" className="cz-uw-door" data-testid="unite-world-door">
+          <img src="/photos/energy-panel-roof.webp" alt="" />
+          <span className="cz-uw-door-text"><small><Icon name="globe" size={14} /> Unite World</small><strong>Work with Unite Group</strong><span>Sell Unite products, partner with Unite businesses, go solar and start new ventures. Earnings stay here in COLLABIZ.</span></span>
+          <span className="cz-btn cz-btn-accent">Enter Unite World<Icon name="arrow" size={15} /></span>
+        </Link>
+      )}
       {org && <>
         <HomeTiles />
         <HomeFigures f={f} loading={!d} />
