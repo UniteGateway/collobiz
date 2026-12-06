@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { accessDenial } from '../components/Screen';
-import { MODULES, moduleFor, partnerNav } from '../lib/navigation';
+import { PERSONAS } from '@collabiz/types';
+import { ACCOUNT_KEYS, EVERYDAY, MODULES, NAV_GROUPS, moduleFor, partnerNav } from '../lib/navigation';
 import type { Me } from '../lib/session';
 
 const base: Me = {
@@ -49,5 +50,27 @@ describe('client access gate (UX mirror of API rules)', () => {
     // A few tabs deliberately link into another module (cross-links); every other tab must belong to its own module.
     const CROSS_LINKS = new Set(['/powertrade', '/solar/proposal']);
     for (const m of MODULES) for (const [h] of m.tabs ?? []) if (!CROSS_LINKS.has(h)) expect(moduleFor(h)?.key).toBe(m.key);
+  });
+
+  it('clear app: every module is in exactly one place, in plain words, and nothing is lost', () => {
+    const placed = [...EVERYDAY, ...NAV_GROUPS.flatMap(([, keys]) => keys), ...ACCOUNT_KEYS, 'eb5'];
+    expect(new Set(placed).size).toBe(placed.length); // no module in two groups
+    expect([...placed].sort()).toEqual(MODULES.map((m) => m.key).sort()); // and none left out
+    for (const m of MODULES) { expect(m.desc, m.key).toBeTruthy(); expect(m.label).not.toMatch(/^[A-Z]{4,}$/); } // plain names; brand names are subtitles
+    expect(NAV_GROUPS.map(([t]) => t)).toEqual(['Find work', 'My deals', 'Money', 'Unite', 'Network']);
+  });
+  it('clear app: a role puts its modules first without hiding or repeating any', () => {
+    const verified = { ...base, activeOrg: { ...base.activeOrg!, verificationStatus: 'verified' } };
+    const keys = new Set(MODULES.map((m) => m.key));
+    const plain = partnerNav(verified).flatMap((s) => s.items).map((i) => i.href).sort();
+    for (const p of PERSONAS) {
+      for (const k of p.modules) expect(keys.has(k), `${p.key} → ${k}`).toBe(true);
+      const sections = partnerNav(verified, {}, null, p.key);
+      const hrefs = sections.flatMap((s) => s.items).map((i) => i.href);
+      expect(new Set(hrefs).size).toBe(hrefs.length);
+      expect([...hrefs].sort()).toEqual(plain); // same modules, only the order changes
+      if (p.modules.length) { const first = sections.find((s) => s.title?.startsWith('For you')); expect(first?.items.length).toBe(p.modules.length); }
+    }
+    expect(partnerNav(verified).flatMap((s) => s.items).some((i) => i.href === '/features')).toBe(true);
   });
 });

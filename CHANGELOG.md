@@ -4,6 +4,14 @@ All notable changes to COLLABIZ. Format: [Keep a Changelog](https://keepachangel
 
 ## [Unreleased]
 
+### Clear app: one sentence, five groups, plain names
+- Menu regrouped by task: Find work, My deals, Money, Unite, Network, on the web sidebar, web top menu and the app's Profile tab
+- Plain names first, brand names as subtitles (Earn by referring · COMEARN, Energy savings calculator · POWERROI, New product ideas · Product Factory…)
+- "What best describes you?" (nine roles) puts the member's tools first under For you; nothing is hidden. Migration 0084, `GET/PUT /v1/me/persona`
+- New All features page (`/features`) lists every module with its pages and a search box
+- Home starts with Your next steps and Earnings
+- Tests: every module placed exactly once with a description; every role keeps the same modules; role saved per user; browser suite "Clear app"
+
 ### Unite Product Factory (Phase 1)
 - New products from real demand: a catalogue of base products × energy options (solar, solar + battery, hybrid, wind–solar, Powertek controls) × markets, scanned daily against approved opportunity-feed notices and open member demand pools
 - Evidence linked to each idea; demand-signal score (not a forecast); solar sizing only from loads and sun hours entered with their source; starter catalogue has none filled in

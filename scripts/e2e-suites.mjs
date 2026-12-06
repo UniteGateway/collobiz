@@ -498,7 +498,7 @@ suites.push(
       await page.getByText('Incorrect email or password').waitFor();
       await webLogin(page, WEB, 'ravi@sunrise.example');
       await page.goto(WEB + '/company/team');
-      await page.getByText('ravi@sunrise.example').waitFor();
+      await page.locator('main').getByText('ravi@sunrise.example').waitFor(); // the account menu also holds the address
       const invitee = `sales.${label}@sunrise.example`;
       await page.getByLabel('Full name').fill('Sales Lead');
       await page.getByLabel('Work email').fill(invitee);
@@ -1192,7 +1192,7 @@ suites.push({
     await webLogin(page, WEB, 'asha@voltepc.example');
     await page.goto(WEB + '/inbox');
     await page.getByRole('button', { name: 'New message' }).click();
-    await page.getByLabel('To').fill('Ravi');
+    await page.getByLabel('To', { exact: true }).fill('Ravi');
     await page.getByRole('button', { name: /Ravi Patel/ }).first().click();
     await page.getByLabel('Message', { exact: true }).fill(note);
     await page.getByRole('button', { name: 'Send', exact: true }).click();
@@ -1760,7 +1760,7 @@ suites.push({
     await page.getByRole('heading', { level: 1, name: /Turn resources into/ }).waitFor();
     await page.locator('.v5-tiles').getByRole('link', { name: /XCHANGE/ }).waitFor(); // module tiles
     await page.locator('.v5-figures').getByText('Open pipeline').waitFor(); // live figures
-    await page.getByText('Needs your attention').waitFor();
+    await page.getByText('Your next steps').waitFor();
     await visit('/marketplace/unite', 'Unite Group Opportunities', /2 MW rooftop solar EPC/); // 032
     await visit('/marketplace/exchange', 'Approved Partner Exchange', /Originator identity is withheld/); // 033
     await visit('/leads/new/customer', 'Customer / Company Details'); // 044
@@ -3058,7 +3058,7 @@ suites.push({
     await page.getByLabel('What needs doing').fill('Call the leads we share, confirm interest and book site visits.');
     await page.getByLabel('How you will accept it').fill('Call log with an outcome for each lead');
     await page.getByLabel('Quantity').fill('80');
-    await page.getByLabel('Unit').fill('calls');
+    await page.getByLabel('Unit', { exact: true }).fill('calls');
     await page.getByLabel('Fixed price for the whole job (₹)').fill('2400');
     await page.getByRole('button', { name: 'Post micro-contract' }).click();
     await page.getByText('No applicants yet.').waitFor();
@@ -3112,7 +3112,7 @@ suites.push({
     await page.getByLabel('What happens if everything lines up').fill('Install 2 MW across five factories if orders and modules line up.');
     await page.getByLabel('Our role').fill('EPC');
     await page.getByLabel('What we pledge').fill('Install and commission within 60 days');
-    await page.getByLabel('Business').selectOption({ label: 'Sunrise Traders · Ahmedabad' });
+    await page.getByLabel('Business', { exact: true }).selectOption({ label: 'Sunrise Traders · Ahmedabad' });
     await page.getByLabel('Role', { exact: true }).fill('Panel supplier');
     await page.getByLabel('What they pledge').fill('Supply 2 MW of modules at the agreed price');
     await page.getByLabel('Condition', { exact: true }).fill('Purchase orders from five factories');
@@ -3142,7 +3142,7 @@ suites.push({
     await page.getByRole('heading', { name: 'What do you want to do today?' }).waitFor();
     await page.getByRole('heading', { name: 'Get set up' }).waitFor();
     await shot('home-intent-setup');
-    await page.getByLabel('What do you want to do?').fill('Buy cables together in bulk');
+    await page.locator('#intent-q').fill('Buy cables together in bulk'); // the AI assistant panel has the same label
     await page.getByText('Demand pools — buy together in bulk').waitFor();
     await page.getByRole('button', { name: 'Go', exact: true }).click();
     await page.waitForURL(/\/pools$/);
@@ -3209,7 +3209,7 @@ suites.push({
     await page.goto(WEB + '/eb5/leads/new');
     await page.getByLabel('Prospect full name').fill(`Neha Sharma ${tag}`);
     await page.getByLabel('Email').fill(`neha.${tag}@example.com`);
-    await page.getByLabel('Phone').fill('+91 98765 43210');
+    await page.getByLabel('Phone', { exact: true }).fill('+91 98765 43210');
     await page.getByLabel(/The prospect has agreed/).check();
     await page.getByRole('button', { name: 'Register introduction' }).click();
     await page.getByText(/Lead EB5L-\d{4}-\d{6} registered/).first().waitFor();
@@ -3773,7 +3773,7 @@ suites.push({
     for (const [k, href] of [['buy', '/businesses'], ['sell', '/partner-with-unite'], ['grow', '/join'], ['earn', '/signup']]) {
       expect(await page.locator(`[data-home-paths] [data-path="${k}"] a`).getAttribute('href') === href, `${k} path goes to ${href}`);
     }
-    if (label === 'desktop') expect(await page.locator('header nav[aria-label="Primary"] a').count() === 5, 'header has five links');
+    if (label === 'desktop') expect(await page.locator('header nav[aria-label="Primary"]').locator('a, button').count() === 5, 'header has five entries'); // mega-menu triggers are buttons
     await page.getByRole('link', { name: 'Get started' }).first().click();
     await page.getByRole('heading', { level: 1, name: 'What would you like to do?' }).waitFor();
     await shot('start');
@@ -3783,9 +3783,11 @@ suites.push({
     await webLogin(page, WEB, 'asha@voltepc.example');
     const side = page.locator('#cz-sidebar');
     await side.getByRole('link', { name: 'Opportunities' }).first().waitFor();
-    expect(!(await side.getByRole('link', { name: 'Demand pools' }).isVisible()), '"Work together" starts folded');
-    await side.getByRole('button', { name: 'Work together' }).click();
-    await side.getByRole('link', { name: 'Demand pools' }).waitFor();
+    if (await page.getByRole('button', { name: 'Expand menu' }).isVisible()) await page.getByRole('button', { name: 'Expand menu' }).click(); // the icon rail shows every group
+    await side.getByRole('link', { name: 'Buy together' }).waitFor(); // "My deals" is open by default
+    expect(!(await side.getByRole('link', { name: 'Invoices & P&L' }).isVisible()), '"Money" starts folded');
+    await side.getByRole('button', { name: 'Money' }).click();
+    await side.getByRole('link', { name: 'Invoices & P&L' }).waitFor();
     await shot('member-menu');
   },
 });
@@ -4099,7 +4101,7 @@ suites.push({
     await page.getByRole('tab', { name: 'Roles & members' }).click();
     const cand = page.locator('[data-candidate]').filter({ hasText: /Conveyors/ }).first();
     await cand.waitFor();
-    expect(!/@|\+91/.test(await page.locator('main').innerText()), 'no email or phone on the match list');
+    expect(!/@|\+91/.test((await page.locator('[data-candidate]').allInnerTexts()).join(' ')), 'no email or phone on the match list'); // the site footer's Unite helpline is not a member's contact
     await shot('matches');
     await cand.getByRole('button', { name: 'Invite' }).click();
     await page.getByText(/Invitation sent for Manufacturer/).waitFor();
@@ -4189,7 +4191,7 @@ suites.push({
     await l.getByLabel('Customer name').fill('Deccan Polymers');
     await l.getByLabel('City').fill('Hyderabad');
     await l.getByLabel('Contact person').fill('Plant head');
-    await l.getByLabel('Phone').fill('9848012345');
+    await l.getByLabel('Phone', { exact: true }).fill('9848012345');
     await l.getByLabel('Estimated value (₹)').fill('30000000');
     await l.getByLabel('What the customer needs').fill('Needs a 1 MW rooftop solar plant on two sheds');
     await l.getByLabel('The customer agreed that this company may contact them').check();
@@ -4283,7 +4285,7 @@ suites.push({
     await f.getByLabel('Details').fill('Two sheds in Patancheru; wants a turnkey EPC partner with financing options.');
     await f.getByLabel('Customer name').fill('Kakatiya Polymers');
     await f.getByLabel('Contact person').fill('Plant head');
-    await f.getByLabel('Phone').fill('9000011111');
+    await f.getByLabel('Phone', { exact: true }).fill('9000011111');
     await f.getByLabel('The customer agreed to receive offers from businesses through me').check();
     await shot('requirement');
     await f.getByRole('button', { name: 'Post requirement' }).click();
@@ -4449,3 +4451,40 @@ suites.push({
     await shot('pf-idea');
   },
 });
+
+suites.push({
+  name: 'Clear app · All features lists every module in plain words; "What best describes you?" puts your tools first; next steps lead the home page',
+  run: async ({ page, WEB, expect, shot, label }) => {
+    await webLogin(page, WEB, 'asha@voltepc.example');
+    await page.goto(WEB + '/features'); // start from "no choice", whatever an earlier run left
+    await page.getByTestId('persona-picker').waitFor();
+    if (await page.getByRole('button', { name: 'Clear my choice' }).isVisible()) { await page.getByRole('button', { name: 'Clear my choice' }).click(); await page.getByRole('button', { name: 'Clear my choice' }).waitFor({ state: 'hidden' }); }
+    await page.goto(WEB + '/dashboard');
+    await page.getByRole('heading', { name: 'Your next steps' }).waitFor();
+    await page.getByRole('heading', { name: 'What best describes you?' }).waitFor(); // asked on home until answered
+    await shot('home');
+    await page.goto(WEB + '/features');
+    await page.getByRole('heading', { level: 1, name: 'All features' }).waitFor();
+    const cards = page.getByTestId('feature-card');
+    await cards.first().waitFor();
+    expect(await cards.count() >= 38, 'every module has a card');
+    for (const g of ['Every day', 'Find work', 'My deals', 'Money', 'Unite', 'Network', 'Account & help']) await page.getByRole('heading', { name: g, exact: true }).waitFor();
+    await page.locator('main').getByText('Earn by referring').first().waitFor();
+    await page.locator('main').getByText('COMEARN').first().waitFor(); // brand kept as a subtitle
+    await page.getByLabel('Search features').fill('commission');
+    expect(await cards.count() >= 1 && await cards.count() < 38, 'search narrows the list');
+    await page.getByLabel('Search features').fill('');
+    await page.getByRole('radio', { name: /Solar installer or EPC contractor/ }).click();
+    await page.locator('main').getByRole('heading', { name: /For you · Solar installer/ }).waitFor(); // the sidebar has the same heading
+    if (label === 'desktop') {
+      const side = page.locator('#cz-sidebar');
+      if (await page.getByRole('button', { name: 'Expand menu' }).isVisible()) await page.getByRole('button', { name: 'Expand menu' }).click();
+      await side.getByText(/For you · Solar installer/).waitFor();
+      await side.getByRole('link', { name: 'Tenders' }).waitFor();
+    }
+    await shot('features');
+    await page.getByRole('button', { name: 'Clear my choice' }).click();
+    await page.getByRole('radio', { name: /Solar installer/ }).and(page.locator('[aria-checked="false"]')).waitFor();
+  },
+});
+

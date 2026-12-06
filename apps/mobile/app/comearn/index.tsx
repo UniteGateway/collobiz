@@ -17,7 +17,7 @@ export default function ComearnHome() {
   const d = q.data!;
   return (
     <ScreenView>
-      <Stack.Screen options={{ title: 'COMEARN' }} />
+      <Stack.Screen options={{ title: 'Earn by referring' }} />
       <Image source={require('../../assets/comearn.png')} style={{ width: '82%', height: 84, alignSelf: 'center', marginBottom: 12 }} resizeMode="contain" accessibilityLabel="comearn — Opportunities to Earn. Powered by COLLABIZ" />
       <View style={{ flexDirection: 'row', gap: 8, marginBottom: 8 }}>
         <Kpi label="Your commission earnings" value={money(d.earnedPaise)} accent />

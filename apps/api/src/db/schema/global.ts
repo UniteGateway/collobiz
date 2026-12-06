@@ -95,6 +95,8 @@ export const userPreferences = pgTable('user_preferences', {
   currency: text('currency').notNull().default('INR'),
   timezone: text('timezone').notNull().default('Asia/Kolkata'),
   dateStyle: text('date_style').notNull().default('dmy'),
+  /** "What best describes you?" — orders the menu only; see PERSONAS in @collabiz/types. */
+  persona: text('persona'),
   updatedAt: updatedAt(),
 });
 
