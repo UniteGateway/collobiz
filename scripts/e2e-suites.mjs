@@ -3058,7 +3058,7 @@ suites.push({
     await page.getByLabel('What needs doing').fill('Call the leads we share, confirm interest and book site visits.');
     await page.getByLabel('How you will accept it').fill('Call log with an outcome for each lead');
     await page.getByLabel('Quantity').fill('80');
-    await page.getByLabel('Unit').fill('calls');
+    await page.getByLabel('Unit', { exact: true }).fill('calls');
     await page.getByLabel('Fixed price for the whole job (₹)').fill('2400');
     await page.getByRole('button', { name: 'Post micro-contract' }).click();
     await page.getByText('No applicants yet.').waitFor();
@@ -3142,7 +3142,7 @@ suites.push({
     await page.getByRole('heading', { name: 'What do you want to do today?' }).waitFor();
     await page.getByRole('heading', { name: 'Get set up' }).waitFor();
     await shot('home-intent-setup');
-    await page.getByLabel('What do you want to do?').fill('Buy cables together in bulk');
+    await page.locator('#intent-q').fill('Buy cables together in bulk'); // the AI assistant panel has the same label
     await page.getByText('Demand pools — buy together in bulk').waitFor();
     await page.getByRole('button', { name: 'Go', exact: true }).click();
     await page.waitForURL(/\/pools$/);
@@ -3209,7 +3209,7 @@ suites.push({
     await page.goto(WEB + '/eb5/leads/new');
     await page.getByLabel('Prospect full name').fill(`Neha Sharma ${tag}`);
     await page.getByLabel('Email').fill(`neha.${tag}@example.com`);
-    await page.getByLabel('Phone').fill('+91 98765 43210');
+    await page.getByLabel('Phone', { exact: true }).fill('+91 98765 43210');
     await page.getByLabel(/The prospect has agreed/).check();
     await page.getByRole('button', { name: 'Register introduction' }).click();
     await page.getByText(/Lead EB5L-\d{4}-\d{6} registered/).first().waitFor();
@@ -4191,7 +4191,7 @@ suites.push({
     await l.getByLabel('Customer name').fill('Deccan Polymers');
     await l.getByLabel('City').fill('Hyderabad');
     await l.getByLabel('Contact person').fill('Plant head');
-    await l.getByLabel('Phone').fill('9848012345');
+    await l.getByLabel('Phone', { exact: true }).fill('9848012345');
     await l.getByLabel('Estimated value (₹)').fill('30000000');
     await l.getByLabel('What the customer needs').fill('Needs a 1 MW rooftop solar plant on two sheds');
     await l.getByLabel('The customer agreed that this company may contact them').check();
@@ -4285,7 +4285,7 @@ suites.push({
     await f.getByLabel('Details').fill('Two sheds in Patancheru; wants a turnkey EPC partner with financing options.');
     await f.getByLabel('Customer name').fill('Kakatiya Polymers');
     await f.getByLabel('Contact person').fill('Plant head');
-    await f.getByLabel('Phone').fill('9000011111');
+    await f.getByLabel('Phone', { exact: true }).fill('9000011111');
     await f.getByLabel('The customer agreed to receive offers from businesses through me').check();
     await shot('requirement');
     await f.getByRole('button', { name: 'Post requirement' }).click();
