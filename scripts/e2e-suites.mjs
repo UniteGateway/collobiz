@@ -1192,7 +1192,7 @@ suites.push({
     await webLogin(page, WEB, 'asha@voltepc.example');
     await page.goto(WEB + '/inbox');
     await page.getByRole('button', { name: 'New message' }).click();
-    await page.getByLabel('To').fill('Ravi');
+    await page.getByLabel('To', { exact: true }).fill('Ravi');
     await page.getByRole('button', { name: /Ravi Patel/ }).first().click();
     await page.getByLabel('Message', { exact: true }).fill(note);
     await page.getByRole('button', { name: 'Send', exact: true }).click();
