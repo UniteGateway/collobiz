@@ -4236,7 +4236,7 @@ suites.push({
     await page.locator('[data-ce-earned]').getByText('₹5.70 L').waitFor();
     await shot('home');
     await page.goto(WEB + '/dashboard');
-    expect(await page.getByRole('link', { name: /COMEARN/ }).count() > 0, 'COMEARN is reachable from the member home');
+    await page.getByRole('link', { name: /COMEARN/ }).first().waitFor(); // COMEARN is reachable from the member home (home tiles load after the page)
     // Unite Guaranteed (needs written, legally reviewed terms) and sample listings.
     await adminLogin(page, ADMIN, 'superadmin@collabiz.local');
     await page.goto(ADMIN + '/comearn');
