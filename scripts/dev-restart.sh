@@ -11,6 +11,9 @@ if [ -n "${DB_OVERRIDE:-}" ]; then export DATABASE_URL="$DB_OVERRIDE"; fi
 # The full browser run signs in hundreds of times from one address; on the disposable test servers only, lift the
 # per-minute sign-in limit so the suites test the app rather than the throttle (the limit itself is tested in the API suite).
 if [ -n "${DB_OVERRIDE:-}" ] && [ -n "${E2E_AUTH_RATE_LIMIT:-}" ]; then export AUTH_RATE_LIMIT="$E2E_AUTH_RATE_LIMIT"; fi
+# The disposable test database is seeded with demo data, so its servers run in demo mode (sample ERPNext data, demo
+# ribbon) whatever the local .env says.
+if [ -n "${DB_OVERRIDE:-}" ]; then export DEMO_MODE="${E2E_DEMO_MODE:-true}"; fi
 (cd apps/api && nohup node dist/main.js > "$LOG_DIR/api.log" 2>&1 &)
 (cd apps/web && nohup npx next start -p 3000 > "$LOG_DIR/web.log" 2>&1 &)
 (cd apps/admin && nohup npx next start -p 3001 > "$LOG_DIR/admin.log" 2>&1 &)
