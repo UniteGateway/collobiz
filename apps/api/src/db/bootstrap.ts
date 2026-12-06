@@ -79,7 +79,7 @@ export async function loadVentures(db: Db, log: Log) {
   const have = new Set((await db.select({ slug: s.uniteVentures.slug }).from(s.uniteVentures)).map((r) => r.slug));
   const rows = VENTURES.filter((v) => !have.has(v.slug)).map((v) => ({
     num: v.num, slug: v.slug, name: v.name, category: v.category, sector: v.sector, tagline: v.tagline, summary: v.summary, stage: v.stage, roles: v.roles,
-    open: false, regulatedReason: v.regulated ?? null,
+    open: false, featuresEnabled: !!v.features, regulatedReason: v.regulated ?? null,
     rewardNote: 'Rewards are set in each offer from this business: commission, revenue share, fixed fee or reseller margin.',
   }));
   if (rows.length) await db.insert(s.uniteVentures).values(rows);

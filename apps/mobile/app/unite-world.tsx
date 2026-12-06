@@ -1,5 +1,6 @@
 import { Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
+import { UNITE_DIVISIONS } from '@collabiz/types';
 import { Notice, Row, ScreenView, Section, s, theme } from '@/components/ui';
 
 /** Unite World (native): the separate space for working with Unite Group, same name and idea as on the web. */
@@ -13,7 +14,14 @@ export default function UniteWorld() {
         <Text style={{ color: '#fff', fontWeight: '700', fontSize: 19, marginTop: 4 }}>One place for everything Unite</Text>
         <Text style={{ color: 'rgba(255,255,255,0.88)', marginTop: 6, lineHeight: 20 }}>Sell Unite products, partner with Unite businesses and go solar with Unite.</Text>
       </View>
-      <Section title="Unite businesses">
+      <Section title="Unite Group businesses">
+        {UNITE_DIVISIONS.map((d) => (
+          <Row key={d.key} icon="business" iconTint={theme.colors.green700} title={d.name} subtitle={d.tagline}
+            onPress={go(d.key === 'solar' ? '/unite-solar' : d.key === 'powertek' ? '/powertek' : d.self ? `/ventures/${d.self}` : '/ventures')} testID={`uw-division-${d.key}`} />
+        ))}
+        <Row icon="apps-outline" iconTint={theme.colors.navy700} title="Unite Apps" subtitle="Innovation apps from Unite Group; unfinished apps show as a microsite" onPress={go('/ventures')} testID="uw-apps-row" />
+      </Section>
+      <Section title="Unite tools">
         <Row icon="business" iconTint={theme.colors.green700} title="Unite businesses" subtitle="Every Unite Group business you can help grow" onPress={go('/ventures')} testID="ventures-row" />
         <Row icon="flash-outline" iconTint={theme.colors.navy700} title="Powertek products" subtitle="Sell any Unite Powertek product and earn commission" onPress={go('/powertek')} testID="powertek-row" />
         <Row icon="library-outline" iconTint={theme.colors.navy700} title="Catalogues & documents" subtitle="Brochures, catalogues, DPRs and datasheets" onPress={go('/library')} testID="library-row" />

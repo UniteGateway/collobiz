@@ -181,7 +181,7 @@ function navItem(k: string) {
 /** The Unite World menu: a way back, the Unite groups, and the member's own tasks, messages and earnings. */
 export function uniteWorldNav(): NavSection[] {
   return [
-    { items: [{ href: '/dashboard', label: 'Back to COLLABIZ', icon: 'prev' }, { href: UNITE_WORLD_HOME, label: 'Unite World home', icon: 'globe' }] },
+    { items: [{ href: '/dashboard', label: 'Back to COLLABIZ', icon: 'prev' }, { href: UNITE_WORLD_HOME, label: 'Unite World home', icon: 'globe' }, { href: '/unite-world/apps', label: 'Unite Apps', icon: 'grid' }] },
     ...UNITE_GROUPS.map(([title, keys]) => ({ title, items: keys.map(navItem) })),
     { title: 'Yours', items: [navItem('action-os'), navItem('messages'), { href: '/earnings', label: 'My earnings', icon: 'earnings' as IconName }] },
   ];

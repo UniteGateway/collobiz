@@ -5,6 +5,11 @@ All notable changes to COLLABIZ. Format: [Keep a Changelog](https://keepachangel
 ## [Unreleased]
 
 ### Unite World
+- Main business tiles on the Unite World home: Unite Solar, Unite Powertek, Unite Academy, Unite Exim, Unite Fintech, Unite EV, Unite Biofix, Elwin, Unite Manufacturing (Other only when needed), each with its own page `/unite-world/b/<key>`
+- Unite Apps (`/unite-world/apps`): all innovation apps apart from the main businesses, labelled with their main business and "App live" or "Microsite only"
+- Per-app "App features" switch for Unite admins (`unite_ventures.features_enabled`, migration 0085), off for every app except Unite Powertek: unfinished apps show as a microsite; quote forms, dealer sign-up, the Biofix register and property/course listings stay on
+- New coming-soon businesses: Unite Academy, Unite Exim, Unite Fintech (regulated), Unite EV
+- Tests: API (gating, switch, hidden listings cannot be enquired about), web unit test, browser suite "Unite World · main business tiles"
 - Unite World: a separate space for working with Unite Group, with its own green menu and a "you are in Unite World" bar; 12 Unite tools inside (Unite businesses, Sell Unite products, Industry Club, Powertek, Start a business, Unite Solar, green energy, POWERTRADE, POWERROI, Venture AI, Product Factory, Unite Club)
 - COLLABIZ menu cut to 9 links before unfolding: Home, My tasks, Messages, Unite World, All features, four folded groups (Find work, My deals, Money, Network) and Account
 - Money stays in COLLABIZ; Unite World links to My earnings. One Unite World entry replaces "Unite" and "Explore Unite" in the top menu

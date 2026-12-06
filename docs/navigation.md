@@ -58,4 +58,23 @@ is a separate space for working with Unite Group, with its own menu and look (gr
 - **Home** starts with **Your next steps** (the first three things that need you, with Show all) and Earnings, then everything that was there before.
 - Every page that existed before is still reachable. A unit test fails if any module is missing from the groups, appears twice, or has no description.
 
+**Main businesses and Unite Apps (6 Dec 2026, later).** The Unite World home opens with a tile per main Unite
+business: Unite Solar, Unite Powertek, Unite Academy, Unite Exim, Unite Fintech, Unite EV, Unite Biofix, Elwin and Unite
+Manufacturing (the Unite brand products). An "Other" tile appears only if a business has no main business and is not an
+app. Below the tiles, one **Unite Apps** strip opens `/unite-world/apps`: every innovation app, labelled with its main
+business. The layout lives in `packages/types/src/unite-world.ts` (`UNITE_DIVISIONS`, `UNITE_APPS`).
+- `/unite-world/b/<key>` is a main business's page: its own record (partner page, public page, its COLLABIZ area if any),
+  then its businesses and its apps. Businesses waiting for regulatory review are not listed; the page says how many.
+  Unite Fintech is all regulated, so its tile reads "Waiting for regulatory review".
+- Unite Academy, Unite Exim, Unite Fintech and Unite EV are new "coming soon" business records (migration 0085).
+  Fintech is regulated. Their existing apps sit under them: Unite Learning, AI Teacher and StartSmart under Academy;
+  the payment and finance apps under Fintech; EV Saathi under EV.
+- **App features switch.** Every business has `features_enabled` (admin: Unite businesses → a business → About →
+  App features). It starts **off** for all apps except Unite Powertek. While off, the public page is a microsite: what the app will do,
+  how to get in touch, and an "app is coming soon" note for apps with no live app of their own. The live COLLABIZ
+  panels and the posted-work panel are hidden, and an enquiry cannot point at a hidden listing.
+  These stay on (Unite's choice): solar quote forms, brand dealer sign-up, the Biofix register, and property and course listings.
+  Every list shows apps as **App live** or **Microsite only**. Switching is audited (`venture.updated`).
+- Phone app: the Unite World screen lists the main businesses and a Unite Apps row.
+
 Tests: the browser suites "Unite World", "Simple navigation" and "Clear app", `apps/web/test/access.test.ts` (every module placed once; every role keeps the same modules), `apps/api/test/stage15.e2e.ts` (role saved per user), plus updated home-page checks. The accessibility scan now includes `/start`, `/partner-with-unite`, `/club` and `/how-it-works`.

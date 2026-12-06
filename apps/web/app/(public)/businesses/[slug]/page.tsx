@@ -6,7 +6,7 @@ import { ButtonLink, EmptyState, ErrorState, Icon, LoadingState } from '@collabi
 import { VentureMark, stageLabel } from '@/components/Ventures';
 import { ChannelApplyForm, ChannelMatcher } from '@/components/BrandChannels';
 import { BiofixSchemes, ConnectorPanel, CourseShowcase, ProductEnquiry, type ConnectorView, ProductTile, ProjectShowcase, STATUS_LABEL, SolarLeadForm, WorkPanel, type ShowCourse, type ShowProject, groupName, stagePill, worksWith, type Product } from '@/components/Products';
-import { SOLAR_LEAD_SOURCES, channelProduct, productSubdomain } from '@collabiz/types';
+import { SOLAR_LEAD_SOURCES, channelProduct, isUniteApp, productSubdomain } from '@collabiz/types';
 import { useEffect, useState } from 'react';
 import { PhotoCards } from '@/components/PageHero';
 import { venturePhoto } from '@/lib/photos';
@@ -15,7 +15,7 @@ import { isNotFound, useQuery } from '@/lib/hooks';
 const url0 = (m: Record<string, string>) => Object.values(m)[0];
 const IC: Record<string, string> = { doc: 'documents', globe: 'map', search: 'search', sparkle: 'award', chart: 'earnings', grid: 'package', shield: 'verify', flag: 'bookmark', people: 'users', clock: 'clock', bell: 'bell', check: 'check', map: 'location' };
 
-type P = Product & { showcase?: { kind: 'property'; items: ShowProject[] } | { kind: 'courses'; items: ShowCourse[] } | null; work?: { open: number; done: number } | null; connector?: ConnectorView | null; channel?: boolean; brand?: { subdomain: string; logo?: string | null; heroImage?: string | null; features: { title: string; text: string; planned?: boolean }[]; workflow: { title: string; text: string }[]; range?: { title: string; text: string; image?: string; items: string[] }[]; benefits?: { title: string; items: string[] }[]; accent: string[] } | null; oem?: { status: string; partner: string | null } | null; related: { slug: string; name: string; sector: string; tagline: string; stage: string }[] };
+type P = Product & { microsite?: boolean; showcase?: { kind: 'property'; items: ShowProject[] } | { kind: 'courses'; items: ShowCourse[] } | null; work?: { open: number; done: number } | null; connector?: ConnectorView | null; channel?: boolean; brand?: { subdomain: string; logo?: string | null; heroImage?: string | null; features: { title: string; text: string; planned?: boolean }[]; workflow: { title: string; text: string }[]; range?: { title: string; text: string; image?: string; items: string[] }[]; benefits?: { title: string; items: string[] }[]; accent: string[] } | null; oem?: { status: string; partner: string | null } | null; related: { slug: string; name: string; sector: string; tagline: string; stage: string }[] };
 
 /** A Unite product's own page: overview, features, what it works with, and an enquiry form wired into COLLABIZ. */
 export default function ProductPage() {
@@ -67,6 +67,7 @@ export default function ProductPage() {
             {p.company && <div><dt>Operated by</dt><dd>{p.company}</dd></div>}
             {process.env.NEXT_PUBLIC_PRODUCTS_DOMAIN && <div><dt>Web address</dt><dd>{p.brand?.subdomain ?? productSubdomain(p.slug)}.{process.env.NEXT_PUBLIC_PRODUCTS_DOMAIN}</dd></div>}
           </dl>
+          {p.microsite && !b?.app && isUniteApp(p.slug) && <p className="cz-muted cz-gp-microsite" data-testid="microsite-note"><Icon name="info" size={14} /> The {p.name} app is coming soon. This page tells you what it will do; leave your details below and the team will contact you.</p>}
         </div>
         <div className="cz-gp-phero-media">
           <img src={b?.artwork ?? p.brand?.heroImage ?? venturePhoto(p.slug, p.sector)} alt={b?.artwork ? `${p.name} artwork` : p.brand?.heroImage ? `${p.name} product` : ''} className={p.brand?.heroImage ? 'cz-gp-phero-product' : undefined} />

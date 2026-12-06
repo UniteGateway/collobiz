@@ -2,12 +2,13 @@
 import Link from 'next/link';
 import { ButtonLink, Icon, Skeleton } from '@collabiz/ui';
 import { Screen } from '@/components/Screen';
-import { VentureMark, type Venture } from '@/components/Ventures';
+import { VentureMark } from '@/components/Ventures';
+import { UNITE_APPS, UNITE_DIVISIONS, countLine, divisionSlugs, otherRows, visibleOf, type UniteRow } from '@/components/UniteWorld';
 import { useQuery } from '@/lib/hooks';
 import { MODULES, UNITE_GROUPS, type Module } from '@/lib/navigation';
 import { MODULE_PHOTO } from '@/lib/photos';
 
-type Row = Venture & { myInterest: string | null; openOffers: number };
+type Row = UniteRow;
 
 /** Public Unite Group pages that signed-in members can also browse. */
 const EXPLORE: [string, string, string][] = [
@@ -29,6 +30,9 @@ export default function UniteWorld() {
   const rows = v.data ?? [];
   const open = rows.filter((r) => r.open);
   const mine = rows.filter((r) => r.myInterest && r.myInterest !== 'withdrawn');
+  const others = otherRows(rows);
+  const apps = visibleOf(UNITE_APPS, rows);
+  const appsLive = apps.shown.filter((r) => r.featuresEnabled).length;
   return (
     <Screen page={{ key: 'unite-world', title: 'Unite World', access: 'partner' }} eyebrow="Unite Group"
       description="Work with Unite Group: sell its products, partner with its businesses, go solar, trade green power and start new ventures with Unite. Everything you earn here shows in COLLABIZ under Money.">
@@ -41,6 +45,36 @@ export default function UniteWorld() {
             <Link href="/dealer" className="cz-btn cz-uw-ghost">Sell Unite products</Link>
           </div>
         </div>
+      </section>
+
+      <section className="cz-features-group" aria-labelledby="uw-main">
+        <h2 id="uw-main" className="v5-section-title">Unite Group businesses</h2>
+        <ul className="cz-uw-tiles" data-testid="uw-divisions">
+          {UNITE_DIVISIONS.map((d) => {
+            const { shown, waiting } = visibleOf(divisionSlugs(d), rows);
+            return (
+              <li key={d.key}>
+                <Link href={`/unite-world/b/${d.key}`} className="cz-uw-tile" data-testid="uw-division-tile" data-key={d.key}>
+                  <img src={`/photos/${d.photo}.webp`} alt="" loading="lazy" />
+                  <span><strong>{d.name}</strong><small>{d.tagline}</small>{v.data && <em>{countLine(shown, waiting)}</em>}</span>
+                </Link>
+              </li>
+            );
+          })}
+          {others.length > 0 && (
+            <li>
+              <Link href="/unite-world/b/other" className="cz-uw-tile" data-testid="uw-division-tile" data-key="other">
+                <img src="/photos/global-skyline.webp" alt="" loading="lazy" />
+                <span><strong>Other</strong><small>More Unite Group businesses</small><em>{countLine(others, 0)}</em></span>
+              </Link>
+            </li>
+          )}
+        </ul>
+        <Link href="/unite-world/apps" className="cz-uw-apps" data-testid="uw-apps-tile">
+          <span className="cz-uw-apps-icons" aria-hidden>{apps.shown.slice(0, 6).map((a) => <VentureMark key={a.slug} name={a.name} sector={a.sector} slug={a.slug} size={34} />)}</span>
+          <span><strong>Unite Apps</strong><small>Innovation apps from Unite Group, kept apart from the main businesses{v.data ? ` · ${apps.shown.length} apps, ${appsLive} live` : ''}</small></span>
+          <Icon name="arrow" size={18} />
+        </Link>
       </section>
 
       <section className="cz-features-group" aria-labelledby="uw-open">
@@ -60,7 +94,7 @@ export default function UniteWorld() {
 
       {UNITE_GROUPS.map(([title, keys]) => (
         <section key={title} className="cz-features-group" aria-label={title}>
-          <h2 className="v5-section-title">{title}</h2>
+          <h2 className="v5-section-title">{title === 'Unite businesses' ? 'Unite tools' : title}</h2>
           <div className="cz-features-grid">
             {keys.map((k) => byKey[k] as Module).filter(Boolean).map((m) => (
               <article key={m.key} className="cz-feature-card" data-testid="uw-card">

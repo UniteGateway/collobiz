@@ -58,10 +58,14 @@ export const BusinessEnquirySchema = z.object({
   state: z.string().trim().max(60).optional().or(z.literal('').transform(() => undefined)),
 });
 const EnquiryStatusSchema = z.object({ status: z.enum(['open', 'handled']) });
+/** Connector panels that stay on while an app is a microsite (Unite kept them): the Biofix feedstock, land and demand register. */
+const MICROSITE_KEEPS_CONNECTOR = ['unite-biofix'];
+
 const UpdateSchema = z.object({
   open: z.boolean().optional(), stage: z.enum(VENTURE_STAGES).optional(), groupCompanyId: z.string().uuid().nullable().optional(),
   tagline: z.string().trim().min(3).max(160).optional(), summary: z.string().trim().min(30).max(1200).optional(),
   roles: z.array(z.enum(VENTURE_ROLES)).min(1).max(8).optional(), rewardNote: z.string().trim().max(400).nullable().optional(),
+  featuresEnabled: z.boolean().optional(),
 });
 
 @Injectable()
@@ -72,7 +76,7 @@ export class VenturesService {
     return {
       id: v.id, slug: v.slug, name: v.name, category: v.category, sector: v.sector, tagline: v.tagline, summary: v.summary, stage: v.stage, roles: v.roles,
       open: v.open && !regulatedLocked(v), availability: ventureAvailability({ open: v.open, regulated: !!v.regulatedReason, cleared: !!v.clearedAt }),
-      company: company ?? null, rewardNote: v.rewardNote,
+      company: company ?? null, rewardNote: v.rewardNote, featuresEnabled: v.featuresEnabled,
     };
   }
 
@@ -133,19 +137,22 @@ export class VenturesController {
     const related = await this.db.select().from(uniteVentures)
       .where(and(eq(uniteVentures.sector, r.v.sector), sql`${uniteVentures.id} <> ${r.v.id}`, or(isNull(uniteVentures.regulatedReason), isNotNull(uniteVentures.clearedAt)))).orderBy(asc(uniteVentures.num)).limit(4);
     // XPERT, Partimer and ZUPPO post work as COLLABIZ micro-contracts: show how many are open (counts only, no details).
-    const work = (MICRO_SOURCES as readonly string[]).includes(slug)
+    // Until Unite switches an app's features on, its page is a microsite: no live COLLABIZ data and no posted work.
+    // Kept on (Unite's choice): solar quote forms, dealer sign-up, the Biofix register, property and course listings.
+    const features = r.v.featuresEnabled;
+    const work = features && (MICRO_SOURCES as readonly string[]).includes(slug)
       ? (await this.db.select({ open: sql<number>`count(*) filter (where ${microContracts.status} = 'open')::int`, done: sql<number>`count(*) filter (where ${microContracts.status} in ('paid', 'accepted'))::int` }).from(microContracts).where(eq(microContracts.source, slug)))[0]
       : null;
     const showcase = SHOWCASE[slug] === 'property' ? { kind: 'property' as const, items: await this.openProjects() }
       : SHOWCASE[slug] === 'courses' ? { kind: 'courses' as const, items: (await this.db.select().from(courses).where(eq(courses.status, 'published')).orderBy(courses.level, courses.title).limit(9))
         .map((c) => ({ id: c.id, title: c.title, summary: c.summary, level: c.level, minutes: c.minutes, modules: (c.modules as unknown[]).length })) }
       : null;
-    const connector = await this.connectors.forPage(slug);
+    const connector = features || MICROSITE_KEEPS_CONNECTOR.includes(slug) ? await this.connectors.forPage(slug) : null;
     // Unite brand products: OEM status always; the manufacturer's name only once a super admin made it public.
     const oem = r.v.oemStatus ? { status: OEM_STATUS[r.v.oemStatus as keyof typeof OEM_STATUS] ?? r.v.oemStatus, partner: r.v.oemPublic ? r.v.oemPartner : null } : null;
     const bp = await this.brands.bySlug(slug);
     const brand = bp ? { subdomain: bp.b.subdomain, roles: bp.b.roles, buyers: bp.b.buyers, features: bp.b.features, workflow: bp.b.workflow, range: bp.b.range, benefits: bp.b.benefits, accent: bp.b.accent, logo: bp.b.logo, heroImage: bp.b.heroImage } : null;
-    return { ...v, work, showcase, connector, oem, channel: !!bp, brand, related: related.map((x) => ({ slug: x.slug, name: x.name, sector: x.sector, tagline: x.tagline, stage: x.stage })) };
+    return { ...v, microsite: !features, work, showcase, connector, oem, channel: !!bp, brand, related: related.map((x) => ({ slug: x.slug, name: x.name, sector: x.sector, tagline: x.tagline, stage: x.stage })) };
   }
 
   /** Enquiry from a business page. Stored with the business; its operating company (or Unite admins) is notified. */
@@ -177,6 +184,8 @@ export class VenturesController {
     }
     let item: Awaited<ReturnType<ConnectorService['find']>> = null;
     if (b.itemId) {
+      // While an app is a microsite only, its live listings are hidden, so they cannot be enquired about either.
+      if (!r.v.featuresEnabled && !MICROSITE_KEEPS_CONNECTOR.includes(slug)) throw new BadRequestException('Choose one of the items listed on this page');
       item = await this.connectors.find(slug, b.itemId);
       if (!item) throw new BadRequestException('Choose one of the items listed on this page');
     }
@@ -371,7 +380,7 @@ export class VenturesController {
     }
     const { groupCompanyId, ...rest } = b;
     const [u] = await this.db.update(uniteVentures).set({ ...rest, ...(groupCompanyId !== undefined ? { groupCompanyOrgId: groupCompanyId } : {}), updatedBy: ctx.userId, updatedAt: new Date() }).where(eq(uniteVentures.id, id)).returning();
-    await this.audit.record(ctx, { action: 'venture.updated', objectType: 'unite_venture', objectId: id, before: { open: v.open, stage: v.stage }, after: b });
+    await this.audit.record(ctx, { action: 'venture.updated', objectType: 'unite_venture', objectId: id, before: { open: v.open, stage: v.stage, featuresEnabled: v.featuresEnabled }, after: b });
     return this.svc.view(u);
   }
 

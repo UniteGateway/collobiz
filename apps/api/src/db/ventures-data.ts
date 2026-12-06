@@ -7,6 +7,7 @@
 export interface VentureSeed {
   num: number; slug: string; name: string; category: string; sector: string; tagline: string; summary: string;
   stage: 'concept' | 'pilot' | 'building' | 'live'; roles: string[]; open: boolean; regulated?: string; company?: 'uniteSolar' | 'powertek' | 'uniteExim';
+  /** The app's own features work (otherwise it shows as a microsite only). */ features?: boolean;
 }
 
 export const VENTURES: VentureSeed[] = [
@@ -78,7 +79,7 @@ export const VENTURES: VentureSeed[] = [
     summary: 'Integrated industrial and energy parks combining land, utilities, renewable power, storage, industry set-up support and technology partners.' },
   { num: 34, slug: 'prodeal', name: 'ProDeal', category: 'Property · Deal Marketplace', sector: 'real_estate', tagline: 'Discounted property, bidding and investment', stage: 'pilot', open: false, roles: ['refer_customers'],
     summary: 'Connects developers and owners with unsold inventory to buyers looking for verified discounted property, with transparent price comparison and bidding.' },
-  { num: 35, slug: 'unite-powertek', name: 'Unite Powertek', category: 'Manufacturing · Engineering', sector: 'power_equipment', tagline: 'Engineering, equipment and energy integration', stage: 'live', open: true, company: 'powertek', roles: ['sell_products', 'supply_products', 'deliver_services'],
+  { num: 35, features: true, slug: 'unite-powertek', name: 'Unite Powertek', category: 'Manufacturing · Engineering', sector: 'power_equipment', tagline: 'Engineering, equipment and energy integration', stage: 'live', open: true, company: 'powertek', roles: ['sell_products', 'supply_products', 'deliver_services'],
     summary: 'Electrical equipment, solar structures and engineering services — transformers, panels, EV charging, storage and industrial products — with a digital catalogue and service layer.' },
   { num: 36, slug: 'power-partner', name: 'Power Partner', category: 'Energy · Project Participation', sector: 'solar', tagline: 'Connecting energy investors and consumers', stage: 'pilot', open: false, roles: ['refer_customers'], regulated: 'Investor participation in power projects is a regulated investment activity',
     summary: 'Industries that need renewable power sign a PPA; investors fund the plant; Unite performs the EPC.' },

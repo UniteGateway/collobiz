@@ -12,6 +12,25 @@ describe('Wave 3 connectors', () => {
   const page = async (slug: string) => (await api(app).get(`/v1/public/products/${slug}`).expect(200)).body;
   const base = { kind: 'customer', name: 'Lakshmi Devi', email: 'lakshmi.w3@example.com', phone: '9876512345', city: 'Guntur', message: 'I want to book this for next month, please call me.', consent: true };
 
+  it('apps start as microsites: live listings stay hidden (and cannot be asked about) until a Unite admin switches app features on', async () => {
+    const ev = await page('ev-saathi');
+    expect(ev).toMatchObject({ microsite: true, connector: null });
+    // Unite kept the Biofix register on while Biofix is a microsite
+    expect((await page('unite-biofix')).connector.kind).toBe('register');
+    expect((await page('unite-powertek')).microsite).toBe(false);
+    const v = (await api(app).get('/v1/admin/ventures').set(auth(t.uniteAdmin)).expect(200)).body;
+    const evId = v.find((x: any) => x.slug === 'ev-saathi').id;
+    const features = (id: string, on: boolean) => api(app).patch(`/v1/admin/ventures/${id}`).set(auth(t.superadmin)).send({ featuresEnabled: on }).expect(200); // some are run by a group company: a super admin can switch any
+    await features(evId, true);
+    const item = (await page('ev-saathi')).connector.items[0];
+    await features(evId, false);
+    await api(app).post('/v1/public/products/ev-saathi/enquiries').send({ ...base, itemId: item.id }).expect(400);
+    for (const slug of Object.keys(CONNECTORS)) await features(v.find((x: any) => x.slug === slug).id, true);
+    expect((await page('ev-saathi')).microsite).toBe(false);
+    const audit = await pool.query("select count(*)::int n from audit_events where action = 'venture.updated'");
+    expect(audit.rows[0].n).toBeGreaterThanOrEqual(19);
+  });
+
   it('every one of the 17 businesses has a live connector on its page', async () => {
     expect(Object.keys(CONNECTORS)).toHaveLength(17);
     for (const slug of Object.keys(CONNECTORS)) {

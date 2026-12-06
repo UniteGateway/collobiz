@@ -460,6 +460,24 @@ export async function adminLogin(page, ADMIN, email) {
   await page.waitForURL((u) => !u.pathname.startsWith('/login'), { timeout: 15000 });
 }
 
+/** Turns an app's own features on or off, as a Unite admin does with the "App features" switch (apps start as microsites). */
+export async function setAppFeatures(page, ADMIN, slugs, on = true) {
+  if (!page.url().startsWith(ADMIN)) await page.goto(ADMIN + '/ventures');
+  const n = await page.evaluate(async ({ slugs, on }) => {
+    const csrf = decodeURIComponent((document.cookie.match(/(?:^|; )cz_csrf=([^;]*)/) || [])[1] || '');
+    const h = { 'Content-Type': 'application/json', 'X-CZ-CSRF': csrf };
+    const list = await (await fetch('/api/v1/admin/ventures', { credentials: 'same-origin', headers: h })).json();
+    let done = 0;
+    for (const v of list) if (slugs.includes(v.slug)) {
+      const r = await fetch(`/api/v1/admin/ventures/${v.id}`, { method: 'PATCH', credentials: 'same-origin', headers: h, body: JSON.stringify({ featuresEnabled: on }) });
+      if (r.ok) done++;
+    }
+    return done;
+  }, { slugs, on });
+  if (n !== slugs.length) throw new Error(`App features switched for ${n} of ${slugs.length} apps`);
+}
+const WAVE3_APPS = ['ev-saathi', 'elwin', 'socpost', 'prizo', 'unite-biofix', 'unite-aqua', 'help-today', 'goodtime-live', 'withme', 'weekend', 'ibrain', 'u-meet', 'nano-bazar', 'wakin', 'vidplay', '99films', 'moveon-video'];
+
 suites.push(
   {
     name: 'Stage 02 · 011/012 register, verify email by OTP, reach dashboard',
@@ -3403,7 +3421,8 @@ suites.push({
     await shot('wave1-crm');
     await page.goto(ADMIN + '/workspace/solar?tab=referrals');
     await page.getByText(/from the sunx page via .*'s link/).first().waitFor();
-    // XPERT: post a job through the product page
+    // XPERT: post a job through the product page (the XPERT app is ready, so a Unite admin switches its features on)
+    await setAppFeatures(page, ADMIN, ['xpert']);
     await webLogin(page, WEB, 'asha@voltepc.example');
     await page.goto(WEB + '/businesses/xpert');
     await page.getByRole('heading', { name: 'Post or find work' }).waitFor();
@@ -3575,8 +3594,11 @@ suites.push({
 });
 
 suites.push({
-  name: 'Wave 3 · the 17 link-only businesses show live COLLABIZ data; a visitor asks about a listed vehicle',
-  run: async ({ page, WEB, expect, shot, label }) => {
+  name: 'Wave 3 · the 17 link-only businesses show live COLLABIZ data once their app features are on; a visitor asks about a listed vehicle',
+  run: async ({ page, WEB, ADMIN, expect, shot, label }) => {
+    await adminLogin(page, ADMIN, 'superadmin@collabiz.local');
+    await setAppFeatures(page, ADMIN, WAVE3_APPS);
+    await page.context().clearCookies();
     await page.goto(WEB + '/businesses/ev-saathi');
     await page.getByRole('heading', { name: 'Live from COLLABIZ Capacity calendar' }).waitFor();
     const first = page.locator('[data-connector-item]').first();
@@ -3593,7 +3615,7 @@ suites.push({
     await form.getByRole('button', { name: 'Send' }).click();
     await page.getByText(/Thank you — reference BIZ-\d{4}-\d{6}/).waitFor();
     if (label !== 'desktop') return;
-    for (const slug of ['ev-saathi', 'elwin', 'socpost', 'prizo', 'unite-biofix', 'unite-aqua', 'help-today', 'goodtime-live', 'withme', 'weekend', 'ibrain', 'u-meet', 'nano-bazar', 'wakin', 'vidplay', '99films', 'moveon-video']) {
+    for (const slug of WAVE3_APPS) {
       await page.goto(`${WEB}/businesses/${slug}`);
       await page.getByRole('heading', { level: 1 }).waitFor();
       expect(await page.locator('.cz-gp-int li', { hasText: 'Link only' }).count() === 0, `${slug} has no "Link only" integrations left`);
@@ -4456,6 +4478,65 @@ suites.push({
 });
 
 suites.push({
+  name: 'Unite World · main business tiles and Unite Apps; an unfinished app is a microsite until a Unite admin switches its features on',
+  run: async ({ page, WEB, ADMIN, expect, shot, label }) => {
+    await webLogin(page, WEB, 'asha@voltepc.example');
+    await page.goto(WEB + '/unite-world');
+    const tiles = page.getByTestId('uw-division-tile');
+    await tiles.first().waitFor();
+    const names = await tiles.locator('strong').allInnerTexts();
+    for (const n of ['Unite Solar', 'Unite Powertek', 'Unite Academy', 'Unite Exim', 'Unite Fintech', 'Unite EV', 'Unite Biofix', 'Elwin', 'Unite Manufacturing']) expect(names.includes(n), `${n} has a tile`);
+    expect(!names.includes('Other'), 'no empty Other tile');
+    await page.locator('[data-key="fintech"]').getByText('Waiting for regulatory review').waitFor(); // regulated businesses stay hidden
+    await page.getByTestId('uw-apps-tile').waitFor();
+    await shot(label === 'desktop' ? 'unite-world-tiles' : 'unite-world-tiles-phone');
+    // A main business: its own page with its businesses and apps
+    await page.locator('[data-key="solar"]').click();
+    await page.waitForURL(/\/unite-world\/b\/solar$/);
+    await page.getByRole('heading', { level: 1, name: 'Unite Solar' }).waitFor();
+    await page.getByTestId('unite-world-bar').waitFor(); // still inside Unite World
+    const sunx = page.getByTestId('uw-division-apps').locator('[data-slug="sunx"]');
+    await sunx.getByText('Microsite only').waitFor();
+    await page.goto(WEB + '/unite-world/b/manufacturing');
+    await page.getByTestId('uw-division-businesses').locator('[data-slug="unite-cement"]').waitFor();
+    await page.goto(WEB + '/unite-world/b/fintech');
+    await page.getByTestId('uw-division-waiting').waitFor();
+    // Unite Apps: every innovation app with its main business and whether the app is live
+    await page.goto(WEB + '/unite-world/apps');
+    await page.getByRole('heading', { level: 1, name: 'Unite Apps' }).waitFor();
+    await page.getByTestId('uw-apps-count').waitFor();
+    const zuppo = page.getByTestId('uw-apps').locator('[data-slug="zuppo"]');
+    await zuppo.getByText('Microsite only').waitFor();
+    await page.getByTestId('uw-apps').locator('[data-slug="sunx"]').getByText('Unite Solar').waitFor();
+    if (label !== 'desktop') return;
+    await shot('unite-apps');
+    // The public page of an unfinished app is a microsite: what it will do and how to get in touch
+    await page.goto(WEB + '/businesses/zuppo');
+    await page.getByTestId('microsite-note').waitFor();
+    // A Unite admin switches the app's features on, and the page becomes the full app page
+    await adminLogin(page, ADMIN, 'superadmin@collabiz.local');
+    await page.goto(ADMIN + '/ventures');
+    await page.getByRole('link', { name: /Zuppo/i }).first().click();
+    const sw = page.getByTestId('venture-features');
+    await sw.getByText(/^Off\./).waitFor();
+    await sw.getByRole('button', { name: 'Turn app features on' }).click();
+    await sw.getByText(/^On\./).waitFor();
+    await shot('admin-app-features');
+    const admin = await page.context().cookies(ADMIN);
+    await page.context().clearCookies(); // the admin and web apps share cookies on localhost; look as a visitor
+    await page.goto(WEB + '/businesses/zuppo');
+    await page.getByRole('heading', { level: 1 }).waitFor();
+    expect(await page.getByTestId('microsite-note').count() === 0, 'no microsite note once the app is live');
+    // and back off again
+    await page.context().addCookies(admin);
+    await page.goto(ADMIN + '/ventures');
+    await page.getByRole('link', { name: /Zuppo/i }).first().click();
+    await page.getByTestId('venture-features').getByRole('button', { name: 'Turn app features off' }).click();
+    await page.getByTestId('venture-features').getByText(/^Off\./).waitFor();
+  },
+});
+
+suites.push({
   name: 'Unite World · one door from home; its own menu and look; every Unite tool inside; earnings stay in COLLABIZ; back again',
   run: async ({ page, WEB, expect, shot, label }) => {
     await webLogin(page, WEB, 'asha@voltepc.example');
@@ -4468,7 +4549,7 @@ suites.push({
     await cards.first().waitFor();
     expect(await cards.count() === 12, 'all twelve Unite World tools have a card');
     await page.getByTestId('uw-open-businesses').locator('a').first().waitFor(); // real Unite businesses open to partners
-    for (const g of ['Unite businesses', 'Energy', 'New ventures', 'Unite network', 'Explore Unite Group']) await page.locator('main').getByRole('heading', { name: g, exact: true }).waitFor(); // the sidebar repeats the group names
+    for (const g of ['Unite Group businesses', 'Unite tools', 'Energy', 'New ventures', 'Unite network', 'Explore Unite Group']) await page.locator('main').getByRole('heading', { name: g, exact: true }).waitFor(); // the sidebar repeats the group names
     await page.locator('main').getByRole('link', { name: 'COLLABIZ → Money → Earnings' }).waitFor();
     expect(await page.locator('.cz-layout[data-world="unite"]').count() === 1, 'Unite World has its own look');
     if (label === 'desktop') {
