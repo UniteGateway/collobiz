@@ -49,7 +49,7 @@ export default function UniteWorld() {
         <h2 id="uw-main" className="v5-section-title">Unite Group businesses</h2>
         <ul className="cz-uw-tiles" data-testid="uw-divisions">
           {UNITE_DIVISIONS.map((d) => {
-            const { shown, waiting } = visibleOf(divisionSlugs(d), rows);
+            const { shown, waiting } = visibleOf(divisionSlugs(d, rows), rows);
             return (
               <li key={d.key}>
                 <Link href={`/unite-world/b/${d.key}`} className="cz-uw-tile" data-testid="uw-division-tile" data-key={d.key}>

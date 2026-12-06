@@ -77,6 +77,7 @@ export class VenturesService {
       id: v.id, slug: v.slug, name: v.name, category: v.category, sector: v.sector, tagline: v.tagline, summary: v.summary, stage: v.stage, roles: v.roles,
       open: v.open && !regulatedLocked(v), availability: ventureAvailability({ open: v.open, regulated: !!v.regulatedReason, cleared: !!v.clearedAt }),
       company: company ?? null, rewardNote: v.rewardNote, featuresEnabled: v.featuresEnabled,
+      brandProduct: !!v.oemStatus, // made by a partner under the Unite brand: belongs to Unite Manufacturing
     };
   }
 

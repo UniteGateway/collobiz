@@ -28,6 +28,7 @@ All notable changes to COLLABIZ. Format: [Keep a Changelog](https://keepachangel
 - Unite World home (`/unite-world`) with real business counts, businesses open to partners, a card per tool and the public Unite Group pages; Enter Unite World card on Home
 - Phone app: one Unite World row opening its own screen
 - Tests: unit test (two worlds, short menu, money kept, way back), browser suite "Unite World" (desktop and phone)
+- Fix: a Unite brand product added later by an admin (for example Unite Tiles) now sits under Unite Manufacturing instead of making an "Other" tile appear
 
 ### Clear app: one sentence, five groups, plain names
 - Menu regrouped by task: Find work, My deals, Money, Unite, Network, on the web sidebar, web top menu and the app's Profile tab

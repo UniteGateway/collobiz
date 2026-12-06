@@ -5,10 +5,19 @@ import { UNITE_APPS, UNITE_DIVISIONS, divisionOf, isUniteApp, type UniteDivision
 import { VentureMark, stageLabel, type Venture } from '@/components/Ventures';
 
 /** A Unite business as the partner list (/ventures) returns it. Businesses waiting for regulatory review are not in that list. */
-export type UniteRow = Venture & { myInterest: string | null; openOffers: number; featuresEnabled?: boolean };
+export type UniteRow = Venture & { myInterest: string | null; openOffers: number; featuresEnabled?: boolean; brandProduct?: boolean };
 
-/** Every business that belongs to a main business: its own record first, then the rest. */
-export const divisionSlugs = (d: UniteDivision) => (d.self ? [d.self, ...d.slugs] : d.slugs);
+/** A Unite brand product added later by an admin, not yet in the fixed lists: it belongs to Unite Manufacturing. */
+const newBrandProduct = (r: UniteRow) => !!r.brandProduct && !divisionOf(r.slug) && !isUniteApp(r.slug);
+
+/** The main business a row belongs to, if any. */
+export const divisionOfRow = (r: UniteRow) => divisionOf(r.slug) ?? (newBrandProduct(r) ? UNITE_DIVISIONS.find((d) => d.key === 'manufacturing') ?? null : null);
+
+/** Every business that belongs to a main business: its own record first, then the rest (and, for Unite Manufacturing, brand products added later). */
+export const divisionSlugs = (d: UniteDivision, rows: UniteRow[] = []) => [
+  ...(d.self ? [d.self, ...d.slugs] : d.slugs),
+  ...(d.key === 'manufacturing' ? rows.filter(newBrandProduct).map((r) => r.slug) : []),
+];
 
 /** Splits a list of slugs into the businesses a partner can see now and how many are waiting for regulatory review. */
 export function visibleOf(slugs: string[], rows: UniteRow[]) {
@@ -18,7 +27,7 @@ export function visibleOf(slugs: string[], rows: UniteRow[]) {
 }
 
 /** Businesses that are neither an app nor under a main business (the "Other" tile). */
-export const otherRows = (rows: UniteRow[]) => rows.filter((r) => !divisionOf(r.slug) && !isUniteApp(r.slug));
+export const otherRows = (rows: UniteRow[]) => rows.filter((r) => !divisionOfRow(r) && !isUniteApp(r.slug));
 
 /** A main-business count line, e.g. "4 businesses · 1 open to partners". */
 export function countLine(shown: UniteRow[], waiting: number) {
@@ -35,7 +44,7 @@ export function UniteBizList({ rows, showDivision = false, testId }: { rows: Uni
     <ul className="cz-uw-biz cz-uw-biz-full" data-testid={testId}>
       {rows.map((b) => {
         const app = isUniteApp(b.slug);
-        const div = showDivision ? divisionOf(b.slug) : null;
+        const div = showDivision ? divisionOfRow(b) : null;
         return (
           <li key={b.id} data-slug={b.slug}>
             <Link href={`/ventures/${b.slug}`}>

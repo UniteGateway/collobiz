@@ -7,7 +7,7 @@ const row = (slug: string, open = false): UniteRow => ({ id: slug, slug, name: s
 describe('Unite World layout', () => {
   it('has the ten main businesses the user asked for, each once, and no business in two of them', () => {
     expect(UNITE_DIVISIONS.map((d) => d.name)).toEqual(['Unite Solar', 'Unite Powertek', 'Unite Academy', 'Unite Exim', 'Unite Fintech', 'Unite EV', 'Unite Biofix', 'Elwin', 'UNITIF', 'Unite Manufacturing']);
-    const all = UNITE_DIVISIONS.flatMap(divisionSlugs);
+    const all = UNITE_DIVISIONS.flatMap((d) => divisionSlugs(d));
     expect(new Set(all).size).toBe(all.length);
     expect(new Set(UNITE_APPS).size).toBe(UNITE_APPS.length);
   });
@@ -17,6 +17,10 @@ describe('Unite World layout', () => {
     expect(divisionOf('bizo')).toBeNull();
     expect(isUniteApp('bizo')).toBe(true);
     expect(otherRows([row('bizo'), row('unite-cement'), row('something-new')]).map((r) => r.slug)).toEqual(['something-new']);
+    // a brand product an admin adds later goes under Unite Manufacturing, not "Other"
+    const tiles = { ...row('unite-tiles'), brandProduct: true };
+    expect(otherRows([tiles])).toEqual([]);
+    expect(divisionSlugs(UNITE_DIVISIONS.find((d) => d.key === 'manufacturing')!, [tiles])).toContain('unite-tiles');
   });
   it('counts what a partner can see and how many wait for regulatory review', () => {
     const solar = UNITE_DIVISIONS.find((d) => d.key === 'solar')!;

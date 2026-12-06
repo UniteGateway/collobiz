@@ -4,7 +4,7 @@ import { useParams } from 'next/navigation';
 import { ButtonLink, EmptyState, Skeleton } from '@collabiz/ui';
 import { UNITE_DIVISIONS, isUniteApp } from '@collabiz/types';
 import { Screen } from '@/components/Screen';
-import { AppStatusNote, UniteBizList, otherRows, visibleOf, type UniteRow } from '@/components/UniteWorld';
+import { AppStatusNote, UniteBizList, divisionSlugs, otherRows, visibleOf, type UniteRow } from '@/components/UniteWorld';
 import { useQuery } from '@/lib/hooks';
 
 /** One main Unite business (or "Other"): what it is, and the businesses and apps under it. */
@@ -21,7 +21,7 @@ export default function UniteDivisionPage() {
     );
   }
   const self = d?.self ? rows.find((r) => r.slug === d.self) : undefined;
-  const { shown, waiting } = d ? visibleOf(d.slugs, rows) : { shown: otherRows(rows), waiting: 0 };
+  const { shown, waiting } = d ? visibleOf(d.slugs.concat(divisionSlugs(d, rows).filter((s) => s !== d.self && !d.slugs.includes(s))), rows) : { shown: otherRows(rows), waiting: 0 };
   const selfWaiting = !!d?.self && !!v.data && !self;
   const apps = shown.filter((r) => isUniteApp(r.slug));
   const businesses = shown.filter((r) => !isUniteApp(r.slug));
