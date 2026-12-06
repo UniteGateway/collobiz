@@ -3,7 +3,10 @@ dist/
 .next/
 .expo/
 *.tsbuildinfo
-coverage/
+# test-coverage reports only (a bare "coverage/" also hid the web onboarding page app/(app)/onboarding/coverage)
+/coverage/
+apps/*/coverage/
+packages/*/coverage/
 .env
 .env.*.local
 apps/api/storage/
