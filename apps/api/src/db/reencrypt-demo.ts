@@ -35,7 +35,7 @@ export function reencrypt(blob: string, from: Buffer, to: Buffer): string | null
 
 const q = (id: string) => `"${id.replace(/"/g, '""')}"`;
 
-export async function reencryptDemo(log: (m: string) => void = console.log) {
+export async function reencryptDemo(log: (m: string) => void = console.info) {
   const to = Buffer.from(config().FIELD_ENCRYPTION_KEY, 'hex');
   if (to.equals(DEV_KEY)) { log('This server uses the development key: nothing to re-encrypt.'); return 0; }
   const pool = createPool();
