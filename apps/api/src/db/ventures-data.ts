@@ -29,7 +29,7 @@ export const VENTURES: VentureSeed[] = [
     summary: 'Online storefronts for local shops, farmers and market sellers, with zero sales commission. Merchants keep control of their products and prices while nearby customers discover them.' },
   { num: 9, slug: 'goodtime-live', name: 'Goodtime.live', category: 'Community · Social Impact', sector: 'social_impact', tagline: 'Companionship through human connection', stage: 'pilot', open: false, roles: ['recruit_members', 'community'],
     summary: 'A free service connecting elderly or lonely people with trained volunteers who give time to talk and listen, run with trusted community organisations.' },
-  { num: 10, slug: 'leaddna', name: 'LeadDNA', category: 'Sales · Business Intelligence', sector: 'technology', tagline: 'AI opportunity discovery to deal execution', stage: 'building', open: true, roles: ['refer_customers', 'sell_products'],
+  { num: 10, features: true, slug: 'leaddna', name: 'LeadDNA', category: 'Sales · Business Intelligence', sector: 'technology', tagline: 'AI opportunity discovery to deal execution', stage: 'building', open: true, roles: ['refer_customers', 'sell_products'],
     summary: 'Helps sales teams discover, qualify and organise customers and projects — lead scoring, daily briefings, RFQs and quotation comparison — with the source of every lead visible.' },
   { num: 11, slug: 'ai-teacher', name: 'AI Teacher', category: 'Education · AI', sector: 'education', tagline: 'Call an interactive AI teacher', stage: 'pilot', open: false, roles: ['refer_customers', 'recruit_members'],
     summary: 'Learners call an AI teacher with a chosen avatar, voice and language, alongside a writing blackboard, recorded sessions and progress tracking, with human help when needed.' },

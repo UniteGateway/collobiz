@@ -1,6 +1,6 @@
 ALTER TABLE "unite_ventures" ADD COLUMN "features_enabled" boolean DEFAULT false NOT NULL;--> statement-breakpoint
 -- Only Unite Powertek is a fully working app today; every other Unite app is a microsite until Unite switches it on.
-UPDATE "unite_ventures" SET "features_enabled" = true WHERE "slug" = 'unite-powertek';
+UPDATE "unite_ventures" SET "features_enabled" = true WHERE "slug" IN ('unite-powertek', 'leaddna');
 --> statement-breakpoint
 -- Four main Unite businesses shown in Unite World, coming soon. Descriptions are placeholders Unite edits in the admin console.
 INSERT INTO "unite_ventures" ("num", "slug", "name", "category", "sector", "tagline", "summary", "stage", "roles", "open", "regulated_reason", "reward_note")

@@ -70,7 +70,7 @@ business. The layout lives in `packages/types/src/unite-world.ts` (`UNITE_DIVISI
   Fintech is regulated. Their existing apps sit under them: Unite Learning, AI Teacher and StartSmart under Academy;
   the payment and finance apps under Fintech; EV Saathi under EV.
 - **App features switch.** Every business has `features_enabled` (admin: Unite businesses → a business → About →
-  App features). It starts **off** for all apps except Unite Powertek. While off, the public page is a microsite: what the app will do,
+  App features). It starts **off** for all apps except Unite Powertek and LeadDNA. While off, the public page is a microsite: what the app will do,
   how to get in touch, and an "app is coming soon" note for apps with no live app of their own. The live COLLABIZ
   panels and the posted-work panel are hidden, and an enquiry cannot point at a hidden listing.
   These stay on (Unite's choice): solar quote forms, brand dealer sign-up, the Biofix register, and property and course listings.

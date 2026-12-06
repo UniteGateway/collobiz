@@ -18,6 +18,7 @@ describe('Wave 3 connectors', () => {
     // Unite kept the Biofix register on while Biofix is a microsite
     expect((await page('unite-biofix')).connector.kind).toBe('register');
     expect((await page('unite-powertek')).microsite).toBe(false);
+    expect((await page('leaddna')).microsite).toBe(false); // LeadDNA's app is ready
     const v = (await api(app).get('/v1/admin/ventures').set(auth(t.uniteAdmin)).expect(200)).body;
     const evId = v.find((x: any) => x.slug === 'ev-saathi').id;
     const features = (id: string, on: boolean) => api(app).patch(`/v1/admin/ventures/${id}`).set(auth(t.superadmin)).send({ featuresEnabled: on }).expect(200); // some are run by a group company: a super admin can switch any
