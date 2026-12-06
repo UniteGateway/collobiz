@@ -80,13 +80,18 @@ export function pfHits(text: string, keywords: string[]): string[] {
   return [...new Set(keywords.map((k) => k.toLowerCase().trim()).filter((k) => k && t.includes(norm(k))))];
 }
 
-/** Evidence for one product in one market: a signal must mention the product; it counts for the market if it names the market or its country. */
-export function pfEvidence(product: { keywords: string[] }, market: { keywords: string[]; country: string }, signals: PfSignal[]): PfEvidence[] {
+/**
+ * Evidence for one product in one market: a signal must mention the product. It counts for the market if it names the
+ * market; a signal that names no catalogue market at all counts for every market in its country. `namesAnyMarket` says,
+ * per signal ref, whether it names some market (so a Telangana notice is not counted for Gujarat).
+ */
+export function pfEvidence(product: { keywords: string[] }, market: { keywords: string[]; country: string }, signals: PfSignal[], namesAnyMarket?: Map<string, boolean>): PfEvidence[] {
   const out: PfEvidence[] = [];
   for (const s of signals) {
     const matched = pfHits(`${s.title} ${s.text}`, product.keywords);
     if (!matched.length) continue;
-    const marketMatch = pfHits(`${s.title} ${s.text}`, market.keywords).length > 0 || (s.country != null && s.country.toUpperCase() === market.country.toUpperCase());
+    const named = pfHits(`${s.title} ${s.text}`, market.keywords).length > 0;
+    const marketMatch = named || (!(namesAnyMarket?.get(s.ref) ?? false) && s.country != null && s.country.toUpperCase() === market.country.toUpperCase());
     if (!marketMatch) continue;
     out.push({ kind: s.kind, ref: s.ref, title: s.title, url: s.url, source: s.source, date: s.date, matched, marketMatch });
   }
@@ -153,9 +158,11 @@ export interface PfCatalogueMarket { code: string; name: string; country: string
 /** Every active product × its fitting energy options × active market, with evidence, score and sizing. */
 export function pfCombine(products: PfCatalogueProduct[], markets: PfCatalogueMarket[], signals: PfSignal[], now = new Date()): PfCandidate[] {
   const out: PfCandidate[] = [];
+  const active = markets.filter((x) => x.active);
+  const namesAnyMarket = new Map(signals.map((s) => [s.ref, active.some((m) => pfHits(`${s.title} ${s.text}`, m.keywords).length > 0)]));
   for (const p of products.filter((x) => x.active)) {
-    for (const m of markets.filter((x) => x.active)) {
-      const evidence = pfEvidence(p, m, signals);
+    for (const m of active) {
+      const evidence = pfEvidence(p, m, signals, namesAnyMarket);
       for (const energy of p.energyFit) {
         const e = PF_ENERGY[energy];
         const sizing = pfSizing(p, m, energy);

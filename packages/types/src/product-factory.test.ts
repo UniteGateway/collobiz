@@ -50,6 +50,14 @@ describe('Product Factory', () => {
     expect(c.filter((x) => x.marketCode === 'in').every((x) => x.evidence.length === 0)).toBe(true);
   });
 
+  it('a notice that names a market is not counted for other markets in the same country', () => {
+    const p = [{ id: 'c', name: 'Conveyor system', category: 'x', keywords: ['conveyor'], energyFit: ['solar' as const], loadKw: null, hoursPerDay: null, active: true }];
+    const m = [{ code: 'tg', name: 'Telangana', country: 'IN', keywords: ['telangana'], peakSunHours: null, active: true }, { code: 'gj', name: 'Gujarat', country: 'IN', keywords: ['gujarat'], peakSunHours: null, active: true }];
+    const c = pfCombine(p, m, [sig({ ref: 'a', title: 'Belt conveyor, Telangana', country: 'IN' }), sig({ ref: 'b', title: 'Conveyor supply (no place given)', country: 'IN' })], now);
+    expect(c.find((x) => x.marketCode === 'tg')!.evidence.map((e) => e.ref)).toEqual(['a', 'b']);
+    expect(c.find((x) => x.marketCode === 'gj')!.evidence.map((e) => e.ref)).toEqual(['b']);
+  });
+
   it('starter catalogue is valid and carries no invented loads or sun hours', () => {
     for (const p of PF_STARTER_PRODUCTS) { expect(PfProductSchema.safeParse(p).success).toBe(true); expect(p.loadKw ?? null).toBeNull(); }
     for (const m of PF_STARTER_MARKETS) { expect(PfMarketSchema.safeParse(m).success).toBe(true); expect(m.peakSunHours ?? null).toBeNull(); }

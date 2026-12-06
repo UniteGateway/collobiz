@@ -11,7 +11,7 @@
 import { BadRequestException, Body, Controller, ForbiddenException, Get, HttpCode, Injectable, Logger, Module, NotFoundException, OnModuleDestroy, OnModuleInit, Param, ParseUUIDPipe, Patch, Post, Put, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
-import { and, count, desc, eq, gte, ilike, inArray, isNull, ne, or, sql, type SQL } from 'drizzle-orm';
+import { and, count, desc, eq, gte, ilike, inArray, isNull, ne, or, type SQL } from 'drizzle-orm';
 import { z } from 'zod';
 import {
   DEFAULT_PF_SETTINGS, PF_ENERGY, PF_ENERGY_KEYS, PF_INTEREST_ROLES, PF_STARTER_MARKETS, PF_STARTER_PRODUCTS, PfInterestSchema, PfMarketSchema, PfProductSchema, PfSettingsSchema, PfStatusSchema,
@@ -206,7 +206,7 @@ export class ProductFactoryController {
       aiDraft: i.aiDraft, aiProvider: i.aiProvider, aiModel: i.aiModel, aiAt: i.aiAt, statusNote: staff ? i.statusNote : null,
       interestsByRole: byRole,
       mine: ints.filter((r) => r.x.orgId === ctx.orgId).map((r) => ({ id: r.x.id, role: r.x.role, note: r.x.note, createdAt: r.x.createdAt })),
-      interests: staff ? ints.map((r) => ({ id: r.x.id, org: r.org, role: r.x.role, note: r.x.note, createdAt: r.x.createdAt })) : null,
+      interestList: staff ? ints.map((r) => ({ id: r.x.id, org: r.org, role: r.x.role, note: r.x.note, createdAt: r.x.createdAt })) : null,
     };
   }
 

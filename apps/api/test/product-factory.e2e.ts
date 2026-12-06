@@ -103,7 +103,7 @@ describe('Unite Product Factory', () => {
 
   it('members see only published ideas; staff publish; members register interest once per role', async () => {
     const list = (await req('get', '/product-factory/ideas', t.uniteAdmin).expect(200)).body;
-    const uae = list.ideas.find((i: { title: string }) => /atmospheric water generator — UAE/.test(i.title) && i.energy === 'solar_battery');
+    const uae = list.ideas.find((i: { title: string; energy: string }) => /atmospheric water generator — UAE/.test(i.title) && i.energy === 'solar_battery');
     expect((await req('get', '/product-factory/ideas', t.asha).expect(200)).body.ideas).toHaveLength(0);
     await req('get', `/product-factory/ideas/${uae.id}`, t.asha).expect(404);
     await req('post', `/admin/product-factory/ideas/${uae.id}/status`, t.asha, { status: 'published' }).expect(403);
@@ -111,12 +111,12 @@ describe('Unite Product Factory', () => {
     const mine = (await req('get', '/product-factory/ideas', t.asha).expect(200)).body;
     expect(mine.ideas.map((i: { id: string }) => i.id)).toEqual([uae.id]);
     const d = (await req('get', `/product-factory/ideas/${uae.code}`, t.asha).expect(200)).body;
-    expect(d.statusNote).toBeNull(); expect(d.interests).toBeNull();
+    expect(d.statusNote).toBeNull(); expect(d.interestList).toBeNull();
     await req('post', `/product-factory/ideas/${uae.id}/interest`, t.asha, { role: 'installer', note: 'We install solar in the UAE' }).expect(201);
     await req('post', `/product-factory/ideas/${uae.id}/interest`, t.asha, { role: 'installer' }).expect(400);
     await req('post', `/product-factory/ideas/${uae.id}/interest`, t.ravi, { role: 'distributor' }).expect(201);
     const staffView = (await req('get', `/product-factory/ideas/${uae.id}`, t.uniteAdmin).expect(200)).body;
-    expect(staffView.interestsByRole).toEqual({ installer: 1, distributor: 1 }); expect(staffView.interests).toHaveLength(2);
+    expect(staffView.interestsByRole).toEqual({ installer: 1, distributor: 1 }); expect(staffView.interestList).toHaveLength(2);
     expect((await req('get', `/product-factory/ideas/${uae.id}`, t.asha).expect(200)).body.mine).toHaveLength(1);
   });
 

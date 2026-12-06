@@ -36,6 +36,8 @@ export const MODULES: Module[] = [
     tabs: [['/comearn', 'Home'], ['/comearn/explore', 'Earn commissions'], ['/comearn/offer', 'Offer commissions'], ['/comearn/my', 'My leads'], ['/comearn/earnings', 'Earnings']] },
   { key: 'venture-ai', label: 'Venture AI', icon: 'rocket', home: '/venture-ai', match: ['/venture-ai'], ownTabs: true,
     tabs: [['/venture-ai', 'Command centre'], ['/venture-ai/opportunities', 'Opportunities'], ['/venture-ai/new', 'Propose a product'], ['/venture-ai/capabilities', 'My capabilities']] },
+  { key: 'product-factory', label: 'Product Factory', icon: 'factory', home: '/product-factory', match: ['/product-factory'],
+    tabs: [['/product-factory', 'Product ideas']] },
   { key: 'powerroi', label: 'POWERROI', icon: 'zap', home: '/powerroi', match: ['/powerroi'],
     tabs: [['/powerroi', 'Dashboard'], ['/powerroi/solar', 'Solar'], ['/powerroi/wind', 'Wind'], ['/powerroi/bess', 'BESS'], ['/powerroi/hybrid', 'Hybrid'], ['/powerroi/iex', 'IEX trading'], ['/powerroi/loan', 'Bank finance'], ['/powerroi/captive', 'Captive'], ['/powerroi/boot', 'BOOT / lease'], ['/powerroi/solar_cost', 'Generation cost'], ['/powerroi/compare', 'Compare']] },
   { key: 'powertrade', label: 'POWERTRADE', icon: 'zap', home: '/powertrade', match: ['/powertrade'], ownTabs: true,
@@ -96,7 +98,7 @@ function eb5Section(e?: Eb5Me | null): NavSection | null {
 
 /** Module groups, shared by the sidebar and the signed-in mega menu: [title, module keys, folded by default]. */
 export const NAV_GROUPS: [string, string[], boolean][] = [
-  ['Find & win business', ['opportunities', 'comearn', 'venture-ai', 'powertrade', 'powerroi', 'leads', 'business-offers', 'tenders'], false],
+  ['Find & win business', ['opportunities', 'comearn', 'venture-ai', 'product-factory', 'powertrade', 'powerroi', 'leads', 'business-offers', 'tenders'], false],
   ['Unite', ['ventures', 'dealer', 'board', 'unite-solar', 'energy', 'powertek'], false],
   ['Money', ['earnings', 'books', 'proof'], false],
   ['Work together', ['collab', 'collaboration', 'projects', 'micro', 'capacity', 'trading', 'pools', 'commit', 'launch', 'invest'], true],
