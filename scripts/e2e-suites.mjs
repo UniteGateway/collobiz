@@ -4475,7 +4475,7 @@ suites.push({
     expect(await cards.count() >= 1 && await cards.count() < 38, 'search narrows the list');
     await page.getByLabel('Search features').fill('');
     await page.getByRole('radio', { name: /Solar installer or EPC contractor/ }).click();
-    await page.getByRole('heading', { name: /For you · Solar installer/ }).waitFor();
+    await page.locator('main').getByRole('heading', { name: /For you · Solar installer/ }).waitFor(); // the sidebar has the same heading
     if (label === 'desktop') {
       const side = page.locator('#cz-sidebar');
       if (await page.getByRole('button', { name: 'Expand menu' }).isVisible()) await page.getByRole('button', { name: 'Expand menu' }).click();
