@@ -49,7 +49,7 @@ export const UNITE_APPS: string[] = [
 
 /** Apps already working inside COLLABIZ: [href, app, what you do there]. */
 export const APPS_IN_COLLABIZ: [string, string, string][] = [
-  ['/bizo', 'BIZO', 'Business operating app: your BIZO-ready company file'],
+  ['/bizo', 'BIZO', 'Business intelligence: finds buyers, markets and opportunities for your business'],
   ['/property', 'Property sales', 'Real Bricks and ProDeal: sell property listings and book site visits'],
 ];
 

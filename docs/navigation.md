@@ -80,7 +80,7 @@ business. The layout lives in `packages/types/src/unite-world.ts` (`UNITE_DIVISI
 **Unite businesses merged into Unite World (6 Dec 2026, later).** "Unite businesses" is no longer a separate module:
 the module is now **Unite World** itself (home `/unite-world`). Its sub-pages are Home, All Unite businesses (`/ventures`),
 and Unite Apps. They show as the page's tab bar and under the Unite World item in its sidebar. Pages moved to where they
-belong: **BIZO** and **Property sales** (Real Bricks, ProDeal) are under Unite Apps → "Use now in COLLABIZ". **Solar desk**
+belong: **BIZO** (business intelligence) and **Property sales** (Real Bricks, ProDeal) are under Unite Apps → "Use now in COLLABIZ". **Solar desk**
 is a tab of Unite Solar. **Run a Unite franchise** is a tab of Sell Unite products. Each main business page also lists its own
 COLLABIZ tools ("Work with …"). For example, Unite Solar lists the partnership, Solar desk, the energy savings calculator,
 the green energy market and power tie-ups; Powertek lists its products; Unite Manufacturing lists selling, franchise and Industry Club. The tool group that was called "Unite businesses" is now **Sell & partner** (Sell Unite products,
