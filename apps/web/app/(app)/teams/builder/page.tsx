@@ -33,7 +33,7 @@ function Inner() {
   if (teams.error) return <Screen id="060"><ApiErrorView error={teams.error} onRetry={teams.reload} /></Screen>;
   const name = (id: string) => partners.data?.find((p) => p.id === id)?.name ?? id;
   return (
-    <Screen id="060" actions={<ButtonLink href="/teams/new" variant="secondary">New team</ButtonLink>}>
+    <Screen id="060" actions={<ButtonLink href="/teams/new" variant="secondary">Create a team</ButtonLink>}>
       {!led.length ? <EmptyState title="You don’t lead an open team" action={<ButtonLink href="/teams/new">Create a team</ButtonLink>} /> : (
         <>
           {done.length > 0 && <Alert tone="success">Invited: {done.map(name).join(', ')}.</Alert>}

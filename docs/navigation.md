@@ -89,4 +89,12 @@ the two main actions (All Unite businesses, Sell Unite products), then the busin
 The separate "Open to partners now" list is replaced by a link in that line. On the public site, the
 "Unite businesses" menu is now called "Unite World". The phone app uses the same names.
 
+**One menu and one New button (6 Dec 2026, later).** Signed in, the sidebar is the only menu. The second top menu bar
+(My workspace, Find work, My deals… "Explore") and the "Apps and modules" grid in the header were removed: they listed the
+same modules again. **All features** is the full list, and the Home "More" tile opens it. The **+ New** button in the sidebar is the
+one place to create something, and each create action has one name everywhere. The menu item and the button on the page
+read the same: Publish an offer, Say what you have or need, Register a lead, Register energy, Start a business, Start a pool,
+Post work, Offer spare capacity, Create a team. The public site keeps its top menu; its Unite World menu is now grouped
+like the app: Main businesses, Unite Apps (BIZO, LeadDNA…) and Products & property.
+
 Tests: the browser suites "Unite World", "Simple navigation" and "Clear app", `apps/web/test/access.test.ts` (every module placed once; every role keeps the same modules), `apps/api/test/stage15.e2e.ts` (role saved per user), plus updated home-page checks. The accessibility scan now includes `/start`, `/partner-with-unite`, `/club` and `/how-it-works`.

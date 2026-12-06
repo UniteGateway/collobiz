@@ -20,7 +20,7 @@ export default function MyLeads() {
       </div>}
       <Card>
         {q.loading ? <LoadingState /> : q.error ? <ApiErrorView error={q.error} onRetry={q.reload} /> : (
-          <DataTable caption="My leads" rows={q.data ?? []} empty={<EmptyState title="No leads yet" action={<ButtonLink href="/leads/new">Register your first lead</ButtonLink>}>Registered leads are time-stamped, evidence-sealed and protected once verified.</EmptyState>} columns={[
+          <DataTable caption="My leads" rows={q.data ?? []} empty={<EmptyState title="No leads yet" action={<ButtonLink href="/leads/new">Register a lead</ButtonLink>}>Registered leads are time-stamped, evidence-sealed and protected once verified.</EmptyState>} columns={[
             { key: 'code', header: 'Lead', render: (l) => <><Link href={`/leads/${l.id}/confirmation`}><strong>{l.title}</strong></Link><div className="cz-mono cz-muted">{l.code}</div></> },
             { key: 'customer', header: 'Customer', render: (l) => <>{l.customer}<div className="cz-muted" style={{ fontSize: 12 }}>{sectorName(l.sector)}</div></> },
             { key: 'value', header: 'Value', render: (l) => <Money minor={l.estimatedValue} /> },

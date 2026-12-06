@@ -79,42 +79,6 @@ export function AiAssistant() {
   );
 }
 
-const APPS: { href: string; t: string; s: string; icon: IconName; tone: string }[] = [
-  { href: '/collab', t: 'COLLAB', s: 'Partners', icon: 'teams', tone: 'blue' },
-  { href: '/business-offers', t: 'Business', s: 'Offers', icon: 'briefcase', tone: 'rose' },
-  { href: '/launch', t: 'Launch', s: 'New business', icon: 'rocket', tone: 'violet' },
-  { href: '/franchise', t: 'Franchise', s: '& dealership', icon: 'building', tone: 'amber' },
-  { href: '/energy', t: 'Solar &', s: 'Green energy', icon: 'sun', tone: 'green' },
-  { href: '/tenders', t: 'Projects', s: '& tenders', icon: 'tenders', tone: 'sky' },
-  { href: '/xchange', t: 'XCHANGE', s: 'Barter & part-cash', icon: 'barter', tone: 'violet' },
-  { href: '/invest', t: 'Investments', s: '& JV', icon: 'coins', tone: 'amber' },
-  { href: '/comearn', t: 'COMEARN', s: 'Commissions', icon: 'coins', tone: 'green' },
-  { href: '/businesses/roofz', t: 'ROOFZ', s: 'Rooftop business', icon: 'roof', tone: 'rose' },
-  { href: '/powertrade', t: 'POWERTRADE', s: 'Power & tie-ups', icon: 'zap', tone: 'sky' },
-  { href: '/venture-ai', t: 'Venture AI', s: 'New products', icon: 'sparkles', tone: 'blue' },
-];
-const APP_LINKS: [string, string][] = [['/ventures', 'All Unite businesses'], ['/marketplace', 'Opportunity marketplace'], ['/leads/new', 'Protected leads'], ['/pools', 'Demand pools'], ['/micro', 'Micro-contracts'],
-  ['/capacity', 'Spare capacity'], ['/projects', 'Projects'], ['/crm/pipeline', 'CRM pipeline'], ['/earnings', 'Earnings'], ['/community', 'Community']];
-
-/** Apps grid; also opened by the "More modules" tile on Home (event `cz-open-apps`). */
-export function AppsMenu() {
-  const ref = useDetails();
-  useEffect(() => {
-    const open = () => { if (ref.current) { ref.current.open = true; ref.current.querySelector<HTMLElement>('a')?.focus(); } };
-    window.addEventListener('cz-open-apps', open);
-    return () => window.removeEventListener('cz-open-apps', open);
-  }, [ref]);
-  return (
-    <details className="cz-apps-menu" ref={ref}>
-      <summary className="cz-icon-btn" aria-label="Apps and modules" title="Apps and modules"><Icon name="grid" size={18} /></summary>
-      <div className="cz-apps-panel" role="menu" aria-label="Apps and modules">
-        <div className="cz-apps-grid">{APPS.map((a) => <Link key={a.href} role="menuitem" href={a.href} data-tone={a.tone}><span><Icon name={a.icon} size={20} /></span><strong>{a.t}</strong><small>{a.s}</small></Link>)}</div>
-        <div className="cz-apps-links">{APP_LINKS.map(([h, l]) => <Link key={h} role="menuitem" href={h}>{l}</Link>)}</div>
-      </div>
-    </details>
-  );
-}
-
 export function AccountMenu({ me, logout, switchOrg }: { me: Me; logout: () => void; switchOrg: (id: string) => void }) {
   const ref = useDetails();
   const initials = me.fullName.split(/\s+/).map((p) => p[0]).slice(0, 2).join('').toUpperCase();
@@ -141,15 +105,17 @@ export function AccountMenu({ me, logout, switchOrg }: { me: Me; logout: () => v
   );
 }
 
+/** The one place to create something. Each name is the same as the button on the page it opens. */
 const NEW: [string, string, string, IconName][] = [
-  ['/business-offers/new', 'Business offer', 'Partnership, contract, capacity, sale', 'briefcase'],
-  ['/collab', 'What I have / need', 'Get matched with businesses', 'teams'],
-  ['/leads/new', 'Protected lead', 'Register a customer introduction', 'leads'],
-  ['/energy/register?side=plant', 'Energy listing', 'Plant capacity or power demand', 'sun'],
-  ['/launch', 'Launch a business', 'Turn what you have into a business model', 'rocket'],
-  ['/pools/new', 'Demand pool', 'Combine orders for a bulk price', 'users'],
-  ['/micro/new', 'Micro-contract', 'Small paid work package', 'check'],
-  ['/capacity/mine?publish=1', 'Spare capacity', 'People, seats, vehicles, machines', 'calendar'],
+  ['/business-offers/new', 'Publish an offer', 'Partnership, contract, capacity, sale', 'briefcase'],
+  ['/collab', 'Say what you have or need', 'Get matched with businesses', 'teams'],
+  ['/leads/new', 'Register a lead', 'Protect a customer introduction', 'leads'],
+  ['/energy/register?side=plant', 'Register energy', 'Plant capacity or power demand', 'sun'],
+  ['/launch', 'Start a business', 'Turn what you have into a business model', 'rocket'],
+  ['/pools/new', 'Start a pool', 'Combine orders for a bulk price', 'users'],
+  ['/micro/new', 'Post work', 'A small paid work package', 'check'],
+  ['/capacity/mine?publish=1', 'Offer spare capacity', 'People, seats, vehicles, machines', 'calendar'],
+  ['/teams/new', 'Create a team', 'Team up with partners for a project', 'teams'],
 ];
 export function NewMenu() {
   const ref = useDetails();

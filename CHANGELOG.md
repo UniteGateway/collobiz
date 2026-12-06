@@ -13,6 +13,7 @@ All notable changes to COLLABIZ. Format: [Keep a Changelog](https://keepachangel
 - Docs: clone `main`; Cloudflare Tunnel steps; backups; what was tested
 
 ### Unite World
+- One menu when signed in: the second top menu bar and the apps grid are gone (All features lists everything); one + New button whose actions have the same names as the buttons on their pages; public Unite World menu grouped as Main businesses, Unite Apps, Products & property (descriptions corrected for ZUPPO, ProDeal and Prizo)
 - Unite businesses merged into Unite World: one module, "Unite World" (Home, All Unite businesses, Unite Apps, BIZO, Solar desk, Franchise, Property sales); the tool group is now "Sell & partner"; one banner on the Unite World home with a counts line; the public "Unite businesses" menu is now "Unite World"
 - BIZO and Property sales under Unite Apps ("Use now in COLLABIZ"); Solar desk is a tab of Unite Solar; Run a Unite franchise is a tab of Sell Unite products; each main business page lists its own tools
 - Fix: a public page no longer fails with "not a member of the requested organization" when the browser still holds an organization from an earlier sign-in

@@ -103,7 +103,7 @@ export default function BoardPage() {
                   </li>
                 ))}
               </ul>
-            ) : <p className="cz-muted">No open offers in your industry right now. <Link href="/business-offers/new">Publish one</Link> so others can find you.</p>}
+            ) : <p className="cz-muted">No open offers in your industry right now. <Link href="/business-offers/new">Publish an offer</Link> so others can find you.</p>}
           </section>
 
           <p className="cz-muted" style={{ fontSize: 14 }}>{d.note} For deeper matching on what you have and need, use <Link href="/collab">Collab</Link>.</p>

@@ -3426,7 +3426,7 @@ suites.push({
     await webLogin(page, WEB, 'asha@voltepc.example');
     await page.goto(WEB + '/businesses/xpert');
     await page.getByRole('heading', { name: 'Post or find work' }).waitFor();
-    await page.getByRole('link', { name: 'Post a job' }).click();
+    await page.getByRole('link', { name: 'Post work' }).click();
     await page.getByText('Posting through XPERT').waitFor();
     await shot('wave1-xpert');
   },
@@ -4577,8 +4577,9 @@ suites.push({
       const side = page.locator('#cz-sidebar');
       await side.getByRole('link', { name: 'Unite World' }).waitFor();
       expect(await side.getByRole('link', { name: 'Unite Solar', exact: true }).count() === 0, 'Unite tools are not in the COLLABIZ menu');
-      await page.locator('.cz-mm-bar').getByRole('button', { name: 'Unite World' }).waitFor(); // top menu: one Unite World entry
-      expect(await page.locator('.cz-mm-bar').getByRole('button', { name: 'Explore Unite' }).count() === 0, 'no separate Explore Unite');
+      expect(await page.locator('.cz-mm-bar').count() === 0, 'one menu: no second top menu bar when signed in');
+      expect(await page.getByRole('button', { name: 'Apps and modules' }).count() === 0, 'no third menu in the header');
+      await side.locator('.cz-new-btn').waitFor(); // one New button, in the sidebar
     }
   },
 });

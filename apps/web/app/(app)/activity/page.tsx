@@ -10,7 +10,7 @@ export default function Activity() {
     <Screen id="030">
       <Card title="Quick actions">
         <div className="cz-row">
-          <ButtonLink href="/leads/new" variant="accent">Register lead</ButtonLink>
+          <ButtonLink href="/leads/new" variant="accent">Register a lead</ButtonLink>
           <ButtonLink href="/marketplace" variant="secondary">Find opportunities</ButtonLink>
           <ButtonLink href="/crm/pipeline" variant="secondary">Pipeline</ButtonLink>
           <ButtonLink href="/tasks" variant="secondary">Follow-ups</ButtonLink>

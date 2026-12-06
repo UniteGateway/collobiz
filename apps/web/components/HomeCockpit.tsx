@@ -69,9 +69,9 @@ export function HomeTiles() {
           <strong>{t.label}</strong><span>{t.sub}</span>
         </Link>
       ))}
-      <button type="button" className="v5-tile v5-tile-more" data-tone="grey" onClick={() => window.dispatchEvent(new Event('cz-open-apps'))}>
-        <span className="v5-tile-icon"><Icon name="grid" size={26} /></span><strong>More</strong><span>Modules</span>
-      </button>
+      <Link href="/features" className="v5-tile v5-tile-more" data-tone="grey">
+        <span className="v5-tile-icon"><Icon name="grid" size={26} /></span><strong>More</strong><span>All features</span>
+      </Link>
     </nav>
   );
 }
