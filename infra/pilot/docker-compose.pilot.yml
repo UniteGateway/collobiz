@@ -50,14 +50,24 @@ services:
   caddy:
     image: caddy:2.8
     restart: unless-stopped
-    ports: ['80:80', '443:443']
+    # --tunnel binds these to 127.0.0.1 only (CADDY_HTTP / CADDY_HTTPS in pilot.env): traffic then arrives via cloudflared.
+    ports: ['${CADDY_HTTP:-80}:80', '${CADDY_HTTPS:-443}:443']
     environment:
       WEB_DOMAIN: ${WEB_DOMAIN:?set WEB_DOMAIN in pilot.env}
       ADMIN_DOMAIN: ${ADMIN_DOMAIN:?set ADMIN_DOMAIN in pilot.env}
       ADMIN_ALLOW_IPS: ${ADMIN_ALLOW_IPS:-0.0.0.0/0 ::/0}
       ACME_EMAIL: ${ACME_EMAIL:?set ACME_EMAIL in pilot.env}
-    volumes: ['./Caddyfile:/etc/caddy/Caddyfile:ro', './sites:/etc/caddy/sites:ro', 'caddydata:/data', 'caddyconfig:/config']
+    volumes: ['${CADDYFILE:-./Caddyfile}:/etc/caddy/Caddyfile:ro', './sites:/etc/caddy/sites:ro', 'caddydata:/data', 'caddyconfig:/config']
     depends_on: [web, admin]
+  # ---- Optional Cloudflare Tunnel (setup.sh --tunnel). Starts only with --profile tunnel. For a server with no public IP
+  # or open ports: cloudflared makes an outbound connection to Cloudflare and carries web and admin traffic to Caddy.
+  cloudflared:
+    image: cloudflare/cloudflared:2025.4.0
+    profiles: [tunnel]
+    restart: unless-stopped
+    command: ['tunnel', '--no-autoupdate', 'run']
+    environment: { TUNNEL_TOKEN: '${TUNNEL_TOKEN:-}' }
+    depends_on: [caddy]
   # Optional self-hosted AI (AI_PROVIDER=ollama, OLLAMA_URL=http://ollama:11434). Starts only with --profile ai.
   # Not exposed to the internet. Pull models once: docker compose ... exec ollama ollama pull qwen2.5:7b
   # A CPU works for short drafts; for speed use a GPU server and uncomment the deploy block (NVIDIA Container Toolkit).

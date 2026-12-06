@@ -15,6 +15,8 @@ Restore (PostgreSQL 16)
   createdb collabiz
   psql -v ON_ERROR_STOP=1 -d collabiz -f collabiz-database.sql
 Then set DATABASE_URL=postgres://USER:PASS@HOST:5432/collabiz for the API (see .env.example) and start it.
+Encrypted fields in the demo data (authenticator secrets, PAN, bank numbers, messages) use the development key (all zeros).
+On a server with its own FIELD_ENCRYPTION_KEY, run `node dist/db/reencrypt-demo.js` once after restoring (setup.sh --demo does this).
 Future app updates add migrations; the API's migrate step applies only the new ones (history is in drizzle.__drizzle_migrations).
 
 Production
