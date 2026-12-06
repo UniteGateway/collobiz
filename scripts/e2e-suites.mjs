@@ -4495,6 +4495,7 @@ suites.push({
     await page.waitForURL(/\/unite-world\/b\/solar$/);
     await page.getByRole('heading', { level: 1, name: 'Unite Solar' }).waitFor();
     await page.getByTestId('unite-world-bar').waitFor(); // still inside Unite World
+    for (const t of ['Solar desk', 'Energy savings calculator', 'Green energy market']) await page.getByTestId('uw-division-tools').getByRole('link', { name: new RegExp(t) }).waitFor(); // Unite Solar's own tools
     const sunx = page.getByTestId('uw-division-apps').locator('[data-slug="sunx"]');
     await sunx.getByText('Microsite only').waitFor();
     await page.goto(WEB + '/unite-world/b/manufacturing');
@@ -4505,6 +4506,7 @@ suites.push({
     await page.goto(WEB + '/unite-world/apps');
     await page.getByRole('heading', { level: 1, name: 'Unite Apps' }).waitFor();
     await page.getByTestId('uw-apps-count').waitFor();
+    for (const t of ['BIZO', 'Property sales']) await page.getByTestId('uw-apps-now').getByRole('link', { name: new RegExp(t) }).waitFor(); // apps already working in COLLABIZ
     const zuppo = page.getByTestId('uw-apps').locator('[data-slug="zuppo"]');
     await zuppo.getByText('Microsite only').waitFor();
     await page.getByTestId('uw-apps').locator('[data-slug="sunx"]').getByText('Unite Solar').waitFor();
@@ -4550,7 +4552,7 @@ suites.push({
     expect(await cards.count() === 11, 'all eleven Unite World tools have a card (the businesses are the tiles above)');
     await page.getByTestId('uw-open-link').waitFor(); // real counts: Unite businesses open to partners
     expect(await page.locator('.cz-uw-hero').count() === 0, 'one banner only');
-    for (const t of ['All Unite businesses', 'Unite Apps', 'BIZO', 'Property sales']) await page.locator('main').getByRole('link', { name: t, exact: true }).first().waitFor(); // Unite businesses are part of Unite World
+    for (const t of ['All Unite businesses', 'Unite Apps']) await page.locator('main').getByRole('link', { name: t, exact: true }).first().waitFor(); // Unite businesses are part of Unite World
     for (const g of ['Unite Group businesses', 'Sell & partner', 'Energy', 'New ventures', 'Unite network', 'Explore Unite Group']) await page.locator('main').getByRole('heading', { name: g, exact: true }).waitFor(); // the sidebar repeats the group names
     await page.locator('main').getByRole('link', { name: 'COLLABIZ → Money → Earnings' }).waitFor();
     expect(await page.locator('.cz-layout[data-world="unite"]').count() === 1, 'Unite World has its own look');

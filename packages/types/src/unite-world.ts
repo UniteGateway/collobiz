@@ -13,12 +13,17 @@ export interface UniteDivision {
   href?: string;
   /** Businesses and apps that belong to it. */
   slugs: string[];
+  /** COLLABIZ tools for working with this business: [href, label, what it is for]. */
+  tools?: [string, string, string][];
 }
 
 export const UNITE_DIVISIONS: UniteDivision[] = [
   { key: 'solar', name: 'Unite Solar', tagline: 'Rooftop, commercial and community solar', photo: 'energy-rooftop-install', href: '/unite-solar',
+    tools: [['/unite-solar', 'Unite Solar partnership', 'Franchise or store: sales, stock and earnings'], ['/solar', 'Solar desk', 'Quote solar for your customers from their power bill'],
+      ['/powerroi', 'Energy savings calculator', 'Savings and payback for solar, wind and storage'], ['/energy', 'Green energy market', 'Buy and sell green power'], ['/powertrade', 'Power & business tie-ups', 'Discounted power and energy-linked tie-ups']],
     slugs: ['sunx', 'sungate', 'solcart', 'sunite', 'solar-village-mission', 'roofz', 'green-wallet', 'power-partner', 'sunglow'] },
-  { key: 'powertek', name: 'Unite Powertek', tagline: 'Power and energy engineering products', photo: 'energy-control-room', self: 'unite-powertek', href: '/powertek', slugs: [] },
+  { key: 'powertek', name: 'Unite Powertek', tagline: 'Power and energy engineering products', photo: 'energy-control-room', self: 'unite-powertek', href: '/powertek', slugs: [],
+    tools: [['/powertek', 'Powertek products', 'Sell any Powertek product and earn commission'], ['/powertek/enquiries', 'My enquiries', 'Enquiries you sent to Powertek']] },
   { key: 'academy', name: 'Unite Academy', tagline: 'Learning and skills', photo: 'team-meeting', self: 'unite-academy', slugs: ['unite-learning', 'ai-teacher', 'startsmart'] },
   { key: 'exim', name: 'Unite Exim', tagline: 'Import and export', photo: 'trade-ship', self: 'unite-exim', slugs: [] },
   { key: 'fintech', name: 'Unite Fintech', tagline: 'Financial services, after regulatory review', photo: 'finance-analysis', self: 'unite-fintech',
@@ -28,6 +33,7 @@ export const UNITE_DIVISIONS: UniteDivision[] = [
   { key: 'elwin', name: 'Elwin', tagline: 'Electric mobility and charging business', photo: 'energy-installer', self: 'elwin', slugs: [] },
   { key: 'unitif', name: 'UNITIF', tagline: 'Integrated industrial and energy parks', photo: 'build-site-team', self: 'unitif', slugs: [] },
   { key: 'manufacturing', name: 'Unite Manufacturing', tagline: 'Products made by partners under the Unite brand', photo: 'industry-worker',
+    tools: [['/dealer', 'Sell Unite products', 'Become a dealer for Unite brand products'], ['/franchise', 'Run a Unite franchise', 'A Unite store or service point in your city'], ['/board', 'Industry Club', 'Products, power and agreements for industries']],
     slugs: ['unite-cement', 'unite-steel', 'unite-ply', 'unite-furniture', 'unite-carpets', 'sunora-paints', 'unieco', 'unite-aqua'] },
 ];
 
@@ -39,6 +45,12 @@ export const UNITE_APPS: string[] = [
   'ev-saathi',
   'bizo', 'nano-bazar', 'prizo', 'zuppo', '99offers', 'freeticket', 'xpert', 'wakin', 'partimer', 'leaddna', 'socpost', 'digital-seed',
   'u-meet', 'ibrain', 'vidplay', '99films', 'moveon-video', 'weekend', 'withme', 'help-today', 'goodtime-live', 'real-bricks', 'prodeal',
+];
+
+/** Apps already working inside COLLABIZ: [href, app, what you do there]. */
+export const APPS_IN_COLLABIZ: [string, string, string][] = [
+  ['/bizo', 'BIZO', 'Business operating app: your BIZO-ready company file'],
+  ['/property', 'Property sales', 'Real Bricks and ProDeal: sell property listings and book site visits'],
 ];
 
 export const divisionOf = (slug: string) => UNITE_DIVISIONS.find((d) => d.self === slug || d.slugs.includes(slug)) ?? null;

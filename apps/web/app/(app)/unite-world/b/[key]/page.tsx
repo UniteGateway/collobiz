@@ -44,6 +44,14 @@ export default function UniteDivisionPage() {
           </div>
         </section>
       )}
+      {!!d?.tools?.length && (
+        <section className="cz-features-group" aria-labelledby="uw-d-tools">
+          <h2 id="uw-d-tools" className="v5-section-title">Work with {d.name}</h2>
+          <ul className="cz-uw-links" data-testid="uw-division-tools">
+            {d.tools.map(([href, label, desc]) => <li key={href}><Link href={href}><strong>{label}</strong><small>{desc}</small></Link></li>)}
+          </ul>
+        </section>
+      )}
       {v.error ? <p className="cz-muted">Unite businesses could not be loaded. <Link href="/ventures">Open the full list</Link>.</p>
         : !v.data ? <Skeleton height={120} />
         : (

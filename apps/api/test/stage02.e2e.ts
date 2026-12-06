@@ -119,6 +119,10 @@ describe('Stage 02 — identity, tenant permissions and security', () => {
       const r = await api(app).get('/v1/orgs/current/members').set(auth(t.asha, refs.orgs.sunrise)).expect(403);
       expect(r.body.message).toMatch(/not a member/);
     });
+    it('a public page ignores an organization the visitor is not a member of (and still serves the page)', async () => {
+      const r = await api(app).get('/v1/public/products/sunx').set(auth(t.asha, refs.orgs.sunrise)).expect(200);
+      expect(r.body.slug).toBe('sunx');
+    });
     it('member lists are scoped to the caller tenant', async () => {
       const a = await api(app).get('/v1/orgs/current/members').set(auth(t.asha)).expect(200);
       const emails = a.body.map((m: any) => m.email);

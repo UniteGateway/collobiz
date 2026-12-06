@@ -14,6 +14,8 @@ All notable changes to COLLABIZ. Format: [Keep a Changelog](https://keepachangel
 
 ### Unite World
 - Unite businesses merged into Unite World: one module, "Unite World" (Home, All Unite businesses, Unite Apps, BIZO, Solar desk, Franchise, Property sales); the tool group is now "Sell & partner"; one banner on the Unite World home with a counts line; the public "Unite businesses" menu is now "Unite World"
+- BIZO and Property sales under Unite Apps ("Use now in COLLABIZ"); Solar desk is a tab of Unite Solar; Run a Unite franchise is a tab of Sell Unite products; each main business page lists its own tools
+- Fix: a public page no longer fails with "not a member of the requested organization" when the browser still holds an organization from an earlier sign-in
 - Main business tiles on the Unite World home: Unite Solar, Unite Powertek, Unite Academy, Unite Exim, Unite Fintech, Unite EV, Unite Biofix, Elwin, UNITIF, Unite Manufacturing (Other only when needed), each with its own page `/unite-world/b/<key>`
 - Unite Apps (`/unite-world/apps`): all innovation apps apart from the main businesses, labelled with their main business and "App live" or "Microsite only"
 - Per-app "App features" switch for Unite admins (`unite_ventures.features_enabled`, migration 0085), off for every app except Unite Powertek and LeadDNA: unfinished apps show as a microsite; quote forms, dealer sign-up, the Biofix register and property/course listings stay on
