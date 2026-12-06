@@ -57,11 +57,12 @@ export interface NavItem { href: string; label: string; screen?: string; icon?: 
 /** A titled section can be collapsed; items with children show an expandable sub-menu. Open/closed state is remembered. */
 export interface NavSection { title?: string; items: NavItem[]; collapsible?: boolean; /** Start folded (opens when one of its pages is open or the user unfolds it). */ collapsed?: boolean }
 export function AppShell({
-  topNav = [], sections, currentPath, userInitials, userMenu, children, brandLabel, logoSrc, product, tools, banner, sidebarFooter, subbar, search, sidebarHeader, railable = false,
+  topNav = [], sections, currentPath, userInitials, userMenu, children, brandLabel, logoSrc, product, tools, banner, sidebarFooter, subbar, search, sidebarHeader, railable = false, world,
 }: {
   topNav?: NavItem[]; sections: NavSection[]; currentPath: string; userInitials?: string; userMenu?: React.ReactNode;
   children: React.ReactNode; brandLabel?: string; logoSrc?: string; product?: string; tools?: React.ReactNode; banner?: React.ReactNode; sidebarFooter?: React.ReactNode; /** Full-width row under the header (e.g. mega menus). */ subbar?: React.ReactNode;
   /** Search field shown in the header. */ search?: React.ReactNode; /** Top of the sidebar (e.g. a New menu). */ sidebarHeader?: React.ReactNode; /** Desktop sidebar can fold to an icon rail. */ railable?: boolean;
+  /** A separate space with its own look (e.g. "unite" for Unite World); styles key off data-world. */ world?: string;
 }) {
   const [open, setOpen] = useState(false);
   // Desktop sidebar can fold to a slim icon rail; remembered per browser. Phones always use the drawer.
@@ -98,7 +99,7 @@ export function AppShell({
         {userInitials && !userMenu && <span className="cz-avatar" aria-hidden>{userInitials}</span>}
       </header>
       {subbar}
-      <div className="cz-layout" data-rail={rail || undefined}>
+      <div className="cz-layout" data-rail={rail || undefined} data-world={world}>
         <div className="cz-scrim" data-open={open} onClick={() => setOpen(false)} aria-hidden />
         <aside id="cz-sidebar" className="cz-sidebar" data-open={open} data-rail={rail || undefined} aria-label="Section navigation">
           <div className="cz-drawer-head"><Logo label={brandLabel} src={logoSrc} product={product} /><button type="button" className="cz-drawer-close" onClick={() => setOpen(false)} aria-label="Close menu"><Icon name="close" size={18} /></button></div>

@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { AppShell, Icon, UiLink } from '@collabiz/ui';
-import { partnerNav, type Eb5Me } from '@/lib/navigation';
+import { inUniteWorld, partnerNav, UNITE_WORLD_HOME, type Eb5Me } from '@/lib/navigation';
 import { useQuery } from '@/lib/hooks';
 import { useSession } from '@/lib/session';
 import { api } from '@/lib/api';
@@ -47,6 +47,7 @@ export function PartnerShell({ children }: { children: React.ReactNode }) {
     setToast({ title: e.data.title, link: e.data.link });
     window.setTimeout(() => setToast(null), 6000);
   });
+  const unite = !!me?.activeOrg && inUniteWorld(path);
   const tools = me ? (
     <>
       <AiAssistant />
@@ -57,9 +58,16 @@ export function PartnerShell({ children }: { children: React.ReactNode }) {
   ) : null;
   const menu = me ? <AccountMenu me={me} logout={logout} switchOrg={switchOrg} /> : null;
   return (
-    <AppShell sections={partnerNav(me, {}, eb5.data, persona.data?.persona)} currentPath={path} product="Partner" tools={tools} userMenu={menu} banner={<DemoRibbon />} subbar={me ? <div className="cz-mm-bar"><MegaNav menus={APP_MENUS} label="Explore" /></div> : undefined}
+    <AppShell sections={partnerNav(me, {}, eb5.data, persona.data?.persona, path)} world={unite ? 'unite' : undefined} currentPath={path} product="Partner" tools={tools} userMenu={menu} banner={<DemoRibbon />} subbar={me ? <div className="cz-mm-bar"><MegaNav menus={APP_MENUS} label="Explore" /></div> : undefined}
       search={me ? <TopSearch /> : undefined} sidebarHeader={me ? <NewMenu /> : undefined} railable
       sidebarFooter={me ? <><div className="cz-sidebar-user"><span className="cz-avatar" aria-hidden>{initials}</span><span><strong>{me.fullName}</strong><span>{me.activeOrg?.name ?? 'No organization yet'}</span></span></div><button type="button" className="cz-sidebar-signout" onClick={logout}><Icon name="logout" size={16} />Sign out</button></> : undefined}>
+      {unite && (
+        <div className="cz-world-bar" data-testid="unite-world-bar" role="note">
+          <UiLink href={UNITE_WORLD_HOME} className="cz-world-name"><Icon name="globe" size={16} />Unite World</UiLink>
+          <span className="cz-world-sub">Working with Unite Group · your earnings stay in COLLABIZ</span>
+          <UiLink href="/dashboard" className="cz-world-back"><Icon name="prev" size={14} />Back to COLLABIZ</UiLink>
+        </div>
+      )}
       {children}
       <PageVideos app heading="Videos" />
       <GuideChat />

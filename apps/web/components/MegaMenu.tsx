@@ -8,7 +8,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { MODULES, NAV_GROUPS } from '@/lib/navigation';
+import { MODULES, NAV_GROUPS, UNITE_GROUPS, UNITE_WORLD_HOME } from '@/lib/navigation';
 import { MODULE_PHOTO } from '@/lib/photos';
 
 export interface MegaLink { href: string; label: string; desc?: string; thumb?: string }
@@ -114,8 +114,7 @@ const GROUP_FEATURE: Record<string, MegaMenuDef['feature']> = {
   'Find work': { href: '/marketplace', title: 'Find work', text: 'Opportunities, tenders, offers, protected leads and referral commissions.', image: 'team-laptop', cta: 'Browse opportunities' },
   'My deals': { href: '/collab', title: 'My deals', text: 'Collaborations, teams, projects, small jobs, capacity and trade.', image: 'collab-hands', cta: 'Start a collaboration' },
   Money: { href: '/earnings', title: 'Your money', text: 'Earnings, payouts, invoices, proof of work and investments.', image: 'finance-charts', cta: 'Open earnings' },
-  Unite: { href: '/ventures', title: 'Unite businesses', text: 'Unite Solar, Powertek, Industry Club, energy and selling Unite products.', image: 'energy-panel-roof', cta: 'See Unite businesses' },
-  Network: { href: '/community', title: 'Your network', text: 'Unite Club, community, global markets and learning.', image: 'team-startup', cta: 'Open community' },
+  Network: { href: '/community', title: 'Your network', text: 'Community, global markets and learning.', image: 'team-startup', cta: 'Open community' },
 };
 export function appMenus(): MegaMenuDef[] {
   const byKey = Object.fromEntries(MODULES.map((m) => [m.key, m]))
@@ -142,17 +141,15 @@ export function appMenus(): MegaMenuDef[] {
       ] },
     ],
   })
+  // Unite World: one door to everything Unite Group, the same groups as its own sidebar, plus the public Unite pages.
   menus.push({
-    key: 'explore', label: 'Explore Unite',
-    feature: { href: '/businesses', title: 'Explore Unite Group', text: 'Public pages: businesses, clubs, catalogue and store.', image: 'global-skyline', cta: 'All Unite businesses' },
-    columns: [{ title: 'Explore', links: [
-      { href: '/businesses', label: 'Unite businesses', desc: 'Every Unite business', thumb: 'energy-wind-solar' },
-      { href: '/club', label: 'Industry Club', desc: 'Products, power, deals', thumb: 'industry-worker' },
-      { href: '/catalogue', label: 'Catalogue', desc: 'Products and services', thumb: 'trade-warehouse' },
-      { href: '/store', label: 'Store', desc: 'Buy Unite products', thumb: 'unieco-tableware-range' },
-      { href: '/success-stories', label: 'Success stories', desc: 'Partners earning', thumb: 'team-success' },
-      { href: '/group-companies', label: 'Group companies', desc: 'Unite worldwide', thumb: 'global-city' },
-    ] }],
+    key: 'unite-world', label: 'Unite World',
+    feature: { href: UNITE_WORLD_HOME, title: 'Unite World', text: 'Work with Unite Group: its businesses, products, energy, new ventures and club. Your earnings stay in COLLABIZ.', image: 'energy-panel-roof', cta: 'Enter Unite World' },
+    columns: [
+      ...UNITE_GROUPS.slice(0, 2).map(([title, keys]) => ({ title, links: keys.map(link).filter((l): l is MegaLink => !!l) })),
+      { title: 'New ventures & network', links: [...UNITE_GROUPS.slice(2).flatMap(([, keys]) => keys).map(link).filter((l): l is MegaLink => !!l),
+        { href: '/businesses', label: 'Unite Group public pages', desc: 'Businesses, catalogue, store and companies', thumb: 'global-skyline' }] },
+    ],
   })
   return menus
 }

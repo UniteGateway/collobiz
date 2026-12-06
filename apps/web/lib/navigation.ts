@@ -141,28 +141,63 @@ function eb5Section(e?: Eb5Me | null): NavSection | null {
   return { title: 'GO EB5', collapsible: true, items: items.filter((i) => i.show).map(({ href, label, icon }) => ({ href, label, icon })) };
 }
 
-/** Module groups, shared by the sidebar and the signed-in mega menu: [title, module keys, folded by default]. */
+/**
+ * Two worlds. COLLABIZ is the open business network: work, deals, money and networking for any business.
+ * Unite World is a separate space for working with Unite Group: its businesses, products, energy, new ventures and club.
+ * Money always stays in COLLABIZ (Money group), so earnings from both worlds are in one place.
+ */
+/** COLLABIZ module groups, shared by the sidebar and the signed-in mega menu: [title, module keys, folded by default]. */
 export const NAV_GROUPS: [string, string[], boolean][] = [
-  ['Find work', ['opportunities', 'tenders', 'business-offers', 'leads', 'comearn', 'product-factory', 'venture-ai'], false],
-  ['My deals', ['collab', 'collaboration', 'projects', 'micro', 'commit', 'capacity', 'pools', 'trading'], false],
+  ['Find work', ['opportunities', 'tenders', 'business-offers', 'leads', 'comearn'], true],
+  ['My deals', ['collab', 'collaboration', 'projects', 'micro', 'commit', 'capacity', 'pools', 'trading'], true],
   ['Money', ['earnings', 'books', 'proof', 'invest'], true],
-  ['Unite', ['ventures', 'unite-solar', 'powertek', 'dealer', 'board', 'energy', 'powerroi', 'powertrade', 'launch'], true],
-  ['Network', ['unite-club', 'community', 'global', 'growth'], true],
+  ['Network', ['community', 'global', 'growth'], true],
 ];
+/** Unite World groups: [title, module keys]. */
+export const UNITE_GROUPS: [string, string[]][] = [
+  ['Unite businesses', ['ventures', 'dealer', 'board', 'powertek', 'launch']],
+  ['Energy', ['unite-solar', 'energy', 'powertrade', 'powerroi']],
+  ['New ventures', ['venture-ai', 'product-factory']],
+  ['Unite network', ['unite-club']],
+];
+export const UNITE_WORLD_KEYS = UNITE_GROUPS.flatMap(([, keys]) => keys);
+export const UNITE_WORLD_HOME = '/unite-world';
 /** Always in the top block or the Account section, never in a group. */
 export const EVERYDAY = ['home', 'action-os', 'messages'];
 export const ACCOUNT_KEYS = ['documents', 'account', 'help'];
 
-export function partnerNav(me: Me | null, counts: { alerts?: number } = {}, eb5?: Eb5Me | null, persona?: string | null): NavSection[] {
+/** True on the Unite World home and on every page of a Unite World module. */
+export function inUniteWorld(path: string) {
+  if (path === UNITE_WORLD_HOME || path.startsWith(UNITE_WORLD_HOME + '/')) return true;
+  const m = moduleFor(path);
+  return !!m && UNITE_WORLD_KEYS.includes(m.key);
+}
+
+function navItem(k: string) {
+  const m = MODULES.find((x) => x.key === k)!;
+  return { href: m.home, label: m.label, icon: m.icon, children: m.tabs?.filter(([h]) => h !== m.home).map(([href, label]) => ({ href, label })) };
+}
+
+/** The Unite World menu: a way back, the Unite groups, and the member's own tasks, messages and earnings. */
+export function uniteWorldNav(): NavSection[] {
+  return [
+    { items: [{ href: '/dashboard', label: 'Back to COLLABIZ', icon: 'prev' }, { href: UNITE_WORLD_HOME, label: 'Unite World home', icon: 'globe' }] },
+    ...UNITE_GROUPS.map(([title, keys]) => ({ title, items: keys.map(navItem) })),
+    { title: 'Yours', items: [navItem('action-os'), navItem('messages'), { href: '/earnings', label: 'My earnings', icon: 'earnings' as IconName }] },
+  ];
+}
+
+export function partnerNav(me: Me | null, counts: { alerts?: number } = {}, eb5?: Eb5Me | null, persona?: string | null, path = ''): NavSection[] {
+  if (me?.activeOrg && inUniteWorld(path)) return uniteWorldNav();
   const verified = me?.activeOrg?.verificationStatus === 'verified';
   const sections: NavSection[] = [];
   if (me?.activeOrg && !verified) sections.push({ title: 'Get started', items: [{ href: '/onboarding/status', label: 'Complete verification', icon: 'verify' }] });
   if (!me?.activeOrg) sections.push({ title: 'Get started', items: [{ href: '/onboarding/account-type', label: 'Create partner account', icon: 'verify' }] });
   // Modules grouped by what partners do; each module's own pages appear as an expandable sub-menu.
   const byKey = Object.fromEntries(MODULES.map((m) => [m.key, m]));
-  const item = (k: string) => { const m = byKey[k]; return { href: m.home, label: m.label, icon: m.icon, children: m.tabs?.filter(([h]) => h !== m.home).map(([href, label]) => ({ href, label })) }; };
-  // Everyday things first; the long tail of tools sits in folded groups so the menu stays short.
-  sections.push({ items: [...EVERYDAY.map(item), { href: '/features', label: 'All features', icon: 'grid' as IconName }] });
+  const item = navItem;
+  // Everyday things first, then the door to Unite World; the long tail of tools sits in folded groups so the menu stays short.
+  sections.push({ items: [...EVERYDAY.map(item), { href: UNITE_WORLD_HOME, label: 'Unite World', icon: 'globe' as IconName }, { href: '/features', label: 'All features', icon: 'grid' as IconName }] });
   // A member who told us what they do sees their modules first; every other module stays in its folded group.
   const mine = (personaFor(persona)?.modules ?? []).filter((k) => byKey[k]) as string[];
   if (mine.length) sections.push({ title: `For you · ${personaFor(persona)!.label}`, items: mine.map(item) });
