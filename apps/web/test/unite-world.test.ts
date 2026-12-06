@@ -5,8 +5,8 @@ import { countLine, divisionSlugs, otherRows, visibleOf, type UniteRow } from '.
 const row = (slug: string, open = false): UniteRow => ({ id: slug, slug, name: slug, category: '', sector: 'solar', tagline: '', summary: '', stage: 'pilot', open, availability: '', company: null, myInterest: null, openOffers: 0 });
 
 describe('Unite World layout', () => {
-  it('has the nine main businesses the user asked for, each once, and no business in two of them', () => {
-    expect(UNITE_DIVISIONS.map((d) => d.name)).toEqual(['Unite Solar', 'Unite Powertek', 'Unite Academy', 'Unite Exim', 'Unite Fintech', 'Unite EV', 'Unite Biofix', 'Elwin', 'Unite Manufacturing']);
+  it('has the ten main businesses the user asked for, each once, and no business in two of them', () => {
+    expect(UNITE_DIVISIONS.map((d) => d.name)).toEqual(['Unite Solar', 'Unite Powertek', 'Unite Academy', 'Unite Exim', 'Unite Fintech', 'Unite EV', 'Unite Biofix', 'Elwin', 'UNITIF', 'Unite Manufacturing']);
     const all = UNITE_DIVISIONS.flatMap(divisionSlugs);
     expect(new Set(all).size).toBe(all.length);
     expect(new Set(UNITE_APPS).size).toBe(UNITE_APPS.length);

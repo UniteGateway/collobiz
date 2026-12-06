@@ -26,8 +26,9 @@ export const UNITE_DIVISIONS: UniteDivision[] = [
   { key: 'ev', name: 'Unite EV', tagline: 'Electric mobility', photo: 'energy-ev-carport', self: 'unite-ev', slugs: ['ev-saathi'] },
   { key: 'biofix', name: 'Unite Biofix', tagline: 'Bio-CNG and green hydrogen', photo: 'energy-wind-sunset', self: 'unite-biofix', slugs: [] },
   { key: 'elwin', name: 'Elwin', tagline: 'Electric mobility and charging business', photo: 'energy-installer', self: 'elwin', slugs: [] },
+  { key: 'unitif', name: 'UNITIF', tagline: 'Integrated industrial and energy parks', photo: 'build-site-team', self: 'unitif', slugs: [] },
   { key: 'manufacturing', name: 'Unite Manufacturing', tagline: 'Products made by partners under the Unite brand', photo: 'industry-worker',
-    slugs: ['unite-cement', 'unite-steel', 'unite-ply', 'unite-furniture', 'unite-carpets', 'sunora-paints', 'unieco', 'unite-aqua', 'unitif'] },
+    slugs: ['unite-cement', 'unite-steel', 'unite-ply', 'unite-furniture', 'unite-carpets', 'sunora-paints', 'unieco', 'unite-aqua'] },
 ];
 
 /** Innovation apps (software and platforms). Shown together under Unite Apps, each labelled with its main business. */

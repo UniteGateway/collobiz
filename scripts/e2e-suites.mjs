@@ -4485,7 +4485,7 @@ suites.push({
     const tiles = page.getByTestId('uw-division-tile');
     await tiles.first().waitFor();
     const names = await tiles.locator('strong').allInnerTexts();
-    for (const n of ['Unite Solar', 'Unite Powertek', 'Unite Academy', 'Unite Exim', 'Unite Fintech', 'Unite EV', 'Unite Biofix', 'Elwin', 'Unite Manufacturing']) expect(names.includes(n), `${n} has a tile`);
+    for (const n of ['Unite Solar', 'Unite Powertek', 'Unite Academy', 'Unite Exim', 'Unite Fintech', 'Unite EV', 'Unite Biofix', 'Elwin', 'UNITIF', 'Unite Manufacturing']) expect(names.includes(n), `${n} has a tile`);
     expect(!names.includes('Other'), 'no empty Other tile');
     await page.locator('[data-key="fintech"]').getByText('Waiting for regulatory review').waitFor(); // regulated businesses stay hidden
     await page.getByTestId('uw-apps-tile').waitFor();

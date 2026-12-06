@@ -59,8 +59,8 @@ is a separate space for working with Unite Group, with its own menu and look (gr
 - Every page that existed before is still reachable. A unit test fails if any module is missing from the groups, appears twice, or has no description.
 
 **Main businesses and Unite Apps (6 Dec 2026, later).** The Unite World home opens with a tile per main Unite
-business: Unite Solar, Unite Powertek, Unite Academy, Unite Exim, Unite Fintech, Unite EV, Unite Biofix, Elwin and Unite
-Manufacturing (the Unite brand products). An "Other" tile appears only if a business has no main business and is not an
+business: Unite Solar, Unite Powertek, Unite Academy, Unite Exim, Unite Fintech, Unite EV, Unite Biofix, Elwin, UNITIF (industrial and energy parks)
+and Unite Manufacturing (the Unite brand products). An "Other" tile appears only if a business has no main business and is not an
 app. Below the tiles, one **Unite Apps** strip opens `/unite-world/apps`: every innovation app, labelled with its main
 business. The layout lives in `packages/types/src/unite-world.ts` (`UNITE_DIVISIONS`, `UNITE_APPS`).
 - `/unite-world/b/<key>` is a main business's page: its own record (partner page, public page, its COLLABIZ area if any),

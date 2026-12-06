@@ -96,7 +96,7 @@ Everything needed to run a small, controlled pilot, without buying or registerin
 
 ## Unite World — a separate space for Unite Group (added 2026-12-06)
 
-COLLABIZ is the open network for any business; Unite World is where members work with Unite Group (its businesses, products, energy, new ventures and club), with its own menu, look and home page. The COLLABIZ menu now shows 9 links before unfolding. Money stays in COLLABIZ. Details: `docs/navigation.md`. The home shows tiles for the nine main Unite businesses and a Unite Apps strip; each app has an admin "App features" switch (off by default except Unite Powertek), and an app whose features are off is shown as a microsite only.
+COLLABIZ is the open network for any business; Unite World is where members work with Unite Group (its businesses, products, energy, new ventures and club), with its own menu, look and home page. The COLLABIZ menu now shows 9 links before unfolding. Money stays in COLLABIZ. Details: `docs/navigation.md`. The home shows tiles for the ten main Unite businesses and a Unite Apps strip; each app has an admin "App features" switch (off by default except Unite Powertek), and an app whose features are off is shown as a microsite only.
 
 ## Clear app — simpler menus and a role-based start (added 2026-12-06)
 
