@@ -34,5 +34,8 @@ Commission marketplace — `/comearn`, API `modules/comearn`, tables `ce_*`, doc
 ## VENTURE AI
 Global business creation engine — `/venture-ai`, API `modules/venture-ai`, tables `vai_*`, docs `docs/venture-ai/`. Feature flag `FEATURE_VENTURE_AI`. AI agents use rules templates until `ANTHROPIC_API_KEY`, token prices and a budget are set.
 
+## PRODUCT FACTORY
+New renewable-energy products from real demand — `/product-factory`, admin `/product-factory`, API `modules/product-factory`, tables `pf_*`, docs `docs/product-factory.md`. Daily scan (07:00 IST) of approved feed notices and open demand pools against products × energy options × markets; concept drafts by Ollama (`AI_PROVIDER=ollama`) or a labelled template; hand-over to Venture AI.
+
 ## POWERTRADE
 Energy + business collaboration layer — `/powertrade`, API `modules/powertrade`, tables `pt_*`, docs `docs/powertrade/`. Feature flag `FEATURE_POWERTRADE`.

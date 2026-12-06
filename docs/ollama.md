@@ -10,6 +10,7 @@ with no model at all: `AI_PROVIDER=rules` is the default.
 | Opportunity engine: English summary of foreign-language tenders (TED) | 2–3 sentence draft, labelled "AI summary · draft", at most 30 per run, written once per notice version (`BIE_AI_SUMMARIES=true`) | Title and the official notice link only |
 | Smart Collab Finder: reading the member's free-text description | Model suggests codes, which are checked against the fixed lists | Keyword rules |
 | Venture AI agents (research, strategy, branding, legal outline…) | Model drafts. For Ollama the cost is shown as ₹0 and no monthly budget is needed | Template drafts |
+| Product Factory: concept drafts for new product ideas | Drafts for the top ideas after each daily scan, labelled with the model (`docs/product-factory.md`) | Labelled template |
 | Bill to proposal: reading a bill photo | Only if you set a vision model (`OLLAMA_MODEL_VISION`). PDFs need Claude | The partner types in the numbers |
 
 The model never sets prices, values, dates or scores: those come from the source data and the rules engines. Its text is

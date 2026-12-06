@@ -4,6 +4,13 @@ All notable changes to COLLABIZ. Format: [Keep a Changelog](https://keepachangel
 
 ## [Unreleased]
 
+### Unite Product Factory (Phase 1)
+- New products from real demand: a catalogue of base products × energy options (solar, solar + battery, hybrid, wind–solar, Powertek controls) × markets, scanned daily against approved opportunity-feed notices and open member demand pools
+- Evidence linked to each idea; demand-signal score (not a forecast); solar sizing only from loads and sun hours entered with their source; starter catalogue has none filled in
+- Concept drafts by the self-hosted Ollama model (or Claude, or a labelled template) for the top ideas; staff shortlist, publish or reject; members see published ideas and register interest by role; hand-over to Venture AI as a draft opportunity with its evidence
+- Web `/product-factory`, admin Product Factory page, migration 0083, docs/product-factory.md; unit tests (7), API tests (6) and a browser journey with synthetic notices
+- Fix: saved feed pages (tests and offline demos) now expire by their capture date, so feed tests no longer fail as the calendar moves on
+
 ### Unite Solar HT leads (confidential)
 - Protected workspace under Unite Solar for the DISCOM HT consumer list. To open it, a person needs an administrator grant (viewer, agent or manager, by circle) and the module password. The unlock is time-limited, failed tries are rate-limited, and removing access or changing the password signs people out
 - Encrypted personal fields; contacts masked until revealed with a reason; append-only access log (DB trigger); no export; admin delete-all

@@ -4410,3 +4410,42 @@ suites.push({
     await shot('ht-proposal');
   },
 });
+
+// Unite Product Factory: synthetic published notices → admin scan → publish → member board → idea evidence → register interest.
+suites.push({
+  name: 'Product Factory · scan, publish, member board, evidence, interest',
+  run: async ({ page, WEB, ADMIN, label, shot }) => {
+    const TITLE = 'Solar + battery-powered atmospheric water generator — UAE (Dubai)';
+    await sqlExec(`insert into web_sources (code, name, kind, url, homepage, enabled) values ('e2e_pf', 'E2E test source', 'tenders', 'https://example.org', 'https://example.org', true) on conflict do nothing`);
+    for (const [ext, title, country] of [['PF-E2E-1', 'E2E test notice: atmospheric water generators for schools in Dubai', 'AE'], ['PF-E2E-2', 'E2E test notice: atmospheric water generator units for Sharjah', 'AE'], ['PF-E2E-3', 'E2E test notice: belt conveyor for a Telangana plant', 'IN']])
+      await sqlExec(`insert into web_items (source_code, external_id, kind, title, url, status, country, published_on, content_hash) values ('e2e_pf', $1, 'tender', $2, $3, 'approved', $4, $5, $1) on conflict do nothing`, [ext, title, `https://example.org/notice/${ext}`, country, new Date().toISOString().slice(0, 10)]);
+
+    await adminLogin(page, ADMIN, 'superadmin@collabiz.local');
+    await page.goto(ADMIN + '/product-factory');
+    await page.getByText('1. Daily scan').waitFor();
+    await page.getByRole('button', { name: 'Scan now' }).click();
+    await page.getByText(/Scan finished: \d+ signals/).waitFor();
+    await page.getByLabel('Show').selectOption('all');
+    const row = page.locator('tr', { hasText: TITLE }).first();
+    await row.waitFor();
+    if (await row.getByRole('button', { name: 'Publish' }).count()) {
+      await row.getByRole('button', { name: 'Publish' }).click();
+      await page.getByText('Marked published to members').waitFor();
+    }
+    await shot('pf-admin');
+
+    await webLogin(page, WEB, 'asha@voltepc.example');
+    await page.goto(WEB + '/product-factory');
+    const card = page.getByTestId('pf-card').filter({ hasText: TITLE }).first();
+    await card.waitFor();
+    await shot('pf-board');
+    await card.click();
+    await page.getByText('Demand evidence (2)').waitFor();
+    await page.getByRole('link', { name: /atmospheric water generators for schools in Dubai/ }).waitFor();
+    await page.getByLabel('Your role').selectOption(label === 'mobile' ? 'distributor' : 'installer');
+    await page.getByLabel('Note (optional)').fill('E2E test — we install solar in the UAE');
+    await page.getByRole('button', { name: 'Register interest' }).click();
+    await page.getByText(/^Registered as /).waitFor();
+    await shot('pf-idea');
+  },
+});
