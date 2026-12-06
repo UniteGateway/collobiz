@@ -80,6 +80,8 @@ describe('Business Intelligence Engine', () => {
     const before = (await get('/bie/today', t.ravi).expect(200)).body;
     expect(before.items.filter((i: any) => ['ted', 'worldbank'].includes(i.sourceCode))).toHaveLength(0);
     await post('/admin/web-feed/items/review', t.uniteAdmin, { ids: [...pending, ...wbItems].map((i: any) => i.id), decision: 'approve' }).expect(200);
+    // Today shows only notices still open on the real calendar; keep the saved pages' deadlines in the future so this does not depend on the test date.
+    await sql(`update web_items set closes_on = to_char(current_date + 30, 'YYYY-MM-DD') where closes_on is not null and closes_on < to_char(current_date, 'YYYY-MM-DD')`);
     const today = (await get('/bie/today', t.ravi).expect(200)).body;
     expect(today.items.length).toBeGreaterThanOrEqual(pending.length);
     expect(today.categories.find((c: any) => c.code === 'energy').count).toBeGreaterThan(0);

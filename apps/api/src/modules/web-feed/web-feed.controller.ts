@@ -175,7 +175,7 @@ export class WebFeedService implements OnModuleInit, OnModuleDestroy {
         if (it.sourceText && it.sourceLang && !/^eng?$/i.test(it.sourceLang)) toSummarise.push({ id: id!, it });
       }
       await this.summarise(toSummarise);
-      const exp = await this.expireDue(code);
+      const exp = await this.expireDue(code, asOf);
       if (added && !src.autoPublish) await this.notifyStaff(`${added} new item${added === 1 ? '' : 's'} from ${src.name} to review`, 'Approve what members should see in Opportunity feed.');
       return finish({ status: 'ok', found: items.length, added, updated, expired: exp.length, contentHash });
     } catch (e) {
@@ -205,12 +205,17 @@ export class WebFeedService implements OnModuleInit, OnModuleDestroy {
     return done;
   }
 
-  /** Deadline check (every tick, and after each run): closed tenders and awards older than 60 days expire. */
-  async expireDue(code?: string) {
-    const old = new Date(Date.now() - 60 * 86400_000).toISOString().slice(0, 10);
+  /**
+   * Deadline check (every tick, and after each run): closed tenders and awards older than 60 days expire. `asOf` is the
+   * capture date of saved pages (tests and offline demos), so their deadlines are judged as of the day they were saved.
+   */
+  async expireDue(code?: string, asOf?: string) {
+    const ref = asOf ? new Date(`${asOf}T12:00:00Z`).getTime() : Date.now();
+    const old = new Date(ref - 60 * 86400_000).toISOString().slice(0, 10);
+    const day = asOf ?? today();
     return this.db.update(webItems).set({ status: 'expired', updatedAt: new Date() })
       .where(and(code ? eq(webItems.sourceCode, code) : undefined, inArray(webItems.status, ['pending', 'approved']),
-        or(lt(webItems.closesOn, today()), and(eq(webItems.kind, 'award'), lt(webItems.publishedOn, old)),
+        or(lt(webItems.closesOn, day), and(eq(webItems.kind, 'award'), lt(webItems.publishedOn, old)),
           // Pipeline projects have no closing date: they expire once the source has stopped listing them for 14 days.
           and(eq(webItems.kind, 'project'), lt(webItems.lastSeenAt, new Date(Date.now() - 14 * 86400_000)))))).returning({ id: webItems.id });
   }
