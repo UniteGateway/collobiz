@@ -109,7 +109,7 @@ export function AppShell({
             return (
               <div key={i} className="cz-nav-sec" data-open={sOpen}>
                 {s.title && (s.collapsible
-                  ? <button type="button" className="cz-nav-sec-h" aria-expanded={sOpen} onClick={() => toggle(sk, sOpen)}><span>{s.title}</span><Icon name="next" size={12} className="cz-nav-chev" /></button>
+                  ? <button type="button" className="cz-nav-sec-h" aria-label={s.title} aria-expanded={sOpen} onClick={() => toggle(sk, sOpen)}><span>{s.title}</span><Icon name="next" size={12} className="cz-nav-chev" /></button>
                   : <h4>{s.title}</h4>)}
                 {sOpen && s.items.map((it) => {
                   const ik = `i:${it.href}`;

@@ -3112,7 +3112,7 @@ suites.push({
     await page.getByLabel('What happens if everything lines up').fill('Install 2 MW across five factories if orders and modules line up.');
     await page.getByLabel('Our role').fill('EPC');
     await page.getByLabel('What we pledge').fill('Install and commission within 60 days');
-    await page.getByLabel('Business').selectOption({ label: 'Sunrise Traders · Ahmedabad' });
+    await page.getByLabel('Business', { exact: true }).selectOption({ label: 'Sunrise Traders · Ahmedabad' });
     await page.getByLabel('Role', { exact: true }).fill('Panel supplier');
     await page.getByLabel('What they pledge').fill('Supply 2 MW of modules at the agreed price');
     await page.getByLabel('Condition', { exact: true }).fill('Purchase orders from five factories');
@@ -4101,7 +4101,7 @@ suites.push({
     await page.getByRole('tab', { name: 'Roles & members' }).click();
     const cand = page.locator('[data-candidate]').filter({ hasText: /Conveyors/ }).first();
     await cand.waitFor();
-    expect(!/@|\+91/.test(await page.locator('main').innerText()), 'no email or phone on the match list');
+    expect(!/@|\+91/.test((await page.locator('[data-candidate]').allInnerTexts()).join(' ')), 'no email or phone on the match list'); // the site footer's Unite helpline is not a member's contact
     await shot('matches');
     await cand.getByRole('button', { name: 'Invite' }).click();
     await page.getByText(/Invitation sent for Manufacturer/).waitFor();

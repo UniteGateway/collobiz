@@ -2022,7 +2022,7 @@ a.cz-app-tile:hover { border-color: transparent; box-shadow: var(--cz-shadow-hov
 .cz-dash-apps { grid-column: span 8; } .cz-dash-side { grid-column: span 4; display: flex; flex-direction: column; gap: 20px; }
 .cz-dash-latest { grid-column: span 7; }
 .cz-dash-apps > *, .cz-dash-latest > * { height: 100%; margin: 0; }
-@media (max-width: 1100px) { .cz-dash-apps, .cz-dash-side, .cz-dash-latest { grid-column: span 12; } .cz-comm { grid-template-columns: 1fr; } .cz-comm-online { position: static; } }
+@media (max-width: 1100px) { .cz-dash-apps, .cz-dash-side, .cz-dash-latest { grid-column: span 12; } .cz-comm { grid-template-columns: minmax(0, 1fr); } .cz-comm-online { position: static; } }
 @media (max-width: 640px) { .cz-invest-grid { grid-template-columns: 1fr; } .cz-offer-facts { grid-template-columns: 1fr 1fr; } }
 @media (prefers-reduced-motion: reduce) { .cz-live-dot, .cz-offer-art rect.w { animation: none; } }
 .cz-dash-latest { grid-column: span 5; }
