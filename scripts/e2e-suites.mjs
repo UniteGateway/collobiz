@@ -4547,15 +4547,17 @@ suites.push({
     await page.getByTestId('unite-world-bar').waitFor();
     const cards = page.getByTestId('uw-card');
     await cards.first().waitFor();
-    expect(await cards.count() === 12, 'all twelve Unite World tools have a card');
-    await page.getByTestId('uw-open-businesses').locator('a').first().waitFor(); // real Unite businesses open to partners
-    for (const g of ['Unite Group businesses', 'Unite tools', 'Energy', 'New ventures', 'Unite network', 'Explore Unite Group']) await page.locator('main').getByRole('heading', { name: g, exact: true }).waitFor(); // the sidebar repeats the group names
+    expect(await cards.count() === 11, 'all eleven Unite World tools have a card (the businesses are the tiles above)');
+    await page.getByTestId('uw-open-link').waitFor(); // real counts: Unite businesses open to partners
+    expect(await page.locator('.cz-uw-hero').count() === 0, 'one banner only');
+    for (const t of ['All Unite businesses', 'Unite Apps', 'BIZO', 'Property sales']) await page.locator('main').getByRole('link', { name: t, exact: true }).first().waitFor(); // Unite businesses are part of Unite World
+    for (const g of ['Unite Group businesses', 'Sell & partner', 'Energy', 'New ventures', 'Unite network', 'Explore Unite Group']) await page.locator('main').getByRole('heading', { name: g, exact: true }).waitFor(); // the sidebar repeats the group names
     await page.locator('main').getByRole('link', { name: 'COLLABIZ → Money → Earnings' }).waitFor();
     expect(await page.locator('.cz-layout[data-world="unite"]').count() === 1, 'Unite World has its own look');
     if (label === 'desktop') {
       const side = page.locator('#cz-sidebar');
       if (await page.getByRole('button', { name: 'Expand menu' }).isVisible()) await page.getByRole('button', { name: 'Expand menu' }).click();
-      for (const n of ['Back to COLLABIZ', 'Unite World home', 'Unite Solar', 'Start a venture with AI', 'New product ideas', 'Energy savings calculator', 'My earnings']) await side.getByRole('link', { name: n, exact: true }).waitFor();
+      for (const n of ['Back to COLLABIZ', 'Unite World', 'Unite Solar', 'Start a venture with AI', 'New product ideas', 'Energy savings calculator', 'My earnings']) await side.getByRole('link', { name: n, exact: true }).waitFor();
       expect(await side.getByRole('link', { name: 'Opportunities', exact: true }).count() === 0, 'COLLABIZ tools are not in the Unite World menu');
       await shot('unite-world');
     } else await shot('unite-world-phone');
@@ -4595,7 +4597,7 @@ suites.push({
     const cards = page.getByTestId('feature-card');
     await cards.first().waitFor();
     expect(await cards.count() >= 38, 'every module has a card');
-    for (const g of ['Every day', 'Find work', 'My deals', 'Money', 'Network', 'Unite World · Unite businesses', 'Unite World · Energy', 'Account & help']) await page.getByRole('heading', { name: g, exact: true }).waitFor();
+    for (const g of ['Every day', 'Find work', 'My deals', 'Money', 'Network', 'Unite World', 'Unite World · Sell & partner', 'Unite World · Energy', 'Account & help']) await page.getByRole('heading', { name: g, exact: true }).waitFor();
     await page.locator('main').getByText('Earn by referring').first().waitFor();
     await page.locator('main').getByText('COMEARN').first().waitFor(); // brand kept as a subtitle
     await page.getByLabel('Search features').fill('commission');

@@ -77,4 +77,13 @@ business. The layout lives in `packages/types/src/unite-world.ts` (`UNITE_DIVISI
   Every list shows apps as **App live** or **Microsite only**. Switching is audited (`venture.updated`).
 - Phone app: the Unite World screen lists the main businesses and a Unite Apps row.
 
+**Unite businesses merged into Unite World (6 Dec 2026, later).** "Unite businesses" is no longer a separate module:
+the module is now **Unite World** itself (home `/unite-world`). Its sub-pages are Home, All Unite businesses (`/ventures`),
+Unite Apps, BIZO, Solar desk, Franchise and Property sales. They show as the page's tab bar and under the Unite World
+item in its sidebar. The tool group that was called "Unite businesses" is now **Sell & partner** (Sell Unite products,
+Industry Club, Powertek products, Start a business). The Unite World home has one banner, a line with the counts and
+the two main actions (All Unite businesses, Sell Unite products), then the business tiles, Unite Apps and the tools.
+The separate "Open to partners now" list is replaced by a link in that line. On the public site, the
+"Unite businesses" menu is now called "Unite World". The phone app uses the same names.
+
 Tests: the browser suites "Unite World", "Simple navigation" and "Clear app", `apps/web/test/access.test.ts` (every module placed once; every role keeps the same modules), `apps/api/test/stage15.e2e.ts` (role saved per user), plus updated home-page checks. The accessibility scan now includes `/start`, `/partner-with-unite`, `/club` and `/how-it-works`.

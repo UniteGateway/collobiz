@@ -21,8 +21,8 @@ export default function UniteWorld() {
         ))}
         <Row icon="apps-outline" iconTint={theme.colors.navy700} title="Unite Apps" subtitle="Innovation apps from Unite Group; unfinished apps show as a microsite" onPress={go('/ventures')} testID="uw-apps-row" />
       </Section>
-      <Section title="Unite tools">
-        <Row icon="business" iconTint={theme.colors.green700} title="Unite businesses" subtitle="Every Unite Group business you can help grow" onPress={go('/ventures')} testID="ventures-row" />
+      <Section title="Sell & partner">
+        <Row icon="business" iconTint={theme.colors.green700} title="All Unite businesses" subtitle="Every Unite Group business you can help grow" onPress={go('/ventures')} testID="ventures-row" />
         <Row icon="flash-outline" iconTint={theme.colors.navy700} title="Powertek products" subtitle="Sell any Unite Powertek product and earn commission" onPress={go('/powertek')} testID="powertek-row" />
         <Row icon="library-outline" iconTint={theme.colors.navy700} title="Catalogues & documents" subtitle="Brochures, catalogues, DPRs and datasheets" onPress={go('/library')} testID="library-row" />
       </Section>

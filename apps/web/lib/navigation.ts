@@ -23,8 +23,8 @@ export const MODULES: Module[] = [
   { key: 'unite-solar', label: 'Unite Solar', icon: 'value', home: '/unite-solar', match: ['/unite-solar'],
     tabs: [['/unite-solar', 'Overview'], ['/unite-solar/power', 'Get solar / power'], ['/unite-solar/join', 'Join as partner'], ['/solar/proposal', 'Build quote'], ['/unite-solar/proposals', 'Proposals'], ['/unite-solar/projects', 'Projects'], ['/unite-solar/catalogue', 'Products'], ['/unite-solar/franchise', 'Franchise'], ['/powertrade', 'POWERTRADE'], ['/unite-solar/invest', 'Investment & JV'], ['/unite-solar/ht', 'HT leads'], ['/unite-solar/workspace', 'My dashboard']] },
   { key: 'powertek', label: 'Powertek products', icon: 'package', home: '/powertek', match: ['/powertek'], tabs: [['/powertek', 'All products'], ['/powertek/enquiries', 'My enquiries']] },
-  { key: 'ventures', label: 'Unite businesses', icon: 'building', home: '/ventures', match: ['/ventures', '/bizo', '/solar', '/franchise', '/property', '/store/redeem'],
-    tabs: [['/ventures', 'Businesses'], ['/bizo', 'BIZO'], ['/solar', 'Solar desk'], ['/franchise', 'Franchise'], ['/property', 'Property sales']] },
+  { key: 'ventures', label: 'Unite World', icon: 'globe', home: '/unite-world', match: ['/unite-world', '/ventures', '/bizo', '/solar', '/franchise', '/property', '/store/redeem'],
+    tabs: [['/unite-world', 'Home'], ['/ventures', 'All Unite businesses'], ['/unite-world/apps', 'Unite Apps'], ['/bizo', 'BIZO'], ['/solar', 'Solar desk'], ['/franchise', 'Franchise'], ['/property', 'Property sales']] },
   { key: 'books', label: 'Invoices & P&L', icon: 'value', home: '/finance/pnl', match: ['/finance/pnl', '/finance/credit-notes'], tabs: [['/finance/pnl', 'Profit report'], ['/finance/credit-notes', 'Invoices & credit notes']] },
   { key: 'proof', label: 'Proof of work', brand: 'Proof', icon: 'award', home: '/proof', match: ['/proof', '/business-qr'], tabs: [['/proof', 'Performance passport'], ['/business-qr', 'Business QR']] },
   { key: 'eb5', label: 'GO EB5', icon: 'map', home: '/eb5', match: ['/eb5'], ownTabs: true },
@@ -78,7 +78,7 @@ const DESC: Record<string, string> = {
   collaboration: 'Find partners, build teams and consortiums for bigger work',
   'unite-solar': 'Get solar, quote it, install it or partner with Unite Solar',
   powertek: 'Engineering and energy products from Unite Powertek',
-  ventures: 'All Unite Group businesses and how to work with each',
+  ventures: 'Unite Group: its main businesses, apps and how to work with each',
   books: 'Invoices, credit notes and your profit report',
   proof: 'Your verified track record and business QR',
   eb5: 'GO EB5 immigration investment desk',
@@ -155,11 +155,13 @@ export const NAV_GROUPS: [string, string[], boolean][] = [
 ];
 /** Unite World groups: [title, module keys]. */
 export const UNITE_GROUPS: [string, string[]][] = [
-  ['Unite businesses', ['ventures', 'dealer', 'board', 'powertek', 'launch']],
+  ['Sell & partner', ['dealer', 'board', 'powertek', 'launch']],
   ['Energy', ['unite-solar', 'energy', 'powertrade', 'powerroi']],
   ['New ventures', ['venture-ai', 'product-factory']],
   ['Unite network', ['unite-club']],
 ];
+/** The Unite World module itself (its home, all Unite businesses and Unite Apps); its tools are in UNITE_GROUPS. */
+export const UNITE_WORLD_MODULE = 'ventures';
 export const UNITE_WORLD_KEYS = UNITE_GROUPS.flatMap(([, keys]) => keys);
 export const UNITE_WORLD_HOME = '/unite-world';
 /** Always in the top block or the Account section, never in a group. */
@@ -170,7 +172,7 @@ export const ACCOUNT_KEYS = ['documents', 'account', 'help'];
 export function inUniteWorld(path: string) {
   if (path === UNITE_WORLD_HOME || path.startsWith(UNITE_WORLD_HOME + '/')) return true;
   const m = moduleFor(path);
-  return !!m && UNITE_WORLD_KEYS.includes(m.key);
+  return !!m && (m.key === UNITE_WORLD_MODULE || UNITE_WORLD_KEYS.includes(m.key));
 }
 
 function navItem(k: string) {
@@ -181,7 +183,7 @@ function navItem(k: string) {
 /** The Unite World menu: a way back, the Unite groups, and the member's own tasks, messages and earnings. */
 export function uniteWorldNav(): NavSection[] {
   return [
-    { items: [{ href: '/dashboard', label: 'Back to COLLABIZ', icon: 'prev' }, { href: UNITE_WORLD_HOME, label: 'Unite World home', icon: 'globe' }, { href: '/unite-world/apps', label: 'Unite Apps', icon: 'grid' }] },
+    { items: [{ href: '/dashboard', label: 'Back to COLLABIZ', icon: 'prev' }, navItem(UNITE_WORLD_MODULE)] },
     ...UNITE_GROUPS.map(([title, keys]) => ({ title, items: keys.map(navItem) })),
     { title: 'Yours', items: [navItem('action-os'), navItem('messages'), { href: '/earnings', label: 'My earnings', icon: 'earnings' as IconName }] },
   ];
@@ -199,7 +201,7 @@ export function partnerNav(me: Me | null, counts: { alerts?: number } = {}, eb5?
   // Everyday things first, then the door to Unite World; the long tail of tools sits in folded groups so the menu stays short.
   sections.push({ items: [...EVERYDAY.map(item), { href: UNITE_WORLD_HOME, label: 'Unite World', icon: 'globe' as IconName }, { href: '/features', label: 'All features', icon: 'grid' as IconName }] });
   // A member who told us what they do sees their modules first; every other module stays in its folded group.
-  const mine = (personaFor(persona)?.modules ?? []).filter((k) => byKey[k]) as string[];
+  const mine = (personaFor(persona)?.modules ?? []).filter((k) => byKey[k] && k !== UNITE_WORLD_MODULE) as string[]; // Unite World is already in the top block
   if (mine.length) sections.push({ title: `For you · ${personaFor(persona)!.label}`, items: mine.map(item) });
   const eb = eb5Section(eb5); if (eb) sections.push(eb);
   for (const [title, keys, collapsed] of NAV_GROUPS) {

@@ -4481,3 +4481,6 @@ a.cz-app-btn:hover { background: #111; transform: translateY(-2px); }
   .cz-uw-tile img { height: 88px; }
 }
 .cz-gp-microsite { display: flex; align-items: center; gap: 6px; margin-top: 12px; }
+/* Unite World home: one line of counts and the two main actions, under the page header. */
+.cz-uw-summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 18px; margin: 0 0 8px; padding: 12px 16px; border-radius: 14px; background: var(--cz-white); border: 1px solid var(--cz-hairline, rgba(1, 30, 72, .08)); }
+.cz-uw-summary p { margin: 0; }

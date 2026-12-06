@@ -22,7 +22,7 @@ const biz = (slug: string, label: string, desc: string): MegaLink => ({ href: `/
 /** Public site (before sign-in). */
 export const PUBLIC_MENUS: MegaMenuDef[] = [
   {
-    key: 'businesses', label: 'Unite businesses',
+    key: 'businesses', label: 'Unite World',
     feature: { href: '/businesses', title: 'Every Unite business in one place', text: 'Energy, property, commerce, learning and media — buy, sell or partner with any of them.', image: 'energy-wind-solar', cta: 'Browse all businesses' },
     columns: [
       { title: 'Energy & solar', links: [biz('sunx', 'SunX', 'Rooftop solar for homes'), biz('sungate', 'SUNGATE', 'Solar for businesses'), biz('roofz', 'ROOFZ', 'Roofs and rooftop solar'), biz('unite-powertek', 'Unite Powertek', 'Power and solar products'), biz('ev-saathi', 'EV Saathi', 'Electric mobility'), biz('solar-village-mission', 'Solar Village Mission', 'Solar for villages')] },
@@ -146,7 +146,11 @@ export function appMenus(): MegaMenuDef[] {
     key: 'unite-world', label: 'Unite World',
     feature: { href: UNITE_WORLD_HOME, title: 'Unite World', text: 'Work with Unite Group: its businesses, products, energy, new ventures and club. Your earnings stay in COLLABIZ.', image: 'energy-panel-roof', cta: 'Enter Unite World' },
     columns: [
-      ...UNITE_GROUPS.slice(0, 2).map(([title, keys]) => ({ title, links: keys.map(link).filter((l): l is MegaLink => !!l) })),
+      { title: 'Unite businesses', links: [
+        { href: '/ventures', label: 'All Unite businesses', desc: 'Every Unite Group business and how to work with it', thumb: 'global-skyline' },
+        { href: '/unite-world/apps', label: 'Unite Apps', desc: 'Innovation apps, live or coming soon', thumb: 'tech-data' },
+        ...UNITE_GROUPS[0][1].map(link).filter((l): l is MegaLink => !!l)] },
+      ...UNITE_GROUPS.slice(1, 2).map(([title, keys]) => ({ title, links: keys.map(link).filter((l): l is MegaLink => !!l) })),
       { title: 'New ventures & network', links: [...UNITE_GROUPS.slice(2).flatMap(([, keys]) => keys).map(link).filter((l): l is MegaLink => !!l),
         { href: '/businesses', label: 'Unite Group public pages', desc: 'Businesses, catalogue, store and companies', thumb: 'global-skyline' }] },
     ],

@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { ButtonLink, Icon, Skeleton } from '@collabiz/ui';
+import { ButtonLink, Icon } from '@collabiz/ui';
 import { Screen } from '@/components/Screen';
 import { VentureMark } from '@/components/Ventures';
 import { UNITE_APPS, UNITE_DIVISIONS, countLine, divisionSlugs, otherRows, visibleOf, type UniteRow } from '@/components/UniteWorld';
@@ -35,17 +35,15 @@ export default function UniteWorld() {
   const appsLive = apps.shown.filter((r) => r.featuresEnabled).length;
   return (
     <Screen page={{ key: 'unite-world', title: 'Unite World', access: 'partner' }} eyebrow="Unite Group"
-      description="Work with Unite Group: sell its products, partner with its businesses, go solar, trade green power and start new ventures with Unite. Everything you earn here shows in COLLABIZ under Money.">
-      <section className="cz-uw-hero" aria-labelledby="uw-h">
-        <div>
-          <h2 id="uw-h">One place for everything Unite</h2>
-          <p>{v.data ? `${rows.length} Unite Group businesses · ${open.length} open to partners now${mine.length ? ` · you work with ${mine.length}` : ''}` : 'Unite Group businesses, products, energy and ventures'}</p>
-          <div className="cz-row" style={{ gap: 10, flexWrap: 'wrap' }}>
-            <ButtonLink href="/ventures">Browse Unite businesses</ButtonLink>
-            <Link href="/dealer" className="cz-btn cz-uw-ghost">Sell Unite products</Link>
-          </div>
+      description="Every Unite Group business in one place: its main businesses, its apps and the tools to sell, partner, go solar and start new ventures. Everything you earn here shows in COLLABIZ under Money.">
+      <div className="cz-uw-summary" data-testid="uw-summary">
+        <p>{v.error ? 'Unite businesses could not be loaded.' : !v.data ? 'Loading Unite Group businesses…' : <>
+          <strong>{rows.length} Unite Group businesses</strong> · <Link href="/ventures" data-testid="uw-open-link">{open.length} open to partners now</Link>{mine.length ? ` · you work with ${mine.length}` : ''}</>}</p>
+        <div className="cz-row" style={{ gap: 10, flexWrap: 'wrap' }}>
+          <ButtonLink href="/ventures" size="sm">All Unite businesses</ButtonLink>
+          <ButtonLink href="/dealer" size="sm" variant="secondary">Sell Unite products</ButtonLink>
         </div>
-      </section>
+      </div>
 
       <section className="cz-features-group" aria-labelledby="uw-main">
         <h2 id="uw-main" className="v5-section-title">Unite Group businesses</h2>
@@ -77,24 +75,9 @@ export default function UniteWorld() {
         </Link>
       </section>
 
-      <section className="cz-features-group" aria-labelledby="uw-open">
-        <h2 id="uw-open" className="v5-section-title">Open to partners now</h2>
-        {v.error ? <p className="cz-muted">Unite businesses could not be loaded. <Link href="/ventures">Open the full list</Link>.</p>
-          : !v.data ? <Skeleton height={90} />
-          : !open.length ? <p className="cz-muted">No Unite business is open to partners yet. <Link href="/ventures">See all businesses</Link>.</p>
-          : (
-            <ul className="cz-uw-biz" data-testid="uw-open-businesses">
-              {open.slice(0, 8).map((b) => (
-                <li key={b.id}><Link href={`/ventures/${b.slug}`}><VentureMark name={b.name} sector={b.sector} slug={b.slug} /><span><strong>{b.name}</strong><small>{b.tagline}</small></span></Link></li>
-              ))}
-              {open.length > 8 && <li><Link href="/ventures" className="cz-uw-more">All {open.length} open businesses <Icon name="arrow" size={14} /></Link></li>}
-            </ul>
-          )}
-      </section>
-
       {UNITE_GROUPS.map(([title, keys]) => (
         <section key={title} className="cz-features-group" aria-label={title}>
-          <h2 className="v5-section-title">{title === 'Unite businesses' ? 'Unite tools' : title}</h2>
+          <h2 className="v5-section-title">{title}</h2>
           <div className="cz-features-grid">
             {keys.map((k) => byKey[k] as Module).filter(Boolean).map((m) => (
               <article key={m.key} className="cz-feature-card" data-testid="uw-card">

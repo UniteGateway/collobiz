@@ -18,7 +18,7 @@ export default function Ventures() {
   const rows = q.data ?? [];
   const list = rows.filter((v) => (tab === 'open' ? v.open : tab === 'mine' ? !!v.myInterest && v.myInterest !== 'withdrawn' : !v.open));
   return (
-    <ScreenView title="Unite businesses" subtitle="Energy, property, commerce, jobs, education, mobility and more." refreshControl={<RefreshControl refreshing={q.loading} onRefresh={q.reload} />}>
+    <ScreenView title="All Unite businesses" subtitle="Energy, property, commerce, jobs, education, mobility and more." refreshControl={<RefreshControl refreshing={q.loading} onRefresh={q.reload} />}>
       <View style={{ marginBottom: theme.space.md }}>
         <Segmented label="Businesses" value={tab} onChange={setTab} options={[{ value: 'open', label: `Open ${rows.filter((r) => r.open).length}` }, { value: 'mine', label: 'Mine' }, { value: 'soon', label: 'Coming soon' }]} />
       </View>

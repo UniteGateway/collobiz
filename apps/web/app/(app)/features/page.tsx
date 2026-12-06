@@ -6,7 +6,7 @@ import { personaFor } from '@collabiz/types';
 import { Screen } from '@/components/Screen';
 import { PersonaPicker, usePersona } from '@/components/Persona';
 import { useQuery } from '@/lib/hooks';
-import { ACCOUNT_KEYS, EVERYDAY, MODULES, NAV_GROUPS, UNITE_GROUPS, UNITE_WORLD_HOME, type Eb5Me, type Module } from '@/lib/navigation';
+import { ACCOUNT_KEYS, EVERYDAY, MODULES, NAV_GROUPS, UNITE_GROUPS, UNITE_WORLD_HOME, UNITE_WORLD_MODULE, type Eb5Me, type Module } from '@/lib/navigation';
 
 /** Every COLLABIZ module in one place, grouped by task, in plain words — nothing in the app is more than one click from here. */
 export default function AllFeatures() {
@@ -19,6 +19,7 @@ export default function AllFeatures() {
     ['Every day', EVERYDAY],
     ...(mine?.modules.length ? [[`For you · ${mine.label}`, [...mine.modules]] as [string, string[]]] : []),
     ...NAV_GROUPS.map(([t, keys]) => [t, keys] as [string, string[]]),
+    ['Unite World', [UNITE_WORLD_MODULE]],
     ...UNITE_GROUPS.map(([t, keys]) => [`Unite World · ${t}`, keys] as [string, string[]]),
     ...(eb5.data?.visible ? [['GO EB5', ['eb5']] as [string, string[]]] : []),
     ['Account & help', ACCOUNT_KEYS],

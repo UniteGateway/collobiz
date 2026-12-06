@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { accessDenial } from '../components/Screen';
 import { PERSONAS } from '@collabiz/types';
-import { ACCOUNT_KEYS, EVERYDAY, MODULES, NAV_GROUPS, UNITE_GROUPS, UNITE_WORLD_KEYS, inUniteWorld, moduleFor, partnerNav, uniteWorldNav } from '../lib/navigation';
+import { ACCOUNT_KEYS, EVERYDAY, MODULES, NAV_GROUPS, UNITE_GROUPS, UNITE_WORLD_KEYS, UNITE_WORLD_MODULE, inUniteWorld, moduleFor, partnerNav, uniteWorldNav } from '../lib/navigation';
 import type { Me } from '../lib/session';
 
 const base: Me = {
@@ -53,12 +53,12 @@ describe('client access gate (UX mirror of API rules)', () => {
   });
 
   it('clear app: every module is in exactly one place, in plain words, and nothing is lost', () => {
-    const placed = [...EVERYDAY, ...NAV_GROUPS.flatMap(([, keys]) => keys), ...UNITE_WORLD_KEYS, ...ACCOUNT_KEYS, 'eb5'];
+    const placed = [...EVERYDAY, ...NAV_GROUPS.flatMap(([, keys]) => keys), UNITE_WORLD_MODULE, ...UNITE_WORLD_KEYS, ...ACCOUNT_KEYS, 'eb5'];
     expect(new Set(placed).size).toBe(placed.length); // no module in two groups
     expect([...placed].sort()).toEqual(MODULES.map((m) => m.key).sort()); // and none left out
     for (const m of MODULES) { expect(m.desc, m.key).toBeTruthy(); expect(m.label).not.toMatch(/^[A-Z]{4,}$/); } // plain names; brand names are subtitles
     expect(NAV_GROUPS.map(([t]) => t)).toEqual(['Find work', 'My deals', 'Money', 'Network']);
-    expect(UNITE_GROUPS.map(([t]) => t)).toEqual(['Unite businesses', 'Energy', 'New ventures', 'Unite network']);
+    expect(UNITE_GROUPS.map(([t]) => t)).toEqual(['Sell & partner', 'Energy', 'New ventures', 'Unite network']);
   });
   it('clear app: a role puts its modules first without hiding or repeating any', () => {
     const verified = { ...base, activeOrg: { ...base.activeOrg!, verificationStatus: 'verified' } };
@@ -73,7 +73,7 @@ describe('client access gate (UX mirror of API rules)', () => {
       for (const h of plain) expect(hrefs, `${p.key} keeps ${h}`).toContain(h);
       const uniteHomes = new Set(UNITE_WORLD_KEYS.map((k) => MODULES.find((m) => m.key === k)!.home));
       for (const h of hrefs.filter((x) => !plain.includes(x))) expect(uniteHomes.has(h), `${p.key} extra ${h}`).toBe(true);
-      if (p.modules.length) { const first = sections.find((s) => s.title?.startsWith('For you')); expect(first?.items.length).toBe(p.modules.length); }
+      if (p.modules.length) { const first = sections.find((s) => s.title?.startsWith('For you')); expect(first?.items.length).toBe(p.modules.filter((k) => k !== UNITE_WORLD_MODULE).length); } // Unite World is already the top-block link
     }
     expect(partnerNav(verified).flatMap((s) => s.items).some((i) => i.href === '/features')).toBe(true);
   });

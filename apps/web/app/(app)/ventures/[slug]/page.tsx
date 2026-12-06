@@ -29,7 +29,7 @@ export default function VenturePage() {
   const mine = v.myInterest && v.myInterest.status !== 'withdrawn' ? v.myInterest : null;
   const brand = appBrand(v.slug);
   return (
-    <Screen page={{ ...PAGE, title: v.name }} eyebrow="Unite businesses" description={v.tagline}
+    <Screen page={{ ...PAGE, title: v.name }} eyebrow="Unite World" description={v.tagline}
       actions={<StatusBadge status={v.open ? 'open' : 'pending'} label={v.availability} />}>
       <p style={{ marginTop: -6 }}><Link href="/ventures" className="cz-back"><Icon name="prev" size={14} />All Unite businesses</Link></p>
       <section className="cz-app-hero" style={{ ['--a1' as string]: brand?.accent[0] ?? '#0B3D91', ['--a2' as string]: brand?.accent[1] ?? '#1F9D55' }} aria-labelledby="app-h">
