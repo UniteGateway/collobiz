@@ -2771,6 +2771,26 @@ a.cz-card:hover, .cz-card[href]:hover, .cz-venture:hover, .cz-kpi:hover { box-sh
 .cz-hx-way a, .cz-hx-feature-card a, .cz-hx-more { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; font-weight: 600; color: #0A58CA; text-decoration: none; }
 .cz-hx-way a:hover, .cz-hx-feature-card a:hover, .cz-hx-more:hover { text-decoration: underline; }
 
+/* Business deals */
+.cz-hx-deals-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px; margin-bottom: 20px; }
+.cz-hx-deals-head .cz-hx-head { margin-bottom: 0; }
+.cz-hx-deal-types { list-style: none; padding: 0; margin: 0 0 20px; display: flex; flex-wrap: wrap; gap: 8px; }
+.cz-hx-deals { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 16px; }
+.cz-hx-deal { background: var(--hx-soft); border-radius: 22px; padding: 22px 24px; display: flex; flex-direction: column; gap: 8px; }
+.cz-hx-deal-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.cz-hx-deal-tags span { font-size: 12px; font-weight: 700; color: #1B5E20; background: #E3F1E4; padding: 4px 10px; border-radius: 999px; }
+.cz-hx-deal-tags em { font-style: normal; font-size: 12px; font-weight: 600; color: var(--hx-sub); border: 1px solid var(--hx-line); padding: 3px 9px; border-radius: 999px; background: #fff; }
+.cz-hx-deal h3 { margin: 4px 0 0; font-size: 19px; letter-spacing: -0.015em; }
+.cz-hx-deal small { color: var(--hx-sub); font-size: 14px; }
+.cz-hx-deal p { margin: 0; color: var(--hx-sub); line-height: 1.5; flex: 1; }
+.cz-hx-btn-green { background: #2E7D32; color: #fff; align-self: flex-start; min-height: 44px; padding: 0 20px; margin-top: 6px; }
+.cz-hx-btn-green:hover { background: #1B5E20; color: #fff; }
+.cz-hx-deal-flow { list-style: none; padding: 20px 22px; margin: 20px 0 0; border: 1px solid var(--hx-line); border-radius: 22px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 14px; }
+.cz-hx-deal-flow li { display: flex; gap: 10px; align-items: flex-start; }
+.cz-hx-deal-flow li > span { flex: none; width: 28px; height: 28px; border-radius: 50%; background: #011E48; color: #fff; font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+.cz-hx-deal-flow strong { display: block; font-size: 15px; }
+.cz-hx-deal-flow small { color: var(--hx-sub); font-size: 14px; line-height: 1.45; }
+
 /* Bento */
 .cz-hx-bento { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
 .cz-hx-bento li.is-wide { grid-column: span 2; grid-row: span 2; }

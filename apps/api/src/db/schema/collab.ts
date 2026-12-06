@@ -77,6 +77,11 @@ export const businessOffers = pgTable('business_offers', {
   moderatedBy: uuid('moderated_by').references(() => users.id),
   moderatedAt: timestamp('moderated_at', { withTimezone: true }),
   renewals: integer('renewals').notNull().default(0),
+  /** Who put it on the list: member (posted by a member), unite (entered by the Unite team) or agent (drafted by the deal agent from a public page). */
+  source: text('source').notNull().default('member'),
+  /** For agent deals: the public page it was found on, always shown to viewers. */
+  sourceUrl: text('source_url'),
+  sourceName: text('source_name'),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 }, (t) => [index('business_offers_status_idx').on(t.status, t.expiresOn), index('business_offers_category_idx').on(t.category)]);
@@ -200,3 +205,35 @@ export const clubAgreements = pgTable('club_agreements', {
   createdBy: uuid('created_by').notNull().references(() => users.id),
   createdAt: createdAt(),
 }, (t) => [index('club_agreements_from_idx').on(t.fromOrgId), index('club_agreements_to_idx').on(t.toOrgId)]);
+
+/** "Connect" on a business deal: an expression of interest. The deal owner accepts (contact details are then shared both ways) or declines. */
+export const offerInterests = pgTable('offer_interests', {
+  id: id(),
+  reference: text('reference').notNull().unique(),
+  opportunityId: uuid('opportunity_id').notNull().references(() => opportunities.id),
+  orgId: uuid('org_id').notNull().references(() => organizations.id),
+  userId: uuid('user_id').notNull().references(() => users.id),
+  bring: text('bring').notNull(),
+  message: text('message'),
+  status: text('status').notNull().default('sent'), // sent | accepted | declined | withdrawn
+  decidedBy: uuid('decided_by').references(() => users.id),
+  decidedAt: timestamp('decided_at', { withTimezone: true }),
+  createdAt: createdAt(),
+}, (t) => [uniqueIndex('offer_interests_one_per_org').on(t.opportunityId, t.orgId), index('offer_interests_opp_idx').on(t.opportunityId)]);
+
+/** Public pages the deal agent may read. A Unite administrator adds and enables each one; the agent only drafts deals for review. */
+export const dealSources = pgTable('deal_sources', {
+  id: id(),
+  name: text('name').notNull(),
+  url: text('url').notNull().unique(),
+  kind: text('kind').notNull(), // government_notice | company_page
+  /** The Unite Group company that owns the drafted deals and receives expressions of interest for them. */
+  ownerOrgId: uuid('owner_org_id').notNull().references(() => organizations.id),
+  enabled: boolean('enabled').notNull().default(false),
+  approvedBy: uuid('approved_by').references(() => users.id),
+  approvalNote: text('approval_note'),
+  lastRunAt: timestamp('last_run_at', { withTimezone: true }),
+  lastResult: text('last_result'),
+  createdBy: uuid('created_by').notNull().references(() => users.id),
+  createdAt: createdAt(),
+});

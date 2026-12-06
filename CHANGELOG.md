@@ -4,6 +4,14 @@ All notable changes to COLLABIZ. Format: [Keep a Changelog](https://keepachangel
 
 ## [Unreleased]
 
+### Business deals and Collab with us
+- Home page: Business deals section with the live count, counts by deal type, the newest deals and a Connect button; "Collab with us" and "See business deals" buttons in the hero, and "Collab with us" in the closing section
+- Connect: an expression of interest (reference EOI-…) the deal owner accepts or declines; contact details are shared only after acceptance
+- Manual entry by the Unite team (Admin → Business deals → Add a deal): live at once, marked "Added by the Unite team"
+- Deal agent (Admin → Deal agent): reads approved public pages (notice boards, "dealers / partners wanted" pages), honours robots.txt, drafts deals with their source link into the checks queue; a person must confirm the source before approving
+- Every deal shows where it came from (member, Unite team, AI agent)
+- Migration 0086; docs: `docs/business-deals.md`; tests: API `business-deals.e2e.ts`, browser suite "Business deals"
+
 ### Own server
 - `infra/pilot/check-server.sh`: read-only check of system, CPU, memory, disk, chip, ports 80/443, internet, public IP, router/NAT and DNS
 - `setup.sh --tunnel`: Cloudflare Tunnel for a server at an office or home (no public IP or port forwarding; Caddy bound to the server itself; admin IP limits use the visitor's real address)

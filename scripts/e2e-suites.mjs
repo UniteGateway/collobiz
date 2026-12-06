@@ -3788,6 +3788,48 @@ suites.push({
 });
 
 suites.push({
+  name: 'Business deals · the Unite team adds a deal; it shows on the home page with the live count; a business presses Connect and sends interest; Collab with us on home',
+  only: 'desktop',
+  run: async ({ page, WEB, ADMIN, expect, shot }) => {
+    // Manual entry by the Unite team: live at once
+    await adminLogin(page, ADMIN, 'superadmin@collabiz.local');
+    await page.goto(ADMIN + '/business-offers');
+    await page.getByRole('button', { name: 'Add a deal' }).click();
+    const f = page.locator('[data-form="unite-deal"]');
+    await f.getByLabel('Deal owner (Unite Group company)').selectOption({ label: 'Unite Solar' });
+    await f.getByLabel('Title').fill('Solar store franchise for Warangal district');
+    await f.getByLabel('What the deal is').fill('Run a Unite Solar store in Warangal: stock, installation teams and customer leads from Unite Solar.');
+    await f.getByLabel('Type').selectOption('franchise');
+    await f.getByLabel('State or region (optional)').fill('Telangana');
+    await shot('deals-admin-add');
+    await f.getByRole('button', { name: 'Publish deal' }).click();
+    await page.getByText(/Added OPP-|It is live/).first().waitFor();
+    await page.goto(ADMIN + '/deal-agent');
+    await page.locator('[data-form="deal-source"]').getByLabel('Page address (RSS feed or web page)').waitFor();
+    await shot('deals-admin-agent');
+    // The home page: live count, the deal, Connect, and Collab with us
+    await page.context().clearCookies();
+    await page.goto(WEB + '/');
+    const sec = page.locator('[data-home-deals]');
+    await sec.getByRole('heading', { level: 2, name: /\d+ business deals? open now\./ }).waitFor();
+    const card = sec.locator('[data-deal]', { hasText: 'Solar store franchise for Warangal district' });
+    await card.getByText('Added by the Unite team').waitFor();
+    expect((await page.locator('[data-collab-cta]').getAttribute('href')).includes('next=%2Fcollab'), 'Collab with us leads to Collab after sign-in');
+    await shot('deals-home');
+    const href = await card.getByRole('link', { name: 'Connect' }).getAttribute('href');
+    expect(href.startsWith('/login?next=%2Fbusiness-offers%2F'), 'Connect asks a visitor to sign in first');
+    const dealPath = decodeURIComponent(href.split('next=')[1]);
+    await webLogin(page, WEB, 'deepak@deccan.example');
+    await page.goto(WEB + dealPath);
+    const c = page.locator('[data-connect]');
+    await c.getByLabel('What you bring').fill('We run three electrical shops in Warangal and Karimnagar.');
+    await c.getByRole('button', { name: 'Send interest' }).click();
+    await page.getByText(/Interest sent · EOI-\d{4}-\d{6}/).waitFor();
+    await shot('deals-connect-sent');
+  },
+});
+
+suites.push({
   name: 'Simple navigation · four ways in from home and /start; short header; member menu folds the long tail',
   run: async ({ page, WEB, expect, shot, label }) => {
     await page.context().clearCookies();
