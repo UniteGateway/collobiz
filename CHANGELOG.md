@@ -4,6 +4,14 @@ All notable changes to COLLABIZ. Format: [Keep a Changelog](https://keepachangel
 
 ## [Unreleased]
 
+### Own server
+- `infra/pilot/check-server.sh`: read-only check of system, CPU, memory, disk, chip, ports 80/443, internet, public IP, router/NAT and DNS
+- `setup.sh --tunnel`: Cloudflare Tunnel for a server at an office or home (no public IP or port forwarding; Caddy bound to the server itself; admin IP limits use the visitor's real address)
+- `setup.sh --firewall`: ufw allowing only SSH, 80 and 443 (UDP 10000 with U meet)
+- Daily verified backups (`infra/pilot/backup.sh --verify`, 03:00, 14 days kept); `--no-backups` to skip
+- Fix: demo administrators could not sign in on a new server (demo data encrypted with the development key); setup re-encrypts it with the server's key
+- Docs: clone `main`; Cloudflare Tunnel steps; backups; what was tested
+
 ### Unite World
 - Main business tiles on the Unite World home: Unite Solar, Unite Powertek, Unite Academy, Unite Exim, Unite Fintech, Unite EV, Unite Biofix, Elwin, UNITIF, Unite Manufacturing (Other only when needed), each with its own page `/unite-world/b/<key>`
 - Unite Apps (`/unite-world/apps`): all innovation apps apart from the main businesses, labelled with their main business and "App live" or "Microsite only"

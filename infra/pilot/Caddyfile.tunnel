@@ -1,0 +1,36 @@
+# Front door when COLLABIZ is reached through a Cloudflare Tunnel (setup.sh --tunnel).
+# Cloudflare holds the HTTPS certificate; cloudflared hands requests to Caddy over plain HTTP inside Docker,
+# so Caddy issues no certificates and its ports are bound to 127.0.0.1 only.
+{
+	auto_https off
+	servers {
+		# Only cloudflared (a private Docker address) can reach Caddy, so trust the visitor address Cloudflare sends.
+		trusted_proxies static private_ranges
+		client_ip_headers Cf-Connecting-IP X-Forwarded-For
+	}
+}
+
+(security_headers) {
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+}
+
+http://{$WEB_DOMAIN} {
+	import security_headers
+	encode gzip
+	reverse_proxy web:3000
+}
+
+# Administration: restrict to office / VPN addresses with ADMIN_ALLOW_IPS (space-separated CIDRs), checked against the
+# visitor's real address. Cloudflare Access can add a sign-in in front as well (see docs/deploy-single-server.md).
+http://{$ADMIN_DOMAIN} {
+	import security_headers
+	encode gzip
+	@blocked not client_ip {$ADMIN_ALLOW_IPS}
+	respond @blocked "Not available from this network" 403
+	reverse_proxy admin:3001
+}
