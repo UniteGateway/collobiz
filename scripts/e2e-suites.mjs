@@ -498,7 +498,7 @@ suites.push(
       await page.getByText('Incorrect email or password').waitFor();
       await webLogin(page, WEB, 'ravi@sunrise.example');
       await page.goto(WEB + '/company/team');
-      await page.getByText('ravi@sunrise.example').waitFor();
+      await page.locator('main').getByText('ravi@sunrise.example').waitFor(); // the account menu also holds the address
       const invitee = `sales.${label}@sunrise.example`;
       await page.getByLabel('Full name').fill('Sales Lead');
       await page.getByLabel('Work email').fill(invitee);
