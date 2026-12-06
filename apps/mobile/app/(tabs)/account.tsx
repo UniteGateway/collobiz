@@ -38,30 +38,43 @@ export default function Account() {
           <Row icon="globe" title="Become a country partner" onPress={go('/global/country-partner')} />
         </Section>
       )}
+      {/* Same groups and plain names as the web menu: Find work, My deals, Money, Unite, Network. */}
+      {org && (
+        <Section title="Find work">
+          <Row icon="briefcase" iconTint={theme.colors.green700} title="Offers for you" subtitle="Work and products Unite Group sent to you" onPress={go('/offers')} testID="offers-row" />
+          <Row icon="shield-checkmark" title="Lead protection" subtitle="Register leads so your introductions are protected" onPress={go('/lead-protection')} />
+          <Row icon="bar-chart" title="Sales pipeline" onPress={go('/pipeline')} />
+          <Row icon="cash-outline" iconTint={theme.colors.green700} title="Earn by referring" subtitle="COMEARN · refer customers and earn commission" onPress={go('/comearn')} testID="comearn-row" />
+        </Section>
+      )}
+      {org && (
+        <Section title="My deals">
+          <Row icon="folder-open" title="Projects & site progress" onPress={go('/projects')} />
+          <Row icon="people" title="Spare capacity" subtitle="Offices and people free for new work" onPress={go('/capacity')} />
+          <Row icon="cube" title="Product enquiries & prices" onPress={go('/trading/enquiry')} />
+          <Row icon="time" title="Activity" onPress={go('/activity')} />
+        </Section>
+      )}
       {org && (
         <Section title="Money">
           <Row icon="wallet" iconTint={theme.colors.green700} title="Earnings" subtitle="Projected, earned and paid commission" onPress={go('/earnings')} />
           <Row icon="card" iconTint={theme.colors.green700} title="Payments received" onPress={go('/payments')} />
+          <Row icon="business-outline" iconTint={theme.colors.navy700} title="Invest together" subtitle="Group investments — interest only" onPress={go('/invest')} testID="invest-row" />
         </Section>
       )}
       {org && (
-        <Section title="Work">
-          <Row icon="people-outline" iconTint={theme.colors.green700} title="Community" subtitle="Members online, thoughts and opportunities" onPress={go('/community')} testID="community-row" />
-          <Row icon="business-outline" iconTint={theme.colors.navy700} title="Invest together" subtitle="Group investments — interest only" onPress={go('/invest')} testID="invest-row" />
-          <Row icon="library-outline" iconTint={theme.colors.navy700} title="Catalogues & documents" subtitle="Brochures, catalogues, DPRs and datasheets" onPress={go('/library')} testID="library-row" />
-          <Row icon="cash-outline" iconTint={theme.colors.green700} title="COMEARN" subtitle="Earn and offer commissions" onPress={go('/comearn')} testID="comearn-row" />
-          <Row icon="flash-outline" iconTint={theme.colors.navy700} title="Powertek products" subtitle="Sell any Unite Powertek product and earn commission" onPress={go('/powertek')} testID="powertek-row" />
-          <Row icon="sunny-outline" iconTint={theme.colors.green700} title="Unite Solar partnership" subtitle="Franchise / store: sales, stock and earnings" onPress={go('/unite-solar')} testID="unite-solar-row" />
+        <Section title="Unite">
           <Row icon="business" iconTint={theme.colors.green700} title="Unite businesses" subtitle="Every Unite Group business you can help grow" onPress={go('/ventures')} testID="ventures-row" />
-          <Row icon="briefcase" iconTint={theme.colors.green700} title="Offers for you" subtitle="Work and products Unite Group sent to you" onPress={go('/offers')} testID="offers-row" />
-          <Row icon="people" title="Your capacity" subtitle="Offices and people free for new work" onPress={go('/capacity')} />
-          <Row icon="folder-open" title="Projects & site progress" onPress={go('/projects')} />
+          <Row icon="sunny-outline" iconTint={theme.colors.green700} title="Unite Solar partnership" subtitle="Franchise / store: sales, stock and earnings" onPress={go('/unite-solar')} testID="unite-solar-row" />
+          <Row icon="flash-outline" iconTint={theme.colors.navy700} title="Powertek products" subtitle="Sell any Unite Powertek product and earn commission" onPress={go('/powertek')} testID="powertek-row" />
+          <Row icon="library-outline" iconTint={theme.colors.navy700} title="Catalogues & documents" subtitle="Brochures, catalogues, DPRs and datasheets" onPress={go('/library')} testID="library-row" />
+        </Section>
+      )}
+      {org && (
+        <Section title="Network">
+          <Row icon="people-outline" iconTint={theme.colors.green700} title="Community" subtitle="Members online, thoughts and opportunities" onPress={go('/community')} testID="community-row" />
           <Row icon="calendar" title="Meetings" onPress={go('/meetings')} />
           <Row icon="megaphone" title="Announcements" onPress={go('/announcements')} />
-          <Row icon="bar-chart" title="Sales pipeline" onPress={go('/pipeline')} />
-          <Row icon="shield-checkmark" title="Lead protection" onPress={go('/lead-protection')} />
-          <Row icon="cube" title="Product enquiries & prices" onPress={go('/trading/enquiry')} />
-          <Row icon="time" title="Activity" onPress={go('/activity')} />
         </Section>
       )}
       <Section title="Settings & help">

@@ -31,7 +31,7 @@ export default function TabsLayout() {
       tabBarStyle: { backgroundColor: 'rgba(255,255,255,0.97)', borderTopColor: colors.grey200 },
     }}>
       <Tabs.Screen name="home" options={tab('Home', 'home-outline', 'home')} />
-      <Tabs.Screen name="collab" options={tab('Collab', 'people-outline', 'people')} />
+      <Tabs.Screen name="collab" options={tab('Collaborate', 'people-outline', 'people')} />
       <Tabs.Screen name="post" options={tab('Post', 'add-circle-outline', 'add-circle')} />
       <Tabs.Screen name="messages" options={tab('Inbox', 'chatbubbles-outline', 'chatbubbles')} />
       <Tabs.Screen name="account" options={tab('Profile', 'person-circle-outline', 'person-circle')} />

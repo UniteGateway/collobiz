@@ -57,3 +57,4 @@ export * from './trust-score';
 export * from './bie';
 export * from './ht-leads';
 export * from './product-factory';
+export * from './personas';

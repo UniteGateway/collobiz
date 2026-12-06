@@ -8,6 +8,7 @@ import { useQuery } from '@/lib/hooks';
 import { useSession } from '@/lib/session';
 import { AppsTray, InvestHighlight, LatestOpportunities, OnlineStrip } from '@/components/HomeExtras';
 import { NoticeBoard } from '@/components/ActionOS';
+import { PersonaPrompt } from '@/components/Persona';
 import { BieFeed } from '@/components/BieFeed';
 import { BusinessNews, EnergyDesk, IntentBox, SetupChecklist } from '@/components/HomeLive';
 import { ActionPlan, BusinessPerformance, EcosystemBrands, FeaturedOpportunities, HomeFigures, HomeHero, HomeTiles, MatchAgent } from '@/components/HomeCockpit';
@@ -46,6 +47,7 @@ export default function DashboardPage() {
   const { me } = useSession();
   // Date and greeting depend on the viewer's clock, so they are set in the browser (the page shell is prerendered at build time).
   const [today, setToday] = useState<{ date: string; greet: string } | null>(null);
+  const [allActions, setAllActions] = useState(false);
   useEffect(() => { setToday({ date: new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' }), greet: greeting() }); }, []);
   const org = me?.activeOrg;
   const q = useQuery<Home>(org ? '/me/home' : null);
@@ -63,6 +65,40 @@ export default function DashboardPage() {
       ) : org && org.verificationStatus !== 'verified' ? (
         <Alert tone="info" title="Finish verification to unlock the network.">Applying to opportunities and registering leads open once your company is verified. <Link href="/onboarding/status">See what’s left</Link></Alert>
       ) : null}
+      {org && <PersonaPrompt />}
+      {org && !q.error && (
+        <div className="cz-dash cz-home-next">
+          {/* ---------- Today ---------- */}
+          <section className="cz-card cz-dash-today" aria-labelledby="today-h">
+            <div className="cz-card-head"><div><h2 id="today-h">Your next steps</h2><p>{d ? (d.actions.length ? `${d.actions.length} item${d.actions.length > 1 ? 's' : ''} across your workspace` : 'You’re all caught up') : 'Checking your workspace…'}</p></div></div>
+            {!d ? [0, 1, 2].map((i) => <Skeleton key={i} height={52} style={{ marginBottom: 10 }} />) : d.actions.length ? (<>
+              <ul className="cz-actions-list">
+                {(allActions ? d.actions : d.actions.slice(0, 3)).map((a, i) => (
+                  <li key={i}>
+                    <Link href={a.href} data-tone={a.tone}>
+                      <span className="cz-action-icon"><Icon name={ACTION_ICON[a.kind] ?? 'info'} size={18} /></span>
+                      <span className="cz-action-text"><strong>{a.title}</strong><span>{a.detail}</span></span>
+                      {a.due && <span className={`cz-action-due${when(a.due)?.includes('overdue') ? ' cz-overdue' : ''}`}>{when(a.due)}</span>}
+                      <Icon name="next" size={16} className="cz-action-chevron" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              {d.actions.length > 3 && <button type="button" className="cz-btn cz-btn-ghost cz-btn-sm" onClick={() => setAllActions((x) => !x)}>{allActions ? 'Show fewer' : `Show all ${d.actions.length}`}</button>}
+            </>) : <EmptyState icon="success" title="Nothing waiting on you">New invitations, signatures, certifications and payouts will appear here.</EmptyState>}
+          </section>
+
+
+          {/* ---------- Earnings ---------- */}
+          <section className="cz-card cz-dash-earn" aria-labelledby="earn-h">
+            <div className="cz-card-head"><h2 id="earn-h">Earnings</h2><Link href="/earnings" className="cz-link-arrow">Details<Icon name="arrow" size={14} /></Link></div>
+            <div className="cz-earn-figure">{d ? inr(f.earnedUnpaid) : <Skeleton height={36} width={140} />}</div>
+            <p className="cz-muted" style={{ margin: '2px 0 18px', fontSize: 13.5 }}>Earned and awaiting payment</p>
+            <div className="cz-earn-row"><span>Projected</span><strong>{d ? inr(f.projected) : '—'}</strong></div>
+            <p className="cz-muted" style={{ fontSize: 12.5, margin: '14px 0 0' }}>{d && !f.earnedUnpaid && !f.projected ? 'No commission yet. Introductions you register earn commission once the customer pays for the work.' : 'Commission is earned only when the customer pays the milestone.'}</p>
+          </section>
+        </div>
+      )}
       {org && <>
         <HomeTiles />
         <HomeFigures f={f} loading={!d} />
@@ -80,35 +116,6 @@ export default function DashboardPage() {
 
           {/* ---------- Energy desk (energy partners, or anyone with solar quotes) ---------- */}
           <div className="cz-dash-energy"><EnergyDesk show={fd?.theme === 'energy'} /></div>
-
-          {/* ---------- Today ---------- */}
-          <section className="cz-card cz-dash-today" aria-labelledby="today-h">
-            <div className="cz-card-head"><div><h2 id="today-h">Needs your attention</h2><p>{d ? (d.actions.length ? `${d.actions.length} item${d.actions.length > 1 ? 's' : ''} across your workspace` : 'You’re all caught up') : 'Checking your workspace…'}</p></div></div>
-            {!d ? [0, 1, 2].map((i) => <Skeleton key={i} height={52} style={{ marginBottom: 10 }} />) : d.actions.length ? (
-              <ul className="cz-actions-list">
-                {d.actions.map((a, i) => (
-                  <li key={i}>
-                    <Link href={a.href} data-tone={a.tone}>
-                      <span className="cz-action-icon"><Icon name={ACTION_ICON[a.kind] ?? 'info'} size={18} /></span>
-                      <span className="cz-action-text"><strong>{a.title}</strong><span>{a.detail}</span></span>
-                      {a.due && <span className={`cz-action-due${when(a.due)?.includes('overdue') ? ' cz-overdue' : ''}`}>{when(a.due)}</span>}
-                      <Icon name="next" size={16} className="cz-action-chevron" />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            ) : <EmptyState icon="success" title="Nothing waiting on you">New invitations, signatures, certifications and payouts will appear here.</EmptyState>}
-          </section>
-
-
-          {/* ---------- Earnings ---------- */}
-          <section className="cz-card cz-dash-earn" aria-labelledby="earn-h">
-            <div className="cz-card-head"><h2 id="earn-h">Earnings</h2><Link href="/earnings" className="cz-link-arrow">Details<Icon name="arrow" size={14} /></Link></div>
-            <div className="cz-earn-figure">{d ? inr(f.earnedUnpaid) : <Skeleton height={36} width={140} />}</div>
-            <p className="cz-muted" style={{ margin: '2px 0 18px', fontSize: 13.5 }}>Earned and awaiting payment</p>
-            <div className="cz-earn-row"><span>Projected</span><strong>{d ? inr(f.projected) : '—'}</strong></div>
-            <p className="cz-muted" style={{ fontSize: 12.5, margin: '14px 0 0' }}>{d && !f.earnedUnpaid && !f.projected ? 'No commission yet. Introductions you register earn commission once the customer pays for the work.' : 'Commission is earned only when the customer pays the milestone.'}</p>
-          </section>
 
           {/* ---------- Apps, people, investments ---------- */}
           <div className="cz-dash-apps"><AppsTray /></div>

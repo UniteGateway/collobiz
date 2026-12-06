@@ -111,18 +111,17 @@ export const PUBLIC_MENUS: MegaMenuDef[] = [
 
 /** Signed-in menus, built from the partner modules (same grouping as the sidebar). */
 const GROUP_FEATURE: Record<string, MegaMenuDef['feature']> = {
-  'Find & win business': { href: '/marketplace', title: 'Find and win business', text: 'Opportunities, AI matches, COMEARN commissions and tenders.', image: 'team-laptop', cta: 'Browse opportunities' },
-  Unite: { href: '/ventures', title: 'Unite businesses', text: 'Sell Unite products, Industry Club, Unite Solar and energy.', image: 'energy-panel-roof', cta: 'See Unite businesses' },
-  Money: { href: '/earnings', title: 'Your money', text: 'Earnings, payouts, invoices and your performance passport.', image: 'finance-charts', cta: 'Open earnings' },
-  'Work together': { href: '/collab', title: 'Work together', text: 'Collaborations, projects, capacity, demand pools and launches.', image: 'collab-hands', cta: 'Start a collaboration' },
+  'Find work': { href: '/marketplace', title: 'Find work', text: 'Opportunities, tenders, offers, protected leads and referral commissions.', image: 'team-laptop', cta: 'Browse opportunities' },
+  'My deals': { href: '/collab', title: 'My deals', text: 'Collaborations, teams, projects, small jobs, capacity and trade.', image: 'collab-hands', cta: 'Start a collaboration' },
+  Money: { href: '/earnings', title: 'Your money', text: 'Earnings, payouts, invoices, proof of work and investments.', image: 'finance-charts', cta: 'Open earnings' },
+  Unite: { href: '/ventures', title: 'Unite businesses', text: 'Unite Solar, Powertek, Industry Club, energy and selling Unite products.', image: 'energy-panel-roof', cta: 'See Unite businesses' },
   Network: { href: '/community', title: 'Your network', text: 'Unite Club, community, global markets and learning.', image: 'team-startup', cta: 'Open community' },
 };
 export function appMenus(): MegaMenuDef[] {
   const byKey = Object.fromEntries(MODULES.map((m) => [m.key, m]))
   const link = (k: string): MegaLink | null => {
     const m = byKey[k]; if (!m) return null
-    const tabs = (m.tabs ?? []).filter(([h]) => h !== m.home).slice(0, 3).map(([, l]) => l)
-    return { href: m.home, label: m.label, desc: tabs.length ? tabs.join(' · ') : undefined, thumb: MODULE_PHOTO[k] ?? 'office-open' }
+    return { href: m.home, label: m.label, desc: m.brand ? `${m.brand} · ${m.desc ?? ''}` : m.desc, thumb: MODULE_PHOTO[k] ?? 'office-open' }
   }
   const menus: MegaMenuDef[] = NAV_GROUPS.map(([title, keys]) => {
     const links = keys.map(link).filter((l): l is MegaLink => !!l)
@@ -135,7 +134,7 @@ export function appMenus(): MegaMenuDef[] {
     key: 'workspace', label: 'My workspace',
     feature: { href: '/dashboard', title: 'Your dashboard', text: 'Today’s tasks, messages, deals and earnings at a glance.', image: 'team-boardroom', cta: 'Go to dashboard' },
     columns: [
-      { title: 'Every day', links: ['home', 'action-os', 'messages'].map(link).filter((l): l is MegaLink => !!l) },
+      { title: 'Every day', links: [...['home', 'action-os', 'messages'].map(link).filter((l): l is MegaLink => !!l), { href: '/features', label: 'All features', desc: 'Every COLLABIZ module in one place', thumb: 'office-loft' }] },
       { title: 'Account', links: [
         { href: '/vault', label: 'My documents', desc: 'Contracts and files', thumb: 'finance-report' },
         { href: '/profile', label: 'Settings', desc: 'Profile, company, security', thumb: 'office-open' },

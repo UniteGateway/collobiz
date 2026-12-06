@@ -1760,7 +1760,7 @@ suites.push({
     await page.getByRole('heading', { level: 1, name: /Turn resources into/ }).waitFor();
     await page.locator('.v5-tiles').getByRole('link', { name: /XCHANGE/ }).waitFor(); // module tiles
     await page.locator('.v5-figures').getByText('Open pipeline').waitFor(); // live figures
-    await page.getByText('Needs your attention').waitFor();
+    await page.getByText('Your next steps').waitFor();
     await visit('/marketplace/unite', 'Unite Group Opportunities', /2 MW rooftop solar EPC/); // 032
     await visit('/marketplace/exchange', 'Approved Partner Exchange', /Originator identity is withheld/); // 033
     await visit('/leads/new/customer', 'Customer / Company Details'); // 044
@@ -3773,7 +3773,7 @@ suites.push({
     for (const [k, href] of [['buy', '/businesses'], ['sell', '/partner-with-unite'], ['grow', '/join'], ['earn', '/signup']]) {
       expect(await page.locator(`[data-home-paths] [data-path="${k}"] a`).getAttribute('href') === href, `${k} path goes to ${href}`);
     }
-    if (label === 'desktop') expect(await page.locator('header nav[aria-label="Primary"] a').count() === 5, 'header has five links');
+    if (label === 'desktop') expect(await page.locator('header nav[aria-label="Primary"]').locator('a, button').count() === 5, 'header has five entries'); // mega-menu triggers are buttons
     await page.getByRole('link', { name: 'Get started' }).first().click();
     await page.getByRole('heading', { level: 1, name: 'What would you like to do?' }).waitFor();
     await shot('start');
@@ -3783,9 +3783,11 @@ suites.push({
     await webLogin(page, WEB, 'asha@voltepc.example');
     const side = page.locator('#cz-sidebar');
     await side.getByRole('link', { name: 'Opportunities' }).first().waitFor();
-    expect(!(await side.getByRole('link', { name: 'Demand pools' }).isVisible()), '"Work together" starts folded');
-    await side.getByRole('button', { name: 'Work together' }).click();
-    await side.getByRole('link', { name: 'Demand pools' }).waitFor();
+    if (await page.getByRole('button', { name: 'Expand menu' }).isVisible()) await page.getByRole('button', { name: 'Expand menu' }).click(); // the icon rail shows every group
+    await side.getByRole('link', { name: 'Buy together' }).waitFor(); // "My deals" is open by default
+    expect(!(await side.getByRole('link', { name: 'Invoices & P&L' }).isVisible()), '"Money" starts folded');
+    await side.getByRole('button', { name: 'Money' }).click();
+    await side.getByRole('link', { name: 'Invoices & P&L' }).waitFor();
     await shot('member-menu');
   },
 });
@@ -4449,3 +4451,40 @@ suites.push({
     await shot('pf-idea');
   },
 });
+
+suites.push({
+  name: 'Clear app · All features lists every module in plain words; "What best describes you?" puts your tools first; next steps lead the home page',
+  run: async ({ page, WEB, expect, shot, label }) => {
+    await webLogin(page, WEB, 'asha@voltepc.example');
+    await page.goto(WEB + '/features'); // start from "no choice", whatever an earlier run left
+    await page.getByTestId('persona-picker').waitFor();
+    if (await page.getByRole('button', { name: 'Clear my choice' }).isVisible()) { await page.getByRole('button', { name: 'Clear my choice' }).click(); await page.getByRole('button', { name: 'Clear my choice' }).waitFor({ state: 'hidden' }); }
+    await page.goto(WEB + '/dashboard');
+    await page.getByRole('heading', { name: 'Your next steps' }).waitFor();
+    await page.getByRole('heading', { name: 'What best describes you?' }).waitFor(); // asked on home until answered
+    await shot('home');
+    await page.goto(WEB + '/features');
+    await page.getByRole('heading', { level: 1, name: 'All features' }).waitFor();
+    const cards = page.getByTestId('feature-card');
+    await cards.first().waitFor();
+    expect(await cards.count() >= 38, 'every module has a card');
+    for (const g of ['Every day', 'Find work', 'My deals', 'Money', 'Unite', 'Network', 'Account & help']) await page.getByRole('heading', { name: g, exact: true }).waitFor();
+    await page.locator('main').getByText('Earn by referring').first().waitFor();
+    await page.locator('main').getByText('COMEARN').first().waitFor(); // brand kept as a subtitle
+    await page.getByLabel('Search features').fill('commission');
+    expect(await cards.count() >= 1 && await cards.count() < 38, 'search narrows the list');
+    await page.getByLabel('Search features').fill('');
+    await page.getByRole('radio', { name: /Solar installer or EPC contractor/ }).click();
+    await page.getByRole('heading', { name: /For you · Solar installer/ }).waitFor();
+    if (label === 'desktop') {
+      const side = page.locator('#cz-sidebar');
+      if (await page.getByRole('button', { name: 'Expand menu' }).isVisible()) await page.getByRole('button', { name: 'Expand menu' }).click();
+      await side.getByText(/For you · Solar installer/).waitFor();
+      await side.getByRole('link', { name: 'Tenders' }).waitFor();
+    }
+    await shot('features');
+    await page.getByRole('button', { name: 'Clear my choice' }).click();
+    await page.getByRole('radio', { name: /Solar installer/ }).and(page.locator('[aria-checked="false"]')).waitFor();
+  },
+});
+

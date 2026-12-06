@@ -11,6 +11,7 @@ import { GuideChat } from './GuideChat';
 import { PageVideos } from './SiteKit';
 import { SiteFooter } from './PublicChrome';
 import { MegaNav, appMenus } from './MegaMenu';
+import { usePersona } from './Persona';
 import { AccountMenu, AiAssistant, AppsMenu, NewMenu, TopSearch } from './AppChrome';
 
 const APP_MENUS = appMenus();
@@ -26,6 +27,7 @@ export function PartnerShell({ children }: { children: React.ReactNode }) {
   const { me, logout, switchOrg } = useSession();
   const alerts = useQuery<{ unread: number }>(me ? '/notifications' : null, { unread: 'true' });
   const eb5 = useQuery<Eb5Me>(me ? '/eb5/me' : null);
+  const persona = usePersona(!!me);
   const initials = me?.fullName.split(/\s+/).map((p) => p[0]).slice(0, 2).join('').toUpperCase();
   const unread = alerts.data?.unread ?? 0;
   // Presence for the Community "online now" list: a heartbeat each minute while the app is open and visible.
@@ -55,7 +57,7 @@ export function PartnerShell({ children }: { children: React.ReactNode }) {
   ) : null;
   const menu = me ? <AccountMenu me={me} logout={logout} switchOrg={switchOrg} /> : null;
   return (
-    <AppShell sections={partnerNav(me, {}, eb5.data)} currentPath={path} product="Partner" tools={tools} userMenu={menu} banner={<DemoRibbon />} subbar={me ? <div className="cz-mm-bar"><MegaNav menus={APP_MENUS} label="Explore" /></div> : undefined}
+    <AppShell sections={partnerNav(me, {}, eb5.data, persona.data?.persona)} currentPath={path} product="Partner" tools={tools} userMenu={menu} banner={<DemoRibbon />} subbar={me ? <div className="cz-mm-bar"><MegaNav menus={APP_MENUS} label="Explore" /></div> : undefined}
       search={me ? <TopSearch /> : undefined} sidebarHeader={me ? <NewMenu /> : undefined} railable
       sidebarFooter={me ? <><div className="cz-sidebar-user"><span className="cz-avatar" aria-hidden>{initials}</span><span><strong>{me.fullName}</strong><span>{me.activeOrg?.name ?? 'No organization yet'}</span></span></div><button type="button" className="cz-sidebar-signout" onClick={logout}><Icon name="logout" size={16} />Sign out</button></> : undefined}>
       {children}

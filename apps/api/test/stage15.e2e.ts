@@ -99,6 +99,20 @@ describe('Stages 15–16 — international, alliances, regional settings, conten
     await api(app).post('/v1/admin/fx-rates').set(auth(t.finance)).send({ currency: 'NGN', inrPerUnit: 0.055, asOf: '2026-11-08', source: 'Reference rate entered by Unite finance' }).expect(201);
   });
 
+  it('clear app: "What best describes you?" is saved per user, validated, and kept apart from regional settings', async () => {
+    const r0 = await api(app).get('/v1/me/persona').set(auth(t.asha)).expect(200);
+    expect(r0.body.persona).toBeNull();
+    expect(r0.body.personas.map((p: any) => p.key)).toEqual(expect.arrayContaining(['installer', 'consultant', 'manufacturer', 'all']));
+    await api(app).put('/v1/me/persona').set(auth(t.asha)).send({ persona: 'astronaut' }).expect(400);
+    await api(app).put('/v1/me/persona').set(auth(t.vikram)).send({ persona: 'consultant' }).expect(200);
+    const r1 = await api(app).put('/v1/me/persona').set(auth(t.asha)).send({ persona: 'installer' }).expect(200);
+    expect(r1.body.persona).toBe('installer');
+    expect((await api(app).get('/v1/me/persona').set(auth(t.vikram)).expect(200)).body.persona).toBe('consultant'); // per user
+    expect((await api(app).get('/v1/me/regional').set(auth(t.asha)).expect(200)).body.preferences.currency).toBe('AED'); // regional choice untouched
+    expect((await api(app).put('/v1/me/persona').set(auth(t.asha)).send({ persona: null }).expect(200)).body.persona).toBeNull();
+    await api(app).get('/v1/me/persona').expect(401);
+  });
+
   it('142 content: versioned with history; policy pages need a super admin; help reads published pages', async () => {
     await api(app).put('/v1/admin/content').set(auth(t.asha)).send({ slug: 'refund-policy', kind: 'policy', title: 'Refunds', body: 'Partners can never be charged recruitment fees.' }).expect(403);
     const d = await api(app).put('/v1/admin/content').set(auth(t.uniteAdmin)).send({ slug: 'partner-fees-policy', kind: 'policy', title: 'Partner fees', body: 'COLLABIZ never charges partners recruitment fees.', publish: true }).expect(403);

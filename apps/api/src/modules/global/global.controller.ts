@@ -14,7 +14,7 @@ import { BadRequestException, Body, ConflictException, Controller, ForbiddenExce
 import { ApiTags } from '@nestjs/swagger';
 import { and, desc, eq, inArray, ne, or, sql } from 'drizzle-orm';
 import { z } from 'zod';
-import { COUNTRIES, SECTOR_CODES, regionLabel, sectorName } from '@collabiz/types';
+import { COUNTRIES, PERSONAS, PersonaSchema, SECTOR_CODES, regionLabel, sectorName } from '@collabiz/types';
 import { InjectDb, type Db } from '../../db/client';
 import { allianceProposals, contentPages, contentRevisions, countryPartnerApplications, countryTerritories, fxRates, groupCompanies, memberships, notifications, opportunities, organizations, crossBorderEnquiries, userPreferences } from '../../db/schema';
 import { body } from '../../common/http';
@@ -271,6 +271,19 @@ export class GlobalController {
     }
     await this.db.insert(userPreferences).values({ userId: ctx.userId, ...b }).onConflictDoUpdate({ target: userPreferences.userId, set: { ...b, updatedAt: new Date() } });
     return this.regional(ctx);
+  }
+
+  // ---------- "What best describes you?" — orders the member's menu; never limits access ----------
+  @Get('me/persona')
+  async persona(@Ctx() ctx: RequestContext) {
+    const [p] = await this.db.select({ persona: userPreferences.persona }).from(userPreferences).where(eq(userPreferences.userId, ctx.userId)).limit(1);
+    return { persona: p?.persona ?? null, personas: PERSONAS.map(({ key, label, hint }) => ({ key, label, hint })) };
+  }
+
+  @Put('me/persona')
+  async savePersona(@Ctx() ctx: RequestContext, @Body(body(z.object({ persona: PersonaSchema.nullable() }))) b: { persona: string | null }) {
+    await this.db.insert(userPreferences).values({ userId: ctx.userId, persona: b.persona }).onConflictDoUpdate({ target: userPreferences.userId, set: { persona: b.persona, updatedAt: new Date() } });
+    return this.persona(ctx);
   }
 
   @Post('admin/fx-rates')
