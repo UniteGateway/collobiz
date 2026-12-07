@@ -77,4 +77,24 @@ business. The layout lives in `packages/types/src/unite-world.ts` (`UNITE_DIVISI
   Every list shows apps as **App live** or **Microsite only**. Switching is audited (`venture.updated`).
 - Phone app: the Unite World screen lists the main businesses and a Unite Apps row.
 
+**Unite businesses merged into Unite World (6 Dec 2026, later).** "Unite businesses" is no longer a separate module:
+the module is now **Unite World** itself (home `/unite-world`). Its sub-pages are Home, All Unite businesses (`/ventures`),
+and Unite Apps. They show as the page's tab bar and under the Unite World item in its sidebar. Pages moved to where they
+belong: **BIZO** (business intelligence) and **Property sales** (Real Bricks, ProDeal) are under Unite Apps → "Use now in COLLABIZ". **Solar desk**
+is a tab of Unite Solar. **Run a Unite franchise** is a tab of Sell Unite products. Each main business page also lists its own
+COLLABIZ tools ("Work with …"). For example, Unite Solar lists the partnership, Solar desk, the energy savings calculator,
+the green energy market and power tie-ups; Powertek lists its products; Unite Manufacturing lists selling, franchise and Industry Club. The tool group that was called "Unite businesses" is now **Sell & partner** (Sell Unite products,
+Industry Club, Powertek products, Start a business). The Unite World home has one banner, a line with the counts and
+the two main actions (All Unite businesses, Sell Unite products), then the business tiles, Unite Apps and the tools.
+The separate "Open to partners now" list is replaced by a link in that line. On the public site, the
+"Unite businesses" menu is now called "Unite World". The phone app uses the same names.
+
+**One menu and one New button (6 Dec 2026, later).** Signed in, the sidebar is the only menu. The second top menu bar
+(My workspace, Find work, My deals… "Explore") and the "Apps and modules" grid in the header were removed: they listed the
+same modules again. **All features** is the full list, and the Home "More" tile opens it. The **+ New** button in the sidebar is the
+one place to create something, and each create action has one name everywhere. The menu item and the button on the page
+read the same: Publish an offer, Say what you have or need, Register a lead, Register energy, Start a business, Start a pool,
+Post work, Offer spare capacity, Create a team. The public site keeps its top menu; its Unite World menu is now grouped
+like the app: Main businesses, Unite Apps (BIZO, LeadDNA…) and Products & property.
+
 Tests: the browser suites "Unite World", "Simple navigation" and "Clear app", `apps/web/test/access.test.ts` (every module placed once; every role keeps the same modules), `apps/api/test/stage15.e2e.ts` (role saved per user), plus updated home-page checks. The accessibility scan now includes `/start`, `/partner-with-unite`, `/club` and `/how-it-works`.

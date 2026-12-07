@@ -41,7 +41,7 @@ for (const [label, viewport] of [['desktop', { width: 1440, height: 900 }], ['mo
     if (process.env.SUITE && !process.env.SUITE.split('|').some((x) => s.name.includes(x))) continue;
     await step(`[${label}] ${s.name}`, async () => {
       try {
-        await s.run({ page, ctx, WEB, ADMIN, expect, label, shot: async (n) => SHOTS && page.screenshot({ path: `${SHOTS}/${label}-${n}.png`, fullPage: false }) });
+        await s.run({ page, ctx, WEB, ADMIN, expect, label, shot: async (n, o = {}) => SHOTS && page.screenshot({ path: `${SHOTS}/${label}-${n}.png`, fullPage: !!o.fullPage }) });
       } catch (e) {
         if (SHOTS) await page.screenshot({ path: `${SHOTS}/FAIL-${label}-${s.name.replace(/[^a-z0-9]+/gi, '_').slice(0, 60)}.png`, fullPage: true }).catch(() => {});
         throw new Error(`${e.message.split('\n')[0]} (at ${page.url()})`);

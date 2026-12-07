@@ -52,7 +52,9 @@ export class AuthGuard implements CanActivate {
       .innerJoin(organizations, eq(organizations.id, memberships.organizationId))
       .where(and(eq(memberships.userId, user.id), eq(memberships.status, 'active')));
 
-    const requestedOrg = (req.headers['x-org-id'] as string | undefined) || null;
+    let requestedOrg = (req.headers['x-org-id'] as string | undefined) || null;
+    // A public page never fails over an organization the visitor does not belong to (e.g. one saved by an earlier sign-in): it is ignored.
+    if (requestedOrg && isPublic && !rows.some((r) => r.organizationId === requestedOrg)) requestedOrg = null;
     let activeOrgId: string | null = null;
     if (requestedOrg) {
       if (!rows.some((r) => r.organizationId === requestedOrg)) throw new ForbiddenException('You are not a member of the requested organization');

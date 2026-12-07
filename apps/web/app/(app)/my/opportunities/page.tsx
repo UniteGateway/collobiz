@@ -23,7 +23,7 @@ export default function MyOpportunitiesPage() {
         ]} />
       </Card>
       <Card title="Originated by my organization">
-        <DataTable caption="Owned opportunities" rows={q.data!.owned} empty={<EmptyState title="None yet"><Link href="/leads/new">Register a protected lead</Link></EmptyState>} columns={[
+        <DataTable caption="Owned opportunities" rows={q.data!.owned} empty={<EmptyState title="None yet"><Link href="/leads/new">Register a lead</Link></EmptyState>} columns={[
           { key: 'title', header: 'Opportunity', render: (o) => <><Link href={`/opportunities/${o.id}`}>{o.title}</Link><div className="cz-mono cz-muted">{o.code}</div></> },
           { key: 'route', header: 'Route', render: (o) => o.route.replace('_', ' ') },
           { key: 'status', header: 'Status', render: (o) => <StatusBadge status={o.status} /> },

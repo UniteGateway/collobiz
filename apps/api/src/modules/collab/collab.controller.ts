@@ -19,7 +19,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { and, desc, eq, inArray, isNull, lt, ne, or, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import {
-  ASSET_LABELS, BusinessOfferSchema, CollabAssetSchema, CollabNeedSchema, CollabProposalSchema, NEED_LABELS, OFFER_CATEGORY_CODES, OFFER_OPEN, OFFER_STATUS_LABELS, PRICING_LABELS,
+  ASSET_LABELS, BusinessOfferSchema, SECTOR_CODES, CollabAssetSchema, CollabNeedSchema, CollabProposalSchema, NEED_LABELS, OFFER_CATEGORY_CODES, OFFER_OPEN, OFFER_STATUS_LABELS, PRICING_LABELS,
   CollabInvitationSchema, EXPIRY_REMINDER_DAYS, INVITATION_STATUS_LABELS, INVITES_PER_DAY, UNITE_FIRST_HOURS, UniteDecisionSchema, dueExpiryReminder, inUniteWindow, invitationStatus,
   canOfferMove, isRegulatedCategory, nextProposalTurn, offerCategoryLabel, reverseMatches, scoreOffer, scoreProgram, sectorName,
   type AssetKind, type MatchAsset, type MatchNeed, type NeedKind, type OfferCategory, type OfferStatus,
@@ -27,17 +27,20 @@ import {
 import { InjectDb, type Db } from '../../db/client';
 import { config } from '../../config';
 import {
-  businessOffers, collabAssets, collabInvitations, groupCompanies, collabNeeds, collabProposals, contractVersions, contracts, memberships, notifications, opportunities, opportunityApplications, opportunityEvents, organizations,
+  businessOffers, collabAssets, collabInvitations, dealSources, groupCompanies, offerInterests, users, collabNeeds, collabProposals, contractVersions, contracts, memberships, notifications, opportunities, opportunityApplications, opportunityEvents, organizations,
   partnerCapacity, projectInvoices, projects, uniteVentures,
 } from '../../db/schema';
 import { body } from '../../common/http';
-import { Ctx, RequireOrg, type RequestContext } from '../../common/context';
+import { Ctx, Public, RequireOrg, type RequestContext } from '../../common/context';
 import { AuditService } from '../../common/audit.service';
 import { Idempotent } from '../../common/idempotency';
 import { randomDigits, sha256 } from '../../common/crypto';
 import { viewerOf } from '../../common/viewer';
 import { OpportunitiesModule } from '../opportunities/opportunities.controller';
 import { OpportunitiesService } from '../opportunities/opportunities.service';
+import { draftsFrom, readPage, tidy } from './deal-agent';
+import { SOURCE_LABELS } from './labels';
+import { DealRoomController } from './deal-room.controller';
 
 type Offer = typeof businessOffers.$inferSelect;
 type Opp = typeof opportunities.$inferSelect;
@@ -45,13 +48,24 @@ type Proposal = typeof collabProposals.$inferSelect;
 type ProposalTerms = z.infer<typeof CollabProposalSchema>;
 const today = () => new Date().toISOString().slice(0, 10);
 const inr = (paise?: number | null) => (paise == null ? 'to be agreed' : `INR ${(paise / 100).toLocaleString('en-IN', { minimumFractionDigits: 2 })}`);
-const MODERATION_CHECKS = ['publisher_kyb_verified', 'authority_to_offer_confirmed', 'documents_reviewed', 'duplicate_check_done', 'category_permitted'] as const;
+const MODERATION_CHECKS = ['publisher_kyb_verified', 'authority_to_offer_confirmed', 'documents_reviewed', 'duplicate_check_done', 'category_permitted', 'source_checked'] as const;
 export const CHECK_LABELS: Record<string, string> = {
   publisher_kyb_verified: 'Publisher’s business verification (KYB) is complete', authority_to_offer_confirmed: 'Publisher confirmed authority to make this offer',
   documents_reviewed: 'Supporting documents were reviewed', duplicate_check_done: 'Checked for duplicate listings', category_permitted: 'Category is permitted on COLLABIZ',
+  source_checked: 'Source page opened and the deal confirmed there',
 };
+/** Who put a deal on the list, as viewers see it. */
+export { SOURCE_LABELS };
+const UniteDealSchema = z.object({
+  ownerOrgId: z.string().uuid(), title: z.string().trim().min(8).max(160), summary: z.string().trim().min(20).max(4000), category: z.enum(OFFER_CATEGORY_CODES as unknown as [string, ...string[]]),
+  side: z.enum(['offering', 'seeking']).default('offering'), sector: z.enum(SECTOR_CODES), city: z.string().trim().max(80).optional(), region: z.string().trim().max(80).optional(),
+  expiresOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), upfrontRequired: z.boolean().default(false), eligibility: z.string().trim().max(2000).optional(),
+});
+const InterestSchema = z.object({ bring: z.string().trim().min(10, 'Say in a sentence what you bring').max(1000), message: z.string().trim().max(2000).optional() });
+const DealSourceSchema = z.object({ name: z.string().trim().min(3).max(120), url: z.string().trim().url().max(500), kind: z.enum(['government_notice', 'company_page']), ownerOrgId: z.string().uuid(),
+  approvalNote: z.string().trim().min(10, 'Say why this source may be read (for example, its terms allow it)').max(1000) });
 const ModerateSchema = z.object({ decision: z.enum(['approve', 'reject', 'suspend', 'reinstate']), checks: z.array(z.enum(MODERATION_CHECKS)).default([]), note: z.string().trim().max(2000).optional() })
-  .refine((x) => x.decision !== 'approve' || x.checks.includes('publisher_kyb_verified'), { message: 'Approval needs at least the publisher’s KYB check', path: ['checks'] })
+  .refine((x) => x.decision !== 'approve' || x.checks.includes('publisher_kyb_verified') || x.checks.includes('source_checked'), { message: 'Approval needs at least the publisher’s KYB check (or, for a deal the agent found, the source check)', path: ['checks'] })
   .refine((x) => x.decision === 'approve' || x.decision === 'reinstate' || (x.note?.length ?? 0) >= 5, { message: 'Give the reason', path: ['note'] });
 
 @ApiTags('collab')
@@ -163,6 +177,7 @@ export class CollabController implements OnModuleInit, OnModuleDestroy {
       confidential: r.o.buyerConfidential, isOwner: own, publishedAt: r.o.publishedAt, moderationNote: own ? r.b.moderationNote : null, renewals: r.b.renewals,
       uniteFirst: own || this.isReviewer(ctx, r.b) || (!!ctx && this.moderator(ctx)) ? (r.b.uniteReviewUntil ? { until: r.b.uniteReviewUntil, open: inUniteWindow(r.b), releasedAt: r.b.uniteReleasedAt, decision: r.b.uniteDecision, note: r.b.uniteDecisionNote, decidedAt: r.b.uniteDecidedAt } : { consent: r.b.uniteFirstConsent, open: false }) : null,
       uniteReview: this.isReviewer(ctx, r.b) && inUniteWindow(r.b),
+      source: r.b.source, sourceLabel: SOURCE_LABELS[r.b.source] ?? SOURCE_LABELS.member, sourceUrl: r.b.sourceUrl, sourceName: r.b.sourceName,
     };
   }
   private async myProfile(orgId: string) {
@@ -411,7 +426,10 @@ export class CollabController implements OnModuleInit, OnModuleDestroy {
           .map((f) => { const o = others.find((x) => x.a.id === f.item.id)!; return { orgId: o.a.orgId, organization: o.org, resource: { kind: o.a.kind, kindLabel: ASSET_LABELS[o.a.kind as AssetKind], title: o.a.title, city: o.a.city, capacity: o.a.capacity, verification: o.a.verification }, score: f.score, reasons: f.reasons }; });
       }
     }
-    return { ...view, invitations, invitation: myInvitation ? { id: myInvitation.id, message: myInvitation.message, status: invitationStatus(myInvitation.status, !!myApplication, OFFER_OPEN.includes(r.b.status as OfferStatus)), createdAt: myInvitation.createdAt } : null,
+    const answersInterest = own || (r.b.source !== 'member' && this.moderator(ctx));
+    const interests = answersInterest ? await this.interestsFor(id) : [];
+    const myInterest = ctx.orgId && !own ? await this.myInterest(id, ctx.orgId, r.owner) : null;
+    return { ...view, interests, canAnswerInterest: answersInterest && (this.manager(ctx, r.o.ownerOrgId) || (r.b.source !== 'member' && this.moderator(ctx))), myInterest, invitations, invitation: myInvitation ? { id: myInvitation.id, message: myInvitation.message, status: invitationStatus(myInvitation.status, !!myApplication, OFFER_OPEN.includes(r.b.status as OfferStatus)), createdAt: myInvitation.createdAt } : null,
       assets: assets.map((a) => ({ id: a.id, kind: a.kind, kindLabel: ASSET_LABELS[a.kind as AssetKind], title: a.title, capacity: a.capacity, verification: a.verification })), applyCheck, myApplication, applications, suggested,
       notice: view.regulated ? 'Business sales, acquisitions, exits and investments are listed for discovery only. COLLABIZ does not arrange or execute these transactions; they continue through an appropriately licensed channel.' : null };
   }
@@ -433,6 +451,8 @@ export class CollabController implements OnModuleInit, OnModuleDestroy {
     if (!this.moderator(ctx)) throw new ForbiddenException('Moderators only');
     const r = await this.loadOffer(id);
     if (ctx.memberships.some((m) => m.organizationId === r.o.ownerOrgId)) throw new ForbiddenException('You cannot moderate your own organisation’s offer');
+    if (b.decision === 'approve' && r.b.source === 'agent' && !b.checks.includes('source_checked')) throw new BadRequestException('Open the source page and confirm the deal there before approving a deal the agent found');
+    if (b.decision === 'approve' && r.b.source !== 'agent' && !b.checks.includes('publisher_kyb_verified')) throw new BadRequestException('Approval needs at least the publisher’s KYB check');
     const stamp = { moderatedBy: ctx.userId, moderatedAt: new Date(), moderationNote: b.note ?? null };
     let firstLook: string | null = null;
     await this.db.transaction(async (tx) => {
@@ -466,6 +486,179 @@ export class CollabController implements OnModuleInit, OnModuleDestroy {
   async sweepNow(@Ctx() ctx: RequestContext) {
     if (!this.moderator(ctx)) throw new ForbiddenException('Moderators only');
     return this.sweepAll();
+  }
+
+  // ------------------------------------------------------------------ business deals on the home page
+  /** Live deals for everyone, signed in or not: the count, counts by type, and the newest few. Unite first-look deals stay hidden. */
+  @Public()
+  @Get('public/business-deals')
+  async publicDeals(@Query('limit') limitQ?: string) {
+    await this.sweepExpired();
+    const limit = Math.min(Math.max(Number(limitQ) || 6, 1), 24);
+    const live = and(inArray(businessOffers.status, OFFER_OPEN), or(isNull(businessOffers.uniteReviewUntil), sql`${businessOffers.uniteReleasedAt} is not null`, lt(businessOffers.uniteReviewUntil, new Date())));
+    const counts = await this.db.select({ c: businessOffers.category, n: sql<number>`count(*)::int` }).from(businessOffers).where(live).groupBy(businessOffers.category);
+    const rows = await this.db.select({ b: businessOffers, o: opportunities, owner: organizations.displayName }).from(businessOffers)
+      .innerJoin(opportunities, eq(opportunities.id, businessOffers.opportunityId)).innerJoin(organizations, eq(organizations.id, opportunities.ownerOrgId))
+      .where(live).orderBy(desc(opportunities.publishedAt)).limit(limit);
+    const byType = counts.map((c) => ({ category: c.c, label: offerCategoryLabel(c.c), count: Number(c.n) })).sort((a, b) => b.count - a.count);
+    return {
+      total: byType.reduce((t, c) => t + c.count, 0), byType,
+      items: rows.map((r) => ({
+        id: r.o.id, code: r.o.code, title: r.o.title, summary: r.o.summary.length > 220 ? `${r.o.summary.slice(0, 217)}…` : r.o.summary, category: r.b.category, categoryLabel: offerCategoryLabel(r.b.category),
+        side: r.b.side, city: r.o.city, region: r.o.region, source: r.b.source, sourceLabel: SOURCE_LABELS[r.b.source] ?? SOURCE_LABELS.member, sourceUrl: r.b.source === 'agent' ? r.b.sourceUrl : null,
+        publisher: r.b.source === 'unite' ? r.owner : null, publishedAt: r.o.publishedAt,
+      })),
+    };
+  }
+
+  /** "Connect": an expression of interest. Any signed-in business may send one per deal; the deal owner is told. */
+  @Post('business-offers/:id/interest')
+  @RequireOrg()
+  @Idempotent()
+  @HttpCode(201)
+  async expressInterest(@Ctx() ctx: RequestContext, @Param('id', ParseUUIDPipe) id: string, @Body(body(InterestSchema)) b: z.infer<typeof InterestSchema>) {
+    const orgId = this.org(ctx);
+    const r = await this.loadOffer(id);
+    if (r.o.ownerOrgId === orgId) throw new BadRequestException('This is your own deal');
+    if (!OFFER_OPEN.includes(r.b.status as OfferStatus) || (inUniteWindow(r.b) && !this.isReviewer(ctx, r.b))) throw new NotFoundException('Offer not found');
+    const [had] = await this.db.select().from(offerInterests).where(and(eq(offerInterests.opportunityId, id), eq(offerInterests.orgId, orgId))).limit(1);
+    if (had && had.status !== 'withdrawn') throw new ConflictException(`Your business already sent interest in this deal (${had.reference})`);
+    const reference = `EOI-${new Date().getFullYear()}-${randomDigits(6)}`;
+    const [row] = had
+      ? await this.db.update(offerInterests).set({ reference, userId: ctx.userId, bring: b.bring, message: b.message ?? null, status: 'sent', decidedBy: null, decidedAt: null, createdAt: new Date() }).where(eq(offerInterests.id, had.id)).returning()
+      : await this.db.insert(offerInterests).values({ reference, opportunityId: id, orgId, userId: ctx.userId, bring: b.bring, message: b.message ?? null }).returning();
+    await this.audit.record(ctx, { action: 'business_offer.interest_sent', objectType: 'opportunity', objectId: id, after: { reference } });
+    const [org] = await this.db.select({ n: organizations.displayName }).from(organizations).where(eq(organizations.id, orgId));
+    const who = r.b.source === 'agent' ? 'The Unite team will contact the deal owner and reply to you.' : 'The deal owner will reply.';
+    await this.notifyOrg(r.o.ownerOrgId, `New interest in ${r.o.code}: ${org?.n ?? 'a business'}`, `${org?.n ?? 'A business'} is interested in “${r.o.title}”: ${b.bring}${r.b.source === 'agent' ? ' (This deal came from a public page; contact its owner using the source link.)' : ''}`, `/business-offers/${id}`);
+    return { id: row.id, reference, status: row.status, note: `Interest sent. ${who} Your contact details are shared only if your interest is accepted.` };
+  }
+
+  /** The deal owner accepts (contact details are shared both ways) or declines. */
+  @Post('business-offers/:id/interests/:interestId/:decision')
+  @RequireOrg()
+  @HttpCode(200)
+  async decideInterest(@Ctx() ctx: RequestContext, @Param('id', ParseUUIDPipe) id: string, @Param('interestId', ParseUUIDPipe) interestId: string, @Param('decision') decision: string) {
+    if (decision !== 'accept' && decision !== 'decline') throw new BadRequestException('Accept or decline');
+    const r = await this.loadOffer(id);
+    // Deals the Unite team entered or the agent found are answered by the Unite team as well as the owning company's admins.
+    if (!this.manager(ctx, r.o.ownerOrgId) && !(r.b.source !== 'member' && this.moderator(ctx))) throw new ForbiddenException('Only the owner or an admin of the business that posted this deal can answer');
+    const [x] = await this.db.update(offerInterests).set({ status: decision === 'accept' ? 'accepted' : 'declined', decidedBy: ctx.userId, decidedAt: new Date() })
+      .where(and(eq(offerInterests.id, interestId), eq(offerInterests.opportunityId, id), eq(offerInterests.status, 'sent'))).returning();
+    if (!x) throw new ConflictException('This interest was already answered');
+    await this.audit.record(ctx, { action: `business_offer.interest_${x.status}`, objectType: 'opportunity', objectId: id, after: { reference: x.reference } });
+    await this.notifyOrg(x.orgId, decision === 'accept' ? `${r.owner} accepted your interest (${x.reference})` : `Your interest ${x.reference} was not taken forward`,
+      decision === 'accept' ? `Open the deal to see their contact details and talk: “${r.o.title}”.` : `${r.owner} decided not to take your interest in “${r.o.title}” forward. Other deals are open.`, `/business-offers/${id}`);
+    return { id: x.id, status: x.status };
+  }
+
+  /** Interests in a deal, for its owner (contact details only once accepted). */
+  private async interestsFor(id: string) {
+    const rows = await this.db.select({ i: offerInterests, org: organizations.displayName, city: organizations.city, kyb: organizations.verificationStatus, name: users.fullName, email: users.email, phone: users.phone })
+      .from(offerInterests).innerJoin(organizations, eq(organizations.id, offerInterests.orgId)).innerJoin(users, eq(users.id, offerInterests.userId))
+      .where(and(eq(offerInterests.opportunityId, id), ne(offerInterests.status, 'withdrawn'))).orderBy(desc(offerInterests.createdAt));
+    return rows.map((x) => ({ id: x.i.id, reference: x.i.reference, organization: x.org, city: x.city, verified: x.kyb === 'verified', bring: x.i.bring, message: x.i.message, status: x.i.status, createdAt: x.i.createdAt,
+      contact: x.i.status === 'accepted' ? { name: x.name, email: x.email, phone: x.phone } : null }));
+  }
+  private async myInterest(id: string, orgId: string, ownerName: string) {
+    const [x] = await this.db.select({ i: offerInterests, by: users.fullName, email: users.email, phone: users.phone }).from(offerInterests).leftJoin(users, eq(users.id, offerInterests.decidedBy))
+      .where(and(eq(offerInterests.opportunityId, id), eq(offerInterests.orgId, orgId), ne(offerInterests.status, 'withdrawn'))).limit(1);
+    return x ? { id: x.i.id, reference: x.i.reference, status: x.i.status, bring: x.i.bring, createdAt: x.i.createdAt,
+      contact: x.i.status === 'accepted' ? { organization: ownerName, name: x.by, email: x.email, phone: x.phone } : null } : null;
+  }
+
+  /** Creates the opportunity and offer rows for a deal the Unite team entered or the agent drafted. */
+  private async insertDeal(ctx: RequestContext, ownerOrgId: string, d: { title: string; summary: string; category: string; side: string; sector: string; city?: string | null; region?: string | null; expiresOn: string; upfrontRequired: boolean; eligibility?: string | null },
+    source: 'unite' | 'agent', src: { url?: string; name?: string } = {}) {
+    const code = await this.opps.nextCode();
+    return this.db.transaction(async (tx) => {
+      const [o] = await tx.insert(opportunities).values({
+        code, title: d.title, summary: d.summary, sector: d.sector, kind: d.side === 'offering' ? 'service' : 'project', route: 'partner_listing', source: 'partner_listing', city: d.city ?? null, region: d.region ?? null, country: 'IN',
+        visibility: 'verified_partners', minLevel: 'verified', ownerOrgId, status: 'draft', listed: false, buyerConfidential: false, createdBy: ctx.userId,
+      }).returning();
+      await tx.insert(opportunityEvents).values({ opportunityId: o.id, version: 1, fromStatus: null, toStatus: 'draft', reason: source === 'agent' ? 'Deal drafted by the deal agent' : 'Deal entered by the Unite team', actorUserId: ctx.userId });
+      const [b] = await tx.insert(businessOffers).values({ opportunityId: o.id, category: d.category, side: d.side, expiresOn: d.expiresOn, upfrontRequired: d.upfrontRequired, eligibility: d.eligibility ?? null, source, sourceUrl: src.url ?? null, sourceName: src.name ?? null }).returning();
+      await this.audit.record(ctx, { action: source === 'agent' ? 'business_offer.agent_drafted' : 'business_offer.unite_entered', objectType: 'opportunity', objectId: o.id, after: { code, category: d.category, sourceUrl: src.url ?? null } }, tx as unknown as Db);
+      return { o, b };
+    });
+  }
+
+  /** Manual entry by the Unite team: entered by a person on behalf of a Unite Group company, so it goes live at once. */
+  @Post('admin/business-deals')
+  @Idempotent()
+  @HttpCode(201)
+  async addUniteDeal(@Ctx() ctx: RequestContext, @Body(body(UniteDealSchema)) b: z.infer<typeof UniteDealSchema>) {
+    if (!this.moderator(ctx)) throw new ForbiddenException('Moderators only');
+    const [g] = await this.db.select({ id: groupCompanies.organizationId }).from(groupCompanies).where(eq(groupCompanies.organizationId, b.ownerOrgId)).limit(1);
+    if (!g) throw new BadRequestException('Choose a Unite Group company as the deal owner');
+    if (b.expiresOn <= today()) throw new BadRequestException('Choose an expiry date in the future');
+    const { o, b: offer } = await this.insertDeal(ctx, b.ownerOrgId, { ...b, upfrontRequired: b.upfrontRequired }, 'unite');
+    const p = await this.setOfferStatus(ctx, offer, 'pending_verification');
+    const v = await this.setOfferStatus(ctx, p, 'verified', { moderatedBy: ctx.userId, moderatedAt: new Date(), checks: ['category_permitted'], moderationNote: 'Entered by the Unite team' });
+    await this.setOfferStatus(ctx, v, 'active');
+    await this.opps.transition(ctx, o.id, 'qualification', 'Deal entered by the Unite team and published', this.db, undefined, { listed: true, publishedAt: new Date() });
+    return this.offerDetail(ctx, o.id);
+  }
+
+  @Get('admin/deal-sources')
+  async dealSourceList(@Ctx() ctx: RequestContext) {
+    if (!this.moderator(ctx)) throw new ForbiddenException('Moderators only');
+    const rows = await this.db.select({ s: dealSources, owner: organizations.displayName }).from(dealSources).innerJoin(organizations, eq(organizations.id, dealSources.ownerOrgId)).orderBy(desc(dealSources.createdAt));
+    const companies = await this.db.select({ id: groupCompanies.organizationId, name: groupCompanies.brandName }).from(groupCompanies).where(eq(groupCompanies.status, 'active')).orderBy(groupCompanies.brandName);
+    return { sources: rows.map((r) => ({ ...r.s, owner: r.owner })), companies };
+  }
+
+  /** A Unite administrator adds a public page for the agent. It is off until someone enables it. */
+  @Post('admin/deal-sources')
+  @HttpCode(201)
+  async addDealSource(@Ctx() ctx: RequestContext, @Body(body(DealSourceSchema)) b: z.infer<typeof DealSourceSchema>) {
+    if (!this.moderator(ctx)) throw new ForbiddenException('Moderators only');
+    const [g] = await this.db.select({ id: groupCompanies.organizationId }).from(groupCompanies).where(eq(groupCompanies.organizationId, b.ownerOrgId)).limit(1);
+    if (!g) throw new BadRequestException('Choose a Unite Group company to own the deals');
+    const [dup] = await this.db.select({ id: dealSources.id }).from(dealSources).where(eq(dealSources.url, b.url)).limit(1);
+    if (dup) throw new ConflictException('This page is already a source');
+    const [s] = await this.db.insert(dealSources).values({ ...b, createdBy: ctx.userId }).returning();
+    await this.audit.record(ctx, { action: 'deal_source.added', objectType: 'deal_source', objectId: s.id, after: { url: b.url } });
+    return s;
+  }
+
+  @Patch('admin/deal-sources/:id')
+  async toggleDealSource(@Ctx() ctx: RequestContext, @Param('id', ParseUUIDPipe) id: string, @Body(body(z.object({ enabled: z.boolean() }))) b: { enabled: boolean }) {
+    if (!this.moderator(ctx)) throw new ForbiddenException('Moderators only');
+    const [s] = await this.db.update(dealSources).set({ enabled: b.enabled, ...(b.enabled ? { approvedBy: ctx.userId } : {}) }).where(eq(dealSources.id, id)).returning();
+    if (!s) throw new NotFoundException('Source not found');
+    await this.audit.record(ctx, { action: b.enabled ? 'deal_source.enabled' : 'deal_source.disabled', objectType: 'deal_source', objectId: id });
+    return s;
+  }
+
+  /** Runs the agent on one enabled source now: drafts go to the checks queue; pages already drafted are skipped. */
+  @Post('admin/deal-sources/:id/run')
+  @HttpCode(200)
+  async runDealSource(@Ctx() ctx: RequestContext, @Param('id', ParseUUIDPipe) id: string) {
+    if (!this.moderator(ctx)) throw new ForbiddenException('Moderators only');
+    const [s] = await this.db.select().from(dealSources).where(eq(dealSources.id, id)).limit(1);
+    if (!s) throw new NotFoundException('Source not found');
+    if (!s.enabled) throw new ConflictException('Enable this source before running the agent');
+    let page: string;
+    try { page = await readPage(s.url); } catch (e) {
+      const why = e instanceof Error ? e.message : 'The page could not be read';
+      await this.db.update(dealSources).set({ lastRunAt: new Date(), lastResult: why }).where(eq(dealSources.id, id));
+      throw new BadRequestException(why);
+    }
+    const found = draftsFrom(page, s.url);
+    const known = found.length ? await this.db.select({ u: businessOffers.sourceUrl }).from(businessOffers).where(inArray(businessOffers.sourceUrl, found.map((f) => f.link))) : [];
+    const fresh = found.filter((f) => !known.some((k) => k.u === f.link));
+    const expires = new Date(Date.now() + 60 * 86400_000).toISOString().slice(0, 10);
+    let drafted = 0;
+    for (const f of fresh) {
+      const d = await tidy(f);
+      const { b } = await this.insertDeal(ctx, s.ownerOrgId, { title: d.title, summary: d.summary, category: d.category, side: 'offering', sector: d.sector, city: d.city, region: d.region, expiresOn: expires, upfrontRequired: false }, 'agent', { url: d.link, name: s.name });
+      await this.setOfferStatus(ctx, b, 'pending_verification');
+      drafted++;
+    }
+    const result = `${drafted} new draft${drafted === 1 ? '' : 's'} for review · ${found.length - fresh.length} already known · ${found.length} deal${found.length === 1 ? '' : 's'} found on the page`;
+    await this.db.update(dealSources).set({ lastRunAt: new Date(), lastResult: result }).where(eq(dealSources.id, id));
+    return { drafted, known: found.length - fresh.length, found: found.length, result };
   }
 
   // ------------------------------------------------------------------ Unite first look
@@ -748,5 +941,5 @@ export class CollabController implements OnModuleInit, OnModuleDestroy {
   }
 }
 
-@Module({ imports: [OpportunitiesModule], controllers: [CollabController] })
+@Module({ imports: [OpportunitiesModule], controllers: [CollabController, DealRoomController] })
 export class CollabModule {}

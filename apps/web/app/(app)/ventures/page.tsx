@@ -10,7 +10,7 @@ import { useQuery } from '@/lib/hooks';
 
 type Row = Venture & { myInterest: string | null; openOffers: number };
 
-/** Unite businesses — every Unite Group business partners can help grow, not only solar. */
+/** All Unite businesses (part of Unite World) — every Unite Group business partners can help grow, not only solar. */
 export default function VenturesPage() {
   const q = useQuery<Row[]>('/ventures');
   const [tab, setTab] = useState('open');
@@ -21,7 +21,7 @@ export default function VenturesPage() {
   const list = rows.filter((v) => (tab === 'open' ? v.open : tab === 'mine' ? !!v.myInterest && v.myInterest !== 'withdrawn' : !v.open))
     .filter((v) => !sector || v.sector === sector).filter((v) => !search || `${v.name} ${v.tagline} ${v.category}`.toLowerCase().includes(search.toLowerCase()));
   return (
-    <Screen page={{ key: 'ventures', title: 'Unite businesses', access: 'partner' }}
+    <Screen page={{ key: 'ventures', title: 'All Unite businesses', access: 'partner' }} eyebrow="Unite World"
       description="Every Unite Group business you can help grow — energy, property, commerce, jobs, education, media, mobility and more. Choose the ones that fit your network and ask to promote them.">
       <div className="cz-row" style={{ marginBottom: 14, gap: 12 }}>
         <Segmented label="Businesses" value={tab} onChange={setTab} options={[{ value: 'open', label: `Open to partners ${rows.filter((r) => r.open).length}` }, { value: 'mine', label: 'My businesses' }, { value: 'soon', label: `Coming soon ${rows.filter((r) => !r.open).length}` }]} />

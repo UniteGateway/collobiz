@@ -4,7 +4,7 @@ import { useParams } from 'next/navigation';
 import { ButtonLink, EmptyState, Skeleton } from '@collabiz/ui';
 import { UNITE_DIVISIONS, isUniteApp } from '@collabiz/types';
 import { Screen } from '@/components/Screen';
-import { AppStatusNote, UniteBizList, otherRows, visibleOf, type UniteRow } from '@/components/UniteWorld';
+import { AppStatusNote, UniteBizList, divisionSlugs, otherRows, visibleOf, type UniteRow } from '@/components/UniteWorld';
 import { useQuery } from '@/lib/hooks';
 
 /** One main Unite business (or "Other"): what it is, and the businesses and apps under it. */
@@ -21,7 +21,7 @@ export default function UniteDivisionPage() {
     );
   }
   const self = d?.self ? rows.find((r) => r.slug === d.self) : undefined;
-  const { shown, waiting } = d ? visibleOf(d.slugs, rows) : { shown: otherRows(rows), waiting: 0 };
+  const { shown, waiting } = d ? visibleOf(d.slugs.concat(divisionSlugs(d, rows).filter((s) => s !== d.self && !d.slugs.includes(s))), rows) : { shown: otherRows(rows), waiting: 0 };
   const selfWaiting = !!d?.self && !!v.data && !self;
   const apps = shown.filter((r) => isUniteApp(r.slug));
   const businesses = shown.filter((r) => !isUniteApp(r.slug));
@@ -42,6 +42,14 @@ export default function UniteDivisionPage() {
               {self && <Link className="cz-btn cz-uw-ghost" href={`/businesses/${self.slug}`}>Public page</Link>}
             </div>
           </div>
+        </section>
+      )}
+      {!!d?.tools?.length && (
+        <section className="cz-features-group" aria-labelledby="uw-d-tools">
+          <h2 id="uw-d-tools" className="v5-section-title">Work with {d.name}</h2>
+          <ul className="cz-uw-links" data-testid="uw-division-tools">
+            {d.tools.map(([href, label, desc]) => <li key={href}><Link href={href}><strong>{label}</strong><small>{desc}</small></Link></li>)}
+          </ul>
         </section>
       )}
       {v.error ? <p className="cz-muted">Unite businesses could not be loaded. <Link href="/ventures">Open the full list</Link>.</p>

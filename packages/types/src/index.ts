@@ -30,6 +30,7 @@ export * from './phase3';
 export * from './plans';
 export * from './one';
 export * from './collab';
+export * from './deal-room';
 export * from './unite-solar';
 export * from './product-sales';
 export * from './module-documents';

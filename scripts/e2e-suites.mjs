@@ -432,6 +432,7 @@ export default suites;
 
 // ---------------- Stage 02 ----------------
 import { createHmac } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
 const B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 function totp(secret) {
   let bits = 0, value = 0; const out = [];
@@ -3426,7 +3427,7 @@ suites.push({
     await webLogin(page, WEB, 'asha@voltepc.example');
     await page.goto(WEB + '/businesses/xpert');
     await page.getByRole('heading', { name: 'Post or find work' }).waitFor();
-    await page.getByRole('link', { name: 'Post a job' }).click();
+    await page.getByRole('link', { name: 'Post work' }).click();
     await page.getByText('Posting through XPERT').waitFor();
     await shot('wave1-xpert');
   },
@@ -3784,6 +3785,142 @@ suites.push({
     await webLogin(page, WEB, 'ravi@sunrise.example');
     await page.goto(WEB + '/dealer');
     await page.locator('[data-dealer-channel="unite-furniture"]').getByText(/Unite Furniture enquiry BIZ-/).waitFor();
+  },
+});
+
+suites.push({
+  name: 'Business deals · the Unite team adds a deal; it shows on the home page with the live count; a business presses Connect and sends interest; Collab with us on home',
+  only: 'desktop',
+  run: async ({ page, WEB, ADMIN, expect, shot }) => {
+    // Manual entry by the Unite team: live at once
+    await adminLogin(page, ADMIN, 'superadmin@collabiz.local');
+    await page.goto(ADMIN + '/business-offers');
+    await page.getByRole('button', { name: 'Add a deal' }).click();
+    const f = page.locator('[data-form="unite-deal"]');
+    await f.getByLabel('Deal owner (Unite Group company)').selectOption({ label: 'Unite Solar' });
+    await f.getByLabel('Title').fill('Solar store franchise for Warangal district');
+    await f.getByLabel('What the deal is').fill('Run a Unite Solar store in Warangal: stock, installation teams and customer leads from Unite Solar.');
+    await f.getByLabel('Type').selectOption('franchise');
+    await f.getByLabel('State or region (optional)').fill('Telangana');
+    await shot('deals-admin-add');
+    await f.getByRole('button', { name: 'Publish deal' }).click();
+    await page.getByText(/Added OPP-|It is live/).first().waitFor();
+    await page.goto(ADMIN + '/deal-agent');
+    await page.locator('[data-form="deal-source"]').getByLabel('Page address (RSS feed or web page)').waitFor();
+    await shot('deals-admin-agent');
+    // The home page: live count, the deal, Connect, and Collab with us
+    await page.context().clearCookies();
+    await page.goto(WEB + '/');
+    const sec = page.locator('[data-home-deals]');
+    await sec.getByRole('heading', { level: 2, name: /\d+ business deals? open now\./ }).waitFor();
+    const card = sec.locator('[data-deal]', { hasText: 'Solar store franchise for Warangal district' });
+    await card.getByText('Added by the Unite team').waitFor();
+    expect((await page.locator('[data-collab-cta]').getAttribute('href')).includes('next=%2Fcollab'), 'Collab with us leads to Collab after sign-in');
+    await shot('deals-home');
+    // "Business deals" opens the deals page, category-wise; the deal opens its dashboard
+    await page.locator('[data-hero-deals]').click();
+    await page.locator('[data-deals-page]').waitFor();
+    await page.locator('[data-deal-categories]').getByRole('link', { name: /Franchise opportunity/ }).waitFor();
+    await page.locator('[data-deal-group="franchise"]').getByRole('heading', { name: 'Franchise opportunity' }).waitFor();
+    await shot('deals-page');
+    await page.locator('[data-deal-categories]').getByRole('link', { name: /Franchise opportunity/ }).click();
+    await page.waitForURL(/\/deals\?category=franchise/);
+    await page.locator('[data-deal-card]', { hasText: 'Solar store franchise for Warangal district' }).getByRole('link').click();
+    await page.locator('[data-deal-dashboard]').waitFor();
+    const dealPath = new URL(page.url()).pathname;
+    for (const h of ['The deal', 'Return on investment', 'Risk meter', 'Securities and protections', 'Market study', 'Documents vault', 'Pictures and videos', 'Expert advice']) await page.getByRole('heading', { level: 2, name: h }).waitFor();
+    await page.locator('[data-risk-meter]').waitFor();
+    expect((await page.locator('[data-connect-signin]').getAttribute('href')).includes(encodeURIComponent(dealPath)), 'Connect asks a visitor to sign in, then returns to the deal');
+    await webLogin(page, WEB, 'deepak@deccan.example');
+    await page.goto(WEB + dealPath);
+    const c = page.locator('[data-connect]');
+    await c.getByLabel('What you bring').fill('We run three electrical shops in Warangal and Karimnagar.');
+    await c.getByRole('button', { name: 'Send interest' }).click();
+    await page.getByText(/Interest sent · EOI-\d{4}-\d{6}/).waitFor();
+    await shot('deals-connect-sent');
+  },
+});
+
+suites.push({
+  name: 'Deal dashboard · the Unite team fills return figures, protections, market study, documents and a picture; a business reads the chart and risk meter, opens what it may, and books an expert session in U meet',
+  only: 'desktop',
+  run: async ({ page, WEB, ADMIN, expect, shot }) => {
+    await webLoginMfa(page, WEB, 'superadmin@collabiz.local');
+    await page.goto(WEB + '/deals');
+    await page.locator('[data-deal-card]', { hasText: 'Solar store franchise for Warangal district' }).getByRole('link').click();
+    await page.locator('[data-deal-dashboard]').waitFor();
+    const dealPath = new URL(page.url()).pathname;
+    await page.locator('[data-edit-dashboard]').click();
+    await page.locator('[data-deal-editor]').waitFor();
+    const roi = page.locator('[data-form="roi"]');
+    await roi.getByLabel('Investment (₹)').fill('1500000');
+    await roi.getByLabel('Monthly revenue (₹)').fill('400000');
+    await roi.getByLabel('Monthly costs (₹)').fill('280000');
+    await roi.getByLabel('Months to set up (no earnings)').fill('2');
+    await roi.getByLabel('Where these figures come from').fill('Average of the running Unite Solar stores in Telangana, FY 2025-26');
+    const sec = page.locator('[data-form="securities"]');
+    await sec.getByRole('button', { name: 'Add a protection' }).click();
+    await sec.getByLabel('Details').fill('Deposit refunded in full on exit after 24 months');
+    await sec.getByLabel('Amount (optional)').fill('₹2,00,000');
+    const m = page.locator('[data-form="market"]');
+    await m.getByLabel('Demand').fill('Rooftop solar enquiries under the PM Surya Ghar subsidy.');
+    await m.getByRole('button', { name: 'Add a source' }).click();
+    await m.getByLabel('Source').fill('PM Surya Ghar portal');
+    await m.getByLabel('Link (optional)').fill('https://pmsuryaghar.gov.in/');
+    await page.locator('[data-save-dashboard]').click();
+    await page.getByText('Dashboard saved.').waitFor();
+    await page.locator('[data-roi-check]').click();
+    await page.getByText(/^Checked by /).waitFor();
+    const up = page.locator('[data-form="deal-file"]');
+    const add = async (kind, title, file) => {
+      await up.getByLabel('Kind').selectOption(kind);
+      await up.getByLabel('Title').fill(title);
+      await up.getByLabel('File').setInputFiles(file);
+      await up.getByRole('button', { name: 'Add file' }).click();
+      await page.locator(`[data-edit-file="${title}"]`).waitFor();
+    };
+    const pdf = (name) => ({ name, mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\n% test document\n') });
+    await add('pitch_deck', 'Franchise pitch deck', pdf('deck.pdf'));
+    await add('agreement', 'Draft franchise agreement', pdf('agreement.pdf'));
+    await add('brochure', 'Store brochure', pdf('brochure.pdf'));
+    await add('image', 'A Unite Solar rooftop', fileURLToPath(new URL('../apps/web/public/photos/energy-rooftop-install.webp', import.meta.url)));
+    await shot('deals-editor');
+    // A visitor sees everything but the locked files
+    await page.context().clearCookies();
+    await page.goto(WEB + dealPath);
+    await page.locator('[data-roi-chart] svg').waitFor();
+    await page.getByText('Pays back · month 15').waitFor();
+    await page.getByText(/Checked by /).first().waitFor();
+    expect(await page.locator('[data-doc="Store brochure"]').getByRole('button', { name: 'Open' }).isVisible(), 'a brochure opens for anyone');
+    await page.locator('[data-doc="Franchise pitch deck"]').getByRole('link', { name: 'Sign in to open' }).waitFor();
+    await page.locator('#media img').first().waitFor();
+    expect(await page.locator('#media img').first().evaluate((i) => i.complete && i.naturalWidth > 0), 'the picture loads');
+    await shot('deals-dashboard-visitor', { fullPage: true });
+    // Deepak (interest sent in the previous suite) opens the deck; the agreement waits for acceptance
+    await webLogin(page, WEB, 'deepak@deccan.example');
+    await page.goto(WEB + dealPath);
+    await page.locator('[data-interest-status="sent"]').waitFor();
+    await page.locator('[data-doc="Franchise pitch deck"]').getByRole('button', { name: 'Open' }).waitFor();
+    await page.locator('[data-doc="Draft franchise agreement"]').getByText('Opens after the owner accepts your interest').waitFor();
+    const ex = page.locator('[data-form="expert"]');
+    await ex.getByLabel('What would you like advice on?').fill('Is the payback realistic for a town of 80,000 people?');
+    const t = new Date(Date.now() + 2 * 86400000); t.setMinutes(0, 0, 0);
+    const local = new Date(t.getTime() - t.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+    await ex.getByLabel('Time that suits you').fill(local);
+    await ex.getByRole('button', { name: 'Book an expert session' }).click();
+    await page.locator('[data-expert-mine]').getByText(/Requested · EXP-\d{4}-\d{6}/).waitFor();
+    await shot('deals-dashboard-member', { fullPage: true });
+    // The Unite team books it in U meet
+    await adminLogin(page, ADMIN, 'superadmin@collabiz.local');
+    await page.goto(ADMIN + '/expert-sessions');
+    const card = page.locator('[data-expert-session]').first();
+    await card.getByRole('button', { name: 'Book 30 minutes in U meet' }).click();
+    await page.getByRole('button', { name: 'Booked' }).click();
+    await page.locator('[data-expert-session]').first().getByRole('link', { name: 'Open U meet room' }).waitFor();
+    await shot('deals-admin-expert');
+    await webLogin(page, WEB, 'deepak@deccan.example');
+    await page.goto(WEB + dealPath);
+    await page.locator('[data-expert-mine]').getByRole('link', { name: 'Join in U meet' }).waitFor();
   },
 });
 
@@ -4495,6 +4632,7 @@ suites.push({
     await page.waitForURL(/\/unite-world\/b\/solar$/);
     await page.getByRole('heading', { level: 1, name: 'Unite Solar' }).waitFor();
     await page.getByTestId('unite-world-bar').waitFor(); // still inside Unite World
+    for (const t of ['Solar desk', 'Energy savings calculator', 'Green energy market']) await page.getByTestId('uw-division-tools').getByRole('link', { name: new RegExp(t) }).waitFor(); // Unite Solar's own tools
     const sunx = page.getByTestId('uw-division-apps').locator('[data-slug="sunx"]');
     await sunx.getByText('Microsite only').waitFor();
     await page.goto(WEB + '/unite-world/b/manufacturing');
@@ -4505,6 +4643,7 @@ suites.push({
     await page.goto(WEB + '/unite-world/apps');
     await page.getByRole('heading', { level: 1, name: 'Unite Apps' }).waitFor();
     await page.getByTestId('uw-apps-count').waitFor();
+    for (const t of ['BIZO', 'Property sales']) await page.getByTestId('uw-apps-now').getByRole('link', { name: new RegExp(t) }).waitFor(); // apps already working in COLLABIZ
     const zuppo = page.getByTestId('uw-apps').locator('[data-slug="zuppo"]');
     await zuppo.getByText('Microsite only').waitFor();
     await page.getByTestId('uw-apps').locator('[data-slug="sunx"]').getByText('Unite Solar').waitFor();
@@ -4547,15 +4686,17 @@ suites.push({
     await page.getByTestId('unite-world-bar').waitFor();
     const cards = page.getByTestId('uw-card');
     await cards.first().waitFor();
-    expect(await cards.count() === 12, 'all twelve Unite World tools have a card');
-    await page.getByTestId('uw-open-businesses').locator('a').first().waitFor(); // real Unite businesses open to partners
-    for (const g of ['Unite Group businesses', 'Unite tools', 'Energy', 'New ventures', 'Unite network', 'Explore Unite Group']) await page.locator('main').getByRole('heading', { name: g, exact: true }).waitFor(); // the sidebar repeats the group names
+    expect(await cards.count() === 11, 'all eleven Unite World tools have a card (the businesses are the tiles above)');
+    await page.getByTestId('uw-open-link').waitFor(); // real counts: Unite businesses open to partners
+    expect(await page.locator('.cz-uw-hero').count() === 0, 'one banner only');
+    for (const t of ['All Unite businesses', 'Unite Apps']) await page.locator('main').getByRole('link', { name: t, exact: true }).first().waitFor(); // Unite businesses are part of Unite World
+    for (const g of ['Unite Group businesses', 'Sell & partner', 'Energy', 'New ventures', 'Unite network', 'Explore Unite Group']) await page.locator('main').getByRole('heading', { name: g, exact: true }).waitFor(); // the sidebar repeats the group names
     await page.locator('main').getByRole('link', { name: 'COLLABIZ → Money → Earnings' }).waitFor();
     expect(await page.locator('.cz-layout[data-world="unite"]').count() === 1, 'Unite World has its own look');
     if (label === 'desktop') {
       const side = page.locator('#cz-sidebar');
       if (await page.getByRole('button', { name: 'Expand menu' }).isVisible()) await page.getByRole('button', { name: 'Expand menu' }).click();
-      for (const n of ['Back to COLLABIZ', 'Unite World home', 'Unite Solar', 'Start a venture with AI', 'New product ideas', 'Energy savings calculator', 'My earnings']) await side.getByRole('link', { name: n, exact: true }).waitFor();
+      for (const n of ['Back to COLLABIZ', 'Unite World', 'Unite Solar', 'Start a venture with AI', 'New product ideas', 'Energy savings calculator', 'My earnings']) await side.getByRole('link', { name: n, exact: true }).waitFor();
       expect(await side.getByRole('link', { name: 'Opportunities', exact: true }).count() === 0, 'COLLABIZ tools are not in the Unite World menu');
       await shot('unite-world');
     } else await shot('unite-world-phone');
@@ -4573,8 +4714,9 @@ suites.push({
       const side = page.locator('#cz-sidebar');
       await side.getByRole('link', { name: 'Unite World' }).waitFor();
       expect(await side.getByRole('link', { name: 'Unite Solar', exact: true }).count() === 0, 'Unite tools are not in the COLLABIZ menu');
-      await page.locator('.cz-mm-bar').getByRole('button', { name: 'Unite World' }).waitFor(); // top menu: one Unite World entry
-      expect(await page.locator('.cz-mm-bar').getByRole('button', { name: 'Explore Unite' }).count() === 0, 'no separate Explore Unite');
+      expect(await page.locator('.cz-mm-bar').count() === 0, 'one menu: no second top menu bar when signed in');
+      expect(await page.getByRole('button', { name: 'Apps and modules' }).count() === 0, 'no third menu in the header');
+      await side.locator('.cz-new-btn').waitFor(); // one New button, in the sidebar
     }
   },
 });
@@ -4595,7 +4737,7 @@ suites.push({
     const cards = page.getByTestId('feature-card');
     await cards.first().waitFor();
     expect(await cards.count() >= 38, 'every module has a card');
-    for (const g of ['Every day', 'Find work', 'My deals', 'Money', 'Network', 'Unite World · Unite businesses', 'Unite World · Energy', 'Account & help']) await page.getByRole('heading', { name: g, exact: true }).waitFor();
+    for (const g of ['Every day', 'Find work', 'My deals', 'Money', 'Network', 'Unite World', 'Unite World · Sell & partner', 'Unite World · Energy', 'Account & help']) await page.getByRole('heading', { name: g, exact: true }).waitFor();
     await page.locator('main').getByText('Earn by referring').first().waitFor();
     await page.locator('main').getByText('COMEARN').first().waitFor(); // brand kept as a subtitle
     await page.getByLabel('Search features').fill('commission');

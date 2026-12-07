@@ -67,12 +67,20 @@ const JOURNEY: [string, string][] = [
   ['Execution', 'Milestones certified with evidence'], ['Earnings', 'Invoiced, received, reconciled'],
 ];
 
+interface DealsSummary {
+  total: number; byType: { category: string; label: string; count: number }[];
+  items: { id: string; title: string; summary: string; categoryLabel: string; city: string | null; region: string | null; source: string; sourceLabel: string; publisher: string | null }[];
+}
+/** Sign-in first, then straight back to the deal (where Connect is). */
+const signInTo = (path: string) => `/login?next=${encodeURIComponent(path)}`;
+
 /** Screen 001 — Public homepage. The featured listing, companies and products are live from the platform; no headline figures are shown. */
 export default function HomePage() {
   const featured = useQuery<any[]>('/public/opportunities');
   const companies = useQuery<any[]>('/public/group-companies');
   const brands = useBrandProducts();
   const products = useQuery<{ slug: string; name: string; tagline: string }[]>('/public/products');
+  const deals = useQuery<DealsSummary>('/public/business-deals?limit=6');
   const opp = (featured.data ?? [])[0];
   const [pick, setPick] = useState('office');
   const picked = PICK.find((x) => x.key === pick) ?? PICK[1];
@@ -88,9 +96,47 @@ export default function HomePage() {
           <p>COLLABIZ connects consultants, EPC contractors, traders, manufacturers and developers with Unite Group and with each other — with protected leads, verified partners and commissions you can trace from introduction to payment.</p>
           <div className="cz-hx-ctas">
             <Link href="/signup" className="cz-hx-btn cz-hx-btn-light">Join as a partner<Icon name="arrow" size={17} /></Link>
-            <Link href="/opportunities/public" className="cz-hx-btn cz-hx-btn-glass">Browse opportunities</Link>
+            <Link href={signInTo('/collab')} className="cz-hx-btn cz-hx-btn-glass" data-collab-cta>Collab with us<Icon name="teams" size={17} /></Link>
+            <Link href="/deals" className="cz-hx-btn cz-hx-btn-glass" data-hero-deals>Business deals</Link>
           </div>
         </div>
+      </section>
+
+      {/* ---------- Business deals: the live count, newest deals and Connect ---------- */}
+      <section id="deals" className="cz-hx-section" aria-labelledby="deals-h" data-home-deals>
+        <div className="cz-hx-deals-head">
+          <div className="cz-hx-head">
+            <p className="cz-hx-eyebrow">Business deals</p>
+            <h2 id="deals-h">{deals.data ? (deals.data.total ? `${deals.data.total} business ${deals.data.total === 1 ? 'deal' : 'deals'} open now.` : 'Business deals, checked before they go live.') : 'Business deals open now.'}</h2>
+            <p className="cz-hx-sub">Franchises, dealerships, joint ventures, contracts, businesses for sale and more. The Unite team checks every deal before it goes live. Open any deal for its full dashboard: return chart, risk meter, protections, market study and documents. Like one? Press Connect to send an expression of interest.</p>
+          </div>
+          <Link href="/deals" className="cz-hx-btn cz-hx-btn-dark">See all business deals<Icon name="arrow" size={16} /></Link>
+        </div>
+        {!!deals.data?.byType.length && (
+          <ul className="cz-hx-deal-types" aria-label="Deal types">
+            {deals.data.byType.slice(0, 10).map((t) => <li key={t.category}><Link className="cz-chip" href={`/deals?category=${t.category}`}>{t.label} · {t.count}</Link></li>)}
+          </ul>
+        )}
+        {deals.loading ? <div className="cz-hx-deals"><Skeleton height={180} /><Skeleton height={180} /><Skeleton height={180} /></div>
+          : !!deals.data?.items.length && (
+            <ul className="cz-hx-deals">
+              {deals.data.items.map((d) => (
+                <li key={d.id} className="cz-hx-deal" data-deal={d.id}>
+                  <div className="cz-hx-deal-tags"><span>{d.categoryLabel}</span><em>{d.sourceLabel}</em></div>
+                  <h3>{d.title}</h3>
+                  <small>{[d.city, d.region].filter(Boolean).join(', ') || 'Location on request'}{d.publisher ? ` · ${d.publisher}` : ''}</small>
+                  <p>{d.summary}</p>
+                  <Link href={`/deals/${d.id}`} className="cz-hx-btn cz-hx-btn-green">View deal &amp; Connect<Icon name="arrow" size={15} /></Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        <ol className="cz-hx-deal-flow" aria-label="How deals get onto the list">
+          {[['Unite team adds deals', 'Unite Group and partner deals entered by hand.'], ['AI agent finds deals', 'It reads approved public pages and drafts deals, each with its source link.'],
+            ['Members post their own', 'Franchises, capacity, contracts and more.'], ['Unite team approves', 'Nothing goes live until a person has checked it.']].map(([t, x], i) => (
+            <li key={t}><span>{i + 1}</span><div><strong>{t}</strong><small>{x}</small></div></li>
+          ))}
+        </ol>
       </section>
 
       {/* ---------- What COLLABIZ is ---------- */}
@@ -284,6 +330,7 @@ export default function HomePage() {
           <p>Verification takes one sitting. Your first protected lead can follow the same day.</p>
           <div className="cz-hx-ctas">
             <Link href="/signup" className="cz-hx-btn cz-hx-btn-light">Join as a partner</Link>
+            <Link href={signInTo('/collab')} className="cz-hx-btn cz-hx-btn-glass">Collab with us</Link>
             <Link href="/club" className="cz-hx-btn cz-hx-btn-glass">Join the Industry Club</Link>
             <Link href="/rfq/new" className="cz-hx-btn cz-hx-btn-glass">Submit a requirement</Link>
           </div>

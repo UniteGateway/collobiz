@@ -10,6 +10,8 @@ export interface OfferView {
   category: string; categoryLabel: string; side: 'offering' | 'seeking'; status: string; statusLabel: string; expiresOn: string; upfrontRequired: boolean; upfrontAmount: number | null;
   eligibility: string | null; territory: string | null; regulated: boolean; checks: string[]; publisher: string; confidential: boolean; isOwner: boolean; publishedAt: string | null;
   moderationNote: string | null; renewals: number; applicants?: number;
+  /** member | unite | agent, and how viewers see it; agent deals carry the public page they came from. */
+  source?: string; sourceLabel?: string; sourceUrl?: string | null; sourceName?: string | null;
 }
 export interface Money { pipelineValue: number; contractValue: number; invoiced: number; collected: number }
 

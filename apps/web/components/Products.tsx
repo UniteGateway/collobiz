@@ -239,7 +239,7 @@ export function WorkPanel({ p, work }: { p: Product; work: { open: number; done:
       <div><strong>{work.open}</strong><span>open jobs posted through {p.name}</span></div>
       <div><strong>{work.done}</strong><span>completed and accepted</span></div>
       <div className="cz-row" style={{ gap: 10, flexWrap: 'wrap' }}>
-        <Link className="cz-btn cz-btn-primary" href={`/micro/new?source=${p.slug}`}>Post a job</Link>
+        <Link className="cz-btn cz-btn-primary" href={`/micro/new?source=${p.slug}`}>Post work</Link>
         <Link className="cz-btn cz-btn-secondary" href="/micro">Find work</Link>
       </div>
       <p className="cz-muted" style={{ margin: 0, fontSize: 13 }}>Posting and applying need a verified COLLABIZ business account. You pay the worker directly; COLLABIZ never holds the money.</p>

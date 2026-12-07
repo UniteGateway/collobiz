@@ -4,6 +4,18 @@ All notable changes to COLLABIZ. Format: [Keep a Changelog](https://keepachangel
 
 ## [Unreleased]
 
+### Business deals and Collab with us
+- Home page: Business deals section with the live count, counts by deal type, the newest deals and a Connect button; "Collab with us" and "See business deals" buttons in the hero, and "Collab with us" in the closing section
+- Connect: an expression of interest (reference EOI-…) the deal owner accepts or declines; contact details are shared only after acceptance
+- Manual entry by the Unite team (Admin → Business deals → Add a deal): live at once, marked "Added by the Unite team"
+- Deal agent (Admin → Deal agent): reads approved public pages (notice boards, "dealers / partners wanted" pages), honours robots.txt, drafts deals with their source link into the checks queue; a person must confirm the source before approving
+- Every deal shows where it came from (member, Unite team, AI agent)
+- Migration 0086; docs: `docs/business-deals.md`; tests: API `business-deals.e2e.ts`, browser suite "Business deals"
+- Business deals page (`/deals`): every live deal by category, with search; investment, payback and risk band on each card. Opened from the home hero and the site header
+- Deal dashboard (`/deals/:id`): return chart from the owner's figures (checked by the Unite team or not), risk meter with every factor listed, securities and protections, market study with sources, documents vault with per-file access (anyone / signed-in / after interest is accepted), pictures and videos, expert advice booked in U meet, and Connect
+- Dashboard editor for the deal owner's admins and the Unite team (`/deals/:id/edit`); Admin → Expert sessions
+- Migration 0087; tests: API `deal-room.e2e.ts`, browser suite "Deal dashboard"
+
 ### Own server
 - `infra/pilot/check-server.sh`: read-only check of system, CPU, memory, disk, chip, ports 80/443, internet, public IP, router/NAT and DNS
 - `setup.sh --tunnel`: Cloudflare Tunnel for a server at an office or home (no public IP or port forwarding; Caddy bound to the server itself; admin IP limits use the visitor's real address)
@@ -13,6 +25,10 @@ All notable changes to COLLABIZ. Format: [Keep a Changelog](https://keepachangel
 - Docs: clone `main`; Cloudflare Tunnel steps; backups; what was tested
 
 ### Unite World
+- One menu when signed in: the second top menu bar and the apps grid are gone (All features lists everything); one + New button whose actions have the same names as the buttons on their pages; public Unite World menu grouped as Main businesses, Unite Apps, Products & property (descriptions corrected for ZUPPO, ProDeal and Prizo)
+- Unite businesses merged into Unite World: one module, "Unite World" (Home, All Unite businesses, Unite Apps, BIZO, Solar desk, Franchise, Property sales); the tool group is now "Sell & partner"; one banner on the Unite World home with a counts line; the public "Unite businesses" menu is now "Unite World"
+- BIZO and Property sales under Unite Apps ("Use now in COLLABIZ"); Solar desk is a tab of Unite Solar; Run a Unite franchise is a tab of Sell Unite products; each main business page lists its own tools
+- Fix: a public page no longer fails with "not a member of the requested organization" when the browser still holds an organization from an earlier sign-in
 - Main business tiles on the Unite World home: Unite Solar, Unite Powertek, Unite Academy, Unite Exim, Unite Fintech, Unite EV, Unite Biofix, Elwin, UNITIF, Unite Manufacturing (Other only when needed), each with its own page `/unite-world/b/<key>`
 - Unite Apps (`/unite-world/apps`): all innovation apps apart from the main businesses, labelled with their main business and "App live" or "Microsite only"
 - Per-app "App features" switch for Unite admins (`unite_ventures.features_enabled`, migration 0085), off for every app except Unite Powertek and LeadDNA: unfinished apps show as a microsite; quote forms, dealer sign-up, the Biofix register and property/course listings stay on
@@ -24,6 +40,7 @@ All notable changes to COLLABIZ. Format: [Keep a Changelog](https://keepachangel
 - Unite World home (`/unite-world`) with real business counts, businesses open to partners, a card per tool and the public Unite Group pages; Enter Unite World card on Home
 - Phone app: one Unite World row opening its own screen
 - Tests: unit test (two worlds, short menu, money kept, way back), browser suite "Unite World" (desktop and phone)
+- Fix: a Unite brand product added later by an admin (for example Unite Tiles) now sits under Unite Manufacturing instead of making an "Other" tile appear
 
 ### Clear app: one sentence, five groups, plain names
 - Menu regrouped by task: Find work, My deals, Money, Unite, Network, on the web sidebar, web top menu and the app's Profile tab
