@@ -7,29 +7,56 @@ import { GuideChat } from './GuideChat';
 import { AppDownload, PageVideos, SocialIcons } from './SiteKit';
 import { MegaAccordion, MegaNav, PUBLIC_MENUS } from './MegaMenu';
 
-/** Full-width mega menus with thumbnails (components/MegaMenu.tsx); an accordion of the same menus on phones. */
+/**
+ * Corporate header: logo, five drop-down menus, Board Rooms, Sign in and Get started. On phones and tablets: logo,
+ * Get started and a menu button that opens a full-screen menu (the same menus as an accordion, then the main actions).
+ */
 export function PublicHeader() {
   const { me } = useSession();
+  const path = usePathname();
+  const [open, setOpen] = React.useState(false);
+  React.useEffect(() => { setOpen(false); }, [path]);
+  React.useEffect(() => {
+    if (!open) return;
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('keydown', key);
+    document.documentElement.style.overflow = 'hidden';
+    return () => { document.removeEventListener('keydown', key); document.documentElement.style.overflow = ''; };
+  }, [open]);
   return (
     <>
       <a href="#main" className="cz-skip">Skip to content</a>
-      <header className="cz-topbar cz-topbar-mega">
-        <details className="cz-public-menu">
-          <summary aria-label="Open menu">Menu</summary>
-          <nav aria-label="Mobile"><MegaAccordion menus={PUBLIC_MENUS} /><Link href="/deals" className="cz-btn cz-btn-ghost">Business deals</Link><Link href="/board-rooms" className="cz-btn cz-btn-ghost">Board Rooms</Link>{me ? <Link href="/dashboard" className="cz-btn cz-btn-accent">My dashboard</Link> : <><Link href="/start" className="cz-btn cz-btn-accent">Get started</Link><Link href="/login" className="cz-btn cz-btn-ghost">Sign in</Link></>}</nav>
-        </details>
+      <header className="cz-topbar cz-topbar-mega cz-ph" data-public-header>
         <Link href="/" className="cz-brand" aria-label="COLLABIZ home"><img src="/brand/collabiz-mark.svg" alt="" width={30} height={30} /><span>collabiz</span></Link>
         <MegaNav menus={PUBLIC_MENUS} />
         <div className="cz-spacer" />
-        <Link href="/deals" className="cz-btn cz-btn-ghost cz-btn-sm" data-deals-nav>Business deals</Link>
-        <Link href="/board-rooms" className="cz-btn cz-btn-ghost cz-btn-sm" data-board-rooms-nav>Board Rooms</Link>
-        {me ? <Link href="/dashboard" className="cz-btn cz-btn-accent cz-btn-sm">My dashboard</Link> : (
-          <>
-            <Link href="/login" className="cz-btn cz-btn-ghost cz-btn-sm cz-hide-xs">Sign in</Link>
-            <Link href="/start" className="cz-btn cz-btn-accent cz-btn-sm">Get started</Link>
-          </>
-        )}
+        <div className="cz-ph-actions">
+          <Link href="/board-rooms" className="cz-ph-link" data-board-rooms-nav aria-current={path?.startsWith('/board-rooms') ? 'page' : undefined}>Board Rooms</Link>
+          {me ? <Link href="/dashboard" className="cz-btn cz-btn-accent cz-btn-sm">My dashboard</Link> : (
+            <>
+              <Link href="/login" className="cz-ph-link cz-ph-signin">Sign in</Link>
+              <Link href="/start" className="cz-btn cz-btn-accent cz-btn-sm">Get started</Link>
+            </>
+          )}
+        </div>
+        <button type="button" className="cz-ph-burger" aria-expanded={open} aria-controls="cz-ph-drawer" aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen(!open)}>
+          <span aria-hidden /><span aria-hidden /><span aria-hidden />
+        </button>
       </header>
+      {open && (
+        <div className="cz-ph-drawer" id="cz-ph-drawer" role="dialog" aria-modal="true" aria-label="Menu">
+          <nav aria-label="Mobile" className="cz-ph-drawer-body">
+            <div className="cz-ph-quick">
+              <Link href="/deals" data-deals-nav><strong>Business deals</strong><small>Checked deals, by category</small></Link>
+              <Link href="/board-rooms"><strong>Board Rooms</strong><small>Discuss and negotiate live</small></Link>
+            </div>
+            <MegaAccordion menus={PUBLIC_MENUS} />
+          </nav>
+          <div className="cz-ph-drawer-foot">
+            {me ? <Link href="/dashboard" className="cz-btn cz-btn-accent cz-btn-lg">My dashboard</Link> : <><Link href="/start" className="cz-btn cz-btn-accent cz-btn-lg">Get started free</Link><Link href="/login" className="cz-btn cz-btn-secondary cz-btn-lg">Sign in</Link></>}
+          </div>
+        </div>
+      )}
     </>
   );
 }

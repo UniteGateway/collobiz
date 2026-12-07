@@ -87,21 +87,36 @@ export default function HomePage() {
   const logos = (products.data ?? []).filter((p) => appBrand(p.slug)?.logo).slice(0, 18);
   return (
     <div data-screen="001" className="cz-hx">
-      {/* ---------- Full hero ---------- */}
-      <section className="cz-hx-hero" aria-labelledby="hx-h">
-        <img className="cz-hx-hero-img" src="/photos/collab-hands.webp" alt="" aria-hidden fetchPriority="high" />
-        <div className="cz-hx-hero-in">
-          <span className="cz-hx-kicker">The Unite-first B2B collaboration network</span>
-          <h1 id="hx-h">Win more business,<br />together.</h1>
-          <p>COLLABIZ connects consultants, EPC contractors, traders, manufacturers and developers with Unite Group and with each other — with protected leads, verified partners and commissions you can trace from introduction to payment.</p>
-          <div className="cz-hx-ctas">
-            <Link href="/signup" className="cz-hx-btn cz-hx-btn-light">Join as a partner<Icon name="arrow" size={17} /></Link>
-            <Link href={signInTo('/collab')} className="cz-hx-btn cz-hx-btn-glass" data-collab-cta>Collab with us<Icon name="teams" size={17} /></Link>
-            <Link href="/deals" className="cz-hx-btn cz-hx-btn-glass" data-hero-deals>Business deals</Link>
-            <Link href="/board-rooms" className="cz-hx-btn cz-hx-btn-glass" data-hero-board-rooms>Board Rooms<Icon name="users" size={17} /></Link>
+      {/* ---------- Hero: one message, one main action, one secondary ---------- */}
+      <section className="cz-hx-hero cz-hv5" aria-labelledby="hx-h">
+        <div className="cz-hv5-in">
+          <div className="cz-hv5-text">
+            <span className="cz-hx-kicker">The Unite-first B2B collaboration network</span>
+            <h1 id="hx-h">Win more business, together.</h1>
+            <p>COLLABIZ connects consultants, EPC contractors, traders, manufacturers and developers with Unite Group and with each other — with protected leads, verified partners and commissions you can trace from introduction to payment.</p>
+            <div className="cz-hx-ctas">
+              <Link href="/signup" className="cz-btn cz-btn-accent cz-btn-lg">Join as a partner<Icon name="arrow" size={17} /></Link>
+              <Link href={signInTo('/collab')} className="cz-btn cz-btn-secondary cz-btn-lg" data-collab-cta>Collab with us</Link>
+            </div>
+            <ul className="cz-hv5-proof" aria-label="Why businesses trust COLLABIZ">
+              <li><Icon name="verify" size={16} />Verified businesses</li>
+              <li><Icon name="lock" size={16} />Protected introductions</li>
+              <li><Icon name="earnings" size={16} />Traceable commissions</li>
+            </ul>
+          </div>
+          <div className="cz-hv5-media" aria-hidden>
+            <img src="/photos/collab-hands.webp" alt="" fetchPriority="high" />
           </div>
         </div>
       </section>
+
+      {/* ---------- Four clear ways in ---------- */}
+      <nav className="cz-hv5-paths" aria-label="Ways in">
+        <Link href="/deals" data-hero-deals><span><Icon name="briefcase" size={20} /></span><strong>Business deals</strong><small>Franchises, dealerships and partnerships, checked by the Unite team</small><em>Browse deals <Icon name="arrow" size={14} /></em></Link>
+        <Link href="/board-rooms" data-hero-board-rooms><span><Icon name="users" size={20} /></span><strong>Board Rooms</strong><small>Sit down with the other side to discuss and negotiate live</small><em>Open rooms <Icon name="arrow" size={14} /></em></Link>
+        <Link href="/opportunities/public"><span><Icon name="opportunities" size={20} /></span><strong>Find work</strong><small>Projects, orders and requirements from verified buyers</small><em>See opportunities <Icon name="arrow" size={14} /></em></Link>
+        <Link href="/partner-with-unite"><span><Icon name="store" size={20} /></span><strong>Sell Unite products</strong><small>Become a dealer and earn on every sale</small><em>Partner with Unite <Icon name="arrow" size={14} /></em></Link>
+      </nav>
 
       {/* ---------- Business deals: the live count, newest deals and Connect ---------- */}
       <section id="deals" className="cz-hx-section" aria-labelledby="deals-h" data-home-deals>

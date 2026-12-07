@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import '@fontsource-variable/inter';
 import '@collabiz/ui/styles.css';
 import { Providers } from '@/components/Providers';
 

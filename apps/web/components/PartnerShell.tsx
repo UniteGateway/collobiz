@@ -20,6 +20,14 @@ export function DemoRibbon() {
   return <div className="cz-demo-ribbon" role="note"><strong>Demonstration environment</strong> · Companies, people and figures shown are sample data for evaluation.</div>;
 }
 
+/** Phones: the pages people use most, always one tap away along the bottom of the screen; "More" opens the full menu. */
+const BOTTOM_NAV = [
+  { href: '/dashboard', label: 'Home', icon: 'home' as const },
+  { href: '/business-offers', label: 'Deals', icon: 'briefcase' as const, children: [{ href: '/deals', label: '' }] },
+  { href: '/board-rooms/mine', label: 'Rooms', icon: 'users' as const, children: [{ href: '/board-rooms', label: '' }] },
+  { href: '/inbox', label: 'Messages', icon: 'messages' as const, children: [{ href: '/chat', label: '' }, { href: '/meetings', label: '' }, { href: '/notifications', label: '' }] },
+];
+
 export function PartnerShell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const { me, logout, switchOrg } = useSession();
@@ -57,6 +65,7 @@ export function PartnerShell({ children }: { children: React.ReactNode }) {
   return (
     <AppShell sections={partnerNav(me, {}, eb5.data, persona.data?.persona, path)} world={unite ? 'unite' : undefined} currentPath={path} product="Partner" tools={tools} userMenu={menu} banner={<DemoRibbon />}
       search={me ? <TopSearch /> : undefined} sidebarHeader={me ? <NewMenu /> : undefined} railable
+      bottomNav={me ? BOTTOM_NAV : []}
       sidebarFooter={me ? <><div className="cz-sidebar-user"><span className="cz-avatar" aria-hidden>{initials}</span><span><strong>{me.fullName}</strong><span>{me.activeOrg?.name ?? 'No organization yet'}</span></span></div><button type="button" className="cz-sidebar-signout" onClick={logout}><Icon name="logout" size={16} />Sign out</button></> : undefined}>
       {unite && (
         <div className="cz-world-bar" data-testid="unite-world-bar" role="note">

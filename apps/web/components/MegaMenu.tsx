@@ -20,6 +20,27 @@ const biz = (slug: string, label: string, desc: string): MegaLink => ({ href: `/
 /** Public site (before sign-in). */
 export const PUBLIC_MENUS: MegaMenuDef[] = [
   {
+    key: 'deals', label: 'Business deals',
+    feature: { href: '/deals', title: 'Business deals, checked before they go live', text: 'Franchises, dealerships, partnerships and contracts, each with its return chart, risk meter and documents.', image: 'deal-handshake', cta: 'See all business deals' },
+    columns: [
+      { title: 'Deals', links: [
+        { href: '/deals', label: 'Business deals', desc: 'Browse by category, then Connect', thumb: 'deal-handshake' },
+        { href: '/board-rooms', label: 'Board Rooms', desc: 'Discuss and negotiate live', thumb: 'team-boardroom' },
+        { href: '/business-offers/new', label: 'Post a deal', desc: 'Offer yours to verified businesses', thumb: 'deal-signing' },
+      ] },
+      { title: 'Find work', links: [
+        { href: '/opportunities/public', label: 'Opportunities', desc: 'Projects and requirements', thumb: 'build-engineers' },
+        { href: '/rfq/new', label: 'Post a requirement', desc: 'Get quotes from verified partners', thumb: 'person-laptop' },
+      ] },
+      { title: 'Buy', links: [
+        { href: '/catalogue', label: 'Catalogue', desc: 'Products and services', thumb: 'trade-warehouse' },
+        { href: '/store', label: 'Store', desc: 'Unite products online', thumb: 'unieco-tableware-range' },
+        { href: '/store/offers', label: 'Store offers', desc: 'Current promotions', thumb: 'unieco-packs' },
+      ] },
+    ],
+    more: [{ href: '/go-eb5/apply', label: 'GO EB5 (US investor programme)' }, { href: '/group-companies', label: 'International businesses' }],
+  },
+  {
     key: 'businesses', label: 'Unite World',
     feature: { href: '/businesses', title: 'Every Unite business in one place', text: 'Main businesses, apps and products — buy, sell or partner with any of them.', image: 'energy-wind-solar', cta: 'Browse all businesses' },
     columns: [
@@ -70,25 +91,6 @@ export const PUBLIC_MENUS: MegaMenuDef[] = [
       { title: 'Rules', links: [
         { href: '/club/terms', label: 'Club terms', desc: 'How membership works', thumb: 'deal-signing' },
         { href: '/club/legal', label: 'Legal documents', desc: 'Agreements and policies', thumb: 'finance-report' },
-      ] },
-    ],
-  },
-  {
-    key: 'market', label: 'Opportunities & trade',
-    feature: { href: '/opportunities/public', title: 'Open opportunities', text: 'Projects, tenders and requirements from Unite and verified businesses.', image: 'build-site-team', cta: 'See opportunities' },
-    columns: [
-      { title: 'Find work', links: [
-        { href: '/opportunities/public', label: 'Opportunities', desc: 'Projects and requirements', thumb: 'build-engineers' },
-        { href: '/rfq/new', label: 'Post a requirement', desc: 'Get quotes from verified partners', thumb: 'person-laptop' },
-      ] },
-      { title: 'Buy', links: [
-        { href: '/catalogue', label: 'Catalogue', desc: 'Products and services', thumb: 'trade-warehouse' },
-        { href: '/store', label: 'Store', desc: 'Unite products online', thumb: 'unieco-tableware-range' },
-        { href: '/store/offers', label: 'Store offers', desc: 'Current promotions', thumb: 'unieco-packs' },
-      ] },
-      { title: 'Global', links: [
-        { href: '/go-eb5/apply', label: 'GO EB5', desc: 'US investor programme enquiry', thumb: 'global-skyline' },
-        { href: '/group-companies', label: 'International businesses', desc: 'Unite Group worldwide', thumb: 'trade-ship' },
       ] },
     ],
   },
@@ -158,12 +160,14 @@ export function MegaNav({ menus, label = 'Primary' }: { menus: MegaMenuDef[]; la
   const hover = (k: string | null, ms: number) => { clearTimeout(timer.current); timer.current = setTimeout(() => { by.current = 'hover'; setOpen(k) }, ms) }
   const click = (k: string) => { clearTimeout(timer.current); if (open === k && by.current === 'click') setOpen(null); else { by.current = 'click'; setOpen(k) } }
   const active = (m: MegaMenuDef) => [m.feature.href, ...m.columns.flatMap((c) => c.links.map((l) => l.href))].some((h) => h !== '/' && (path === h || path?.startsWith(h + '/')))
+  // Only one menu is marked current, even when a page is listed under two menus.
+  const activeKey = menus.find(active)?.key
   return (
     <div className="cz-mm" ref={root} onMouseLeave={() => hover(null, 180)}>
       <nav aria-label={label} className="cz-mm-nav">
         {menus.map((m) => (
           <button key={m.key} type="button" className="cz-mm-trigger" data-mega={m.key} aria-expanded={open === m.key} aria-controls={`mm-${m.key.replace(/\W/g, '')}`}
-            data-active={active(m) || undefined} onClick={() => click(m.key)} onMouseEnter={() => hover(m.key, open ? 0 : 120)}>
+            data-active={m.key === activeKey || undefined} onClick={() => click(m.key)} onMouseEnter={() => hover(m.key, open ? 0 : 120)}>
             {m.label}<svg viewBox="0 0 12 12" width="10" height="10" aria-hidden><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg>
           </button>
         ))}

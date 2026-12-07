@@ -4,6 +4,13 @@ All notable changes to COLLABIZ. Format: [Keep a Changelog](https://keepachangel
 
 ## [Unreleased]
 
+### New look: corporate design, simpler menus, phone first
+- New typeface (Inter, OFL licence) and a refreshed design layer: cleaner cards, headings and buttons
+- Site header rebuilt: five menus (Business deals first, then Unite World, Partner & earn, Industry Club, Company) with Board Rooms, Sign in and Get started on the right. Only one menu is marked as the current section
+- Phone and tablet: a full-screen menu with Business deals and Board Rooms as quick cards, the menus as an accordion, and Get started / Sign in buttons at the bottom
+- Home page: a split hero (message and photo) with "Join as a partner" and "Collab with us", followed by four cards: Business deals, Board Rooms, Find work, Sell Unite products
+- Signed-in app: the sidebar now shows labels by default (it can still be folded to icons); on phones a bottom bar gives Home, Deals, Rooms, Messages and More; page banners are shorter on phones
+
 ### Screen registry moved to the admin console
 - The internal screen list (every route, access rule and build status) is no longer on the public site: `/registry` now shows "page not found". The Unite team finds it in Admin → Operations → Screen registry (`/screens`)
 
