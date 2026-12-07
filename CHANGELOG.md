@@ -4,6 +4,14 @@ All notable changes to COLLABIZ. Format: [Keep a Changelog](https://keepachangel
 
 ## [Unreleased]
 
+### Board Rooms
+- Anyone with a business account opens a board room for a deal, project, investment or general business talk: open (listed, join with the owner's approval), invite only, or one-on-one
+- Confidential rooms record each member's agreement to confidentiality before they come in
+- Discussion stored encrypted; proposals the other side accepts or declines; "Go live" starts a U meet call for every member
+- After signing: "Open board room" on an executed agreement makes one private room for both businesses
+- Links: site header, home hero, footer, app menu (My deals), the deal dashboard's Board room section
+- Migration 0088; docs: `docs/board-rooms.md`; tests: API `board-rooms.e2e.ts`, browser suite "Board Rooms"
+
 ### Business deals and Collab with us
 - Home page: Business deals section with the live count, counts by deal type, the newest deals and a Connect button; "Collab with us" and "See business deals" buttons in the hero, and "Collab with us" in the closing section
 - Connect: an expression of interest (reference EOI-…) the deal owner accepts or declines; contact details are shared only after acceptance

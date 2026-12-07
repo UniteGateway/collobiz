@@ -4757,3 +4757,74 @@ suites.push({
   },
 });
 
+
+suites.push({
+  name: 'Board Rooms · a business opens a confidential room from the header link; another asks to join and is let in; they negotiate with a proposal and go live in U meet; the deal dashboard shows its rooms',
+  only: 'desktop',
+  run: async ({ page, WEB, expect, shot }) => {
+    await page.context().clearCookies();
+    await page.goto(WEB + '/');
+    await page.locator('[data-board-rooms-nav]').click();
+    await page.locator('[data-board-rooms-page]').waitFor();
+    await shot('board-rooms-list', { fullPage: true });
+    // Deepak opens a room
+    await webLogin(page, WEB, 'deepak@deccan.example');
+    await page.goto(WEB + '/board-rooms/new');
+    const f = page.locator('[data-form="board-room"]');
+    await f.getByLabel('Room name').fill('Hanamkonda warehouse sharing');
+    await f.getByLabel('What is the room for?').fill('Share a warehouse and delivery routes in Hanamkonda with one or two distributors.');
+    await f.locator('[data-access="open"] input').check();
+    await f.getByLabel(/^Confidential/).check();
+    await shot('board-rooms-new');
+    await f.getByRole('button', { name: 'Create the room' }).click();
+    await page.locator('[data-board-room]').waitFor();
+    const roomPath = new URL(page.url()).pathname;
+    const c = page.locator('[data-form="message"]');
+    await c.getByLabel('Message').fill('Welcome. We have 8,000 sq ft free from January.');
+    await c.getByRole('button', { name: 'Send' }).click();
+    await page.locator('[data-messages] [data-msg="message"]', { hasText: '8,000 sq ft' }).waitFor();
+    await c.getByLabel('Send as a proposal').check();
+    await c.getByLabel(/^Your proposal/).fill('₹18 per sq ft a month, 3-year term, shared loading bay.');
+    await c.getByRole('button', { name: 'Make proposal' }).click();
+    await page.locator('[data-proposal-status="open"]').waitFor();
+    // Ravi finds it in the list and asks to join, agreeing to confidentiality
+    await page.context().clearCookies();
+    await webLogin(page, WEB, 'ravi@sunrise.example');
+    await page.goto(WEB + '/board-rooms');
+    await page.locator('[data-room-card]', { hasText: 'Hanamkonda warehouse sharing' }).getByRole('link').first().click();
+    const j = page.locator('[data-form="join-room"]');
+    await j.getByLabel('Who you are and why you want to join').fill('Sunrise runs 40 delivery vans across Warangal district.');
+    expect(await j.getByRole('button', { name: 'Ask to join' }).isDisabled(), 'confidentiality must be agreed first');
+    await j.getByLabel(/keep what is shared in this room confidential/).check();
+    await j.getByRole('button', { name: 'Ask to join' }).click();
+    await page.locator('[data-join-status="requested"]').waitFor();
+    // Deepak lets Ravi in
+    await page.context().clearCookies();
+    await webLogin(page, WEB, 'deepak@deccan.example');
+    await page.goto(WEB + roomPath);
+    await page.locator('[data-requests] [data-request]').getByRole('button', { name: 'Let in' }).click();
+    await page.locator('[data-members]').getByText('agreed to confidentiality').nth(1).waitFor();
+    // Ravi accepts the proposal and goes live
+    await page.context().clearCookies();
+    await webLogin(page, WEB, 'ravi@sunrise.example');
+    await page.goto(WEB + roomPath);
+    const p = page.locator('[data-proposal-status="open"]');
+    await p.getByRole('button', { name: 'Accept' }).click();
+    await page.locator('[data-proposal-status="accepted"]').waitFor();
+    await page.locator('[data-msg="system"]', { hasText: 'accepted' }).waitFor();
+    await shot('board-room-discussion');
+    await page.locator('[data-go-live]').click();
+    await page.waitForURL(/\/meetings\/[^/]+\/room/);
+    await page.goto(WEB + roomPath);
+    await page.locator('[data-join-live]').waitFor();
+    await page.goto(WEB + '/board-rooms/mine');
+    await page.locator('[data-room-card]', { hasText: 'Hanamkonda warehouse sharing' }).getByText('You are in').waitFor();
+    // The deal dashboard has a Board room section
+    await page.goto(WEB + '/deals');
+    await page.locator('[data-deals-page] [data-deal-card], [data-deals-empty]').first().waitFor();
+    if (await page.locator('[data-deal-card]').count()) {
+      await page.locator('[data-deal-card]').first().getByRole('link').first().click();
+      await page.locator('[data-dr-section="board-room"]').waitFor();
+    }
+  },
+});

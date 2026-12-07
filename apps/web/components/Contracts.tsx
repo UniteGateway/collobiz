@@ -50,6 +50,7 @@ export function ContractPanel({ id, onChanged }: { id: string; onChanged?: () =>
   const amend = useMutation(async () => done(await api.post<any>(`/contracts/${id}/amend`)));
   const terminate = useMutation(async () => done(await api.post(`/contracts/${id}/terminate`, { reason })));
   const startProject = useMutation(async () => { const pr = await api.post<any>(`/contracts/${id}/project`, { startDate: proj.startDate, endDate: proj.endDate, site: proj.site || undefined }); router.push(`/projects/${pr.id}/milestones`); return pr; });
+  const boardRoom = useMutation(async () => { const r = await api.request<{ id: string }>('POST', `/board-rooms/from-agreement/${id}`, {}, { idempotent: true }); router.push(`/board-rooms/${r.id}`); return r; });
   const download = async (vid: string, code: string, n: number) => {
     const text = await api.request<string>('GET', `/contracts/${id}/versions/${vid}/text`);
     const url = URL.createObjectURL(new Blob([typeof text === 'string' ? text : JSON.stringify(text)], { type: 'text/plain' }));
@@ -57,7 +58,7 @@ export function ContractPanel({ id, onChanged }: { id: string; onChanged?: () =>
   };
   if (q.loading) return <LoadingState />;
   if (q.error) return <ApiErrorView error={q.error} onRetry={q.reload} />;
-  const err = save.error ?? submit.error ?? decide.error ?? sign.error ?? signUpload.error ?? amend.error ?? terminate.error ?? startProject.error;
+  const err = save.error ?? submit.error ?? decide.error ?? sign.error ?? signUpload.error ?? amend.error ?? terminate.error ?? startProject.error ?? boardRoom.error;
   const p = c.permissions;
   return (
     <Card title={`${c.kindLabel} ${c.code}`} actions={<StatusBadge status={c.status} />}>
@@ -71,6 +72,12 @@ export function ContractPanel({ id, onChanged }: { id: string; onChanged?: () =>
         ...(c.supersededById ? [['Superseded', 'by an executed amendment'] as [string, React.ReactNode]] : []),
         ...(c.terminationReason ? [['Termination reason', c.terminationReason] as [string, React.ReactNode]] : []),
       ]} />
+      {c.status === 'executed' && (
+        <div className="cz-br-signed" data-agreement-board-room>
+          <div><strong>Signed by both sides.</strong> Keep talking in a private, confidential board room for the two businesses: discuss, agree changes as proposals, and go live on video.</div>
+          <Button variant="secondary" loading={boardRoom.pending} onClick={() => boardRoom.run()}>Open board room</Button>
+        </div>
+      )}
       <h3>Versions</h3>
       <ol className="cz-thread" aria-label="Contract versions">
         {c.versions.map((v: any) => (

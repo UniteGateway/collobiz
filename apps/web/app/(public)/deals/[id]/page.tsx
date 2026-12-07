@@ -6,6 +6,7 @@ import { Alert, Button, Icon, Skeleton, TextArea, TextInput, type IconName } fro
 import { api } from '@/lib/api';
 import { isNotFound, useMutation, useQuery } from '@/lib/hooks';
 import { send } from '@/components/Collab';
+import { RoomCard, type RoomSummary } from '@/components/BoardRooms';
 import { RISK_DOT, RiskGauge, RoiChart, VideoEmbed, fileSize, rupees, type Dashboard } from '@/components/DealRoom';
 
 const DOC_ICON: Record<string, IconName> = { presentation: 'documents', pitch_deck: 'rocket', agreement: 'contracts', brochure: 'bookmark', financials: 'earnings', licence: 'award', other: 'documents' };
@@ -26,6 +27,7 @@ function Section({ id, icon, title, sub, badge, children }: { id: string; icon: 
 export default function DealDashboard() {
   const { id } = useParams<{ id: string }>();
   const q = useQuery<Dashboard>(`/public/deals/${id}`);
+  const rooms = useQuery<RoomSummary[]>('/public/board-rooms', { deal: id });
   const [bring, setBring] = useState(''); const [msg, setMsg] = useState('');
   const [topic, setTopic] = useState(''); const [slots, setSlots] = useState(['', '', '']);
   const [docTab, setDocTab] = useState('all');
@@ -46,7 +48,7 @@ export default function DealDashboard() {
   const place = [d.city, d.region].filter(Boolean).join(', ') || 'Location on request';
   const docs = d.documents.filter((x) => docTab === 'all' || x.kind === docTab);
   const kinds = [...new Map(d.documents.map((x) => [x.kind, x.kindLabel])).entries()];
-  const tabs: [string, string][] = [['overview', 'Overview'], ['return', 'Return'], ['risk', 'Risk'], ['protections', 'Protections'], ['market', 'Market study'], ['documents', 'Documents'], ['media', 'Pictures & videos'], ['expert', 'Expert advice']];
+  const tabs: [string, string][] = [['overview', 'Overview'], ['return', 'Return'], ['risk', 'Risk'], ['protections', 'Protections'], ['market', 'Market study'], ['documents', 'Documents'], ['media', 'Pictures & videos'], ['expert', 'Expert advice'], ['board-room', 'Board room']];
 
   return (
     <div className="cz-dr" data-deal-dashboard={d.id}>
@@ -182,6 +184,11 @@ export default function DealDashboard() {
                   <div><Button type="submit" loading={expert.pending} disabled={!topic.trim() || !slots[0]}>Book an expert session</Button></div>
                 </form>
               )}
+            </Section>
+            <Section id="board-room" icon="users" title="Board room" sub="Talk it through live with the owner and other businesses. The owner lets people in."
+              badge={v.isOwner || v.canEdit ? <Link className="cz-btn cz-btn-secondary cz-btn-sm" href={`/board-rooms/new?deal=${d.id}`} data-open-deal-room>Open a board room</Link> : undefined}>
+              {rooms.data?.length ? <ul className="cz-br-cards">{rooms.data.map((r) => <RoomCard key={r.id} r={r} />)}</ul>
+                : <div className="cz-dr-empty" data-deal-rooms-empty>{v.isOwner || v.canEdit ? <>No board room for this deal yet. <Link href={`/board-rooms/new?deal=${d.id}`}>Open one</Link> so interested businesses can ask to join and talk live.</> : <>No open board room for this deal yet. <Link href="/board-rooms">See all board rooms</Link>.</>}</div>}
             </Section>
           </div>
 

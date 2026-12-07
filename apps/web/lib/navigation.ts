@@ -13,6 +13,7 @@ export const MODULES: Module[] = [
   { key: 'dealer', label: 'Sell Unite products', icon: 'briefcase', home: '/dealer', match: ['/dealer', '/franchise'], tabs: [['/dealer', 'Sell Unite products'], ['/franchise', 'Run a Unite franchise']] },
   { key: 'board', label: 'Industry Club', icon: 'sector', home: '/board', match: ['/board', '/club/products', '/club/power', '/club/agreements'], tabs: [['/board', 'My club board'], ['/club/products', 'My products'], ['/club/agreements', 'Agreements'], ['/club/power', 'Buy power']] },
   { key: 'collab', label: 'Collaborations', brand: 'Collab', icon: 'teams', home: '/collab', match: ['/collab'], tabs: [['/collab', 'Find collaborations'], ['/collab/have-need', 'What I have & need'], ['/powertrade', 'Energy & Business Tie-Ups'], ['/collab/matches', 'Matches'], ['/collab/requests', 'Requests & deals'], ['/collab/programs', 'Unite programmes'], ['/collab/workspace', 'My collaborations']] },
+  { key: 'board-rooms', label: 'Board Rooms', icon: 'users', home: '/board-rooms/mine', match: ['/board-rooms'], tabs: [['/board-rooms/mine', 'My board rooms'], ['/board-rooms', 'Open rooms'], ['/board-rooms/new', 'Create a room']] },
   { key: 'business-offers', label: 'Business Offers', icon: 'briefcase', home: '/business-offers', match: ['/business-offers'], tabs: [['/business-offers', 'Browse'], ['/business-offers/new', 'Publish'], ['/business-offers/mine', 'My offers']] },
   { key: 'opportunities', label: 'Opportunities', icon: 'opportunities', home: '/marketplace', match: ['/discover', '/marketplace', '/opportunities', '/my/opportunities', '/feed', '/rfq', '/ai/matching', '/offers', '/one', '/radar'],
     tabs: [['/discover', 'Today'], ['/marketplace', 'Browse'], ['/one', 'COLLABIZ ONE'], ['/radar', 'Radar'], ['/offers', 'Offers for you'], ['/ai/matching', 'AI matches'], ['/feed', 'Recommended'], ['/my/opportunities', 'My applications'], ['/marketplace/saved', 'Saved & alerts'], ['/marketplace/categories', 'Categories'], ['/marketplace/map', 'Map']] },
@@ -73,6 +74,7 @@ const DESC: Record<string, string> = {
   board: 'List your products in the Unite Industry Club, sign club agreements, buy power',
   collab: 'Say what you have and need, and get matched with partners',
   'business-offers': 'Publish or answer offers from other businesses',
+  'board-rooms': 'Discuss and negotiate deals live, in open, invite-only or one-on-one rooms',
   opportunities: 'Projects, orders and requirements to apply for, with AI matches',
   leads: 'Register leads so your introductions are protected, and track them',
   collaboration: 'Find partners, build teams and consortiums for bigger work',
@@ -149,7 +151,7 @@ function eb5Section(e?: Eb5Me | null): NavSection | null {
 /** COLLABIZ module groups, shared by the sidebar and the signed-in mega menu: [title, module keys, folded by default]. */
 export const NAV_GROUPS: [string, string[], boolean][] = [
   ['Find work', ['opportunities', 'tenders', 'business-offers', 'leads', 'comearn'], true],
-  ['My deals', ['collab', 'collaboration', 'projects', 'micro', 'commit', 'capacity', 'pools', 'trading'], true],
+  ['My deals', ['collab', 'board-rooms', 'collaboration', 'projects', 'micro', 'commit', 'capacity', 'pools', 'trading'], true],
   ['Money', ['earnings', 'books', 'proof', 'invest'], true],
   ['Network', ['community', 'global', 'growth'], true],
 ];

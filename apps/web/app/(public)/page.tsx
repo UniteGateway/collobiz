@@ -98,6 +98,7 @@ export default function HomePage() {
             <Link href="/signup" className="cz-hx-btn cz-hx-btn-light">Join as a partner<Icon name="arrow" size={17} /></Link>
             <Link href={signInTo('/collab')} className="cz-hx-btn cz-hx-btn-glass" data-collab-cta>Collab with us<Icon name="teams" size={17} /></Link>
             <Link href="/deals" className="cz-hx-btn cz-hx-btn-glass" data-hero-deals>Business deals</Link>
+            <Link href="/board-rooms" className="cz-hx-btn cz-hx-btn-glass" data-hero-board-rooms>Board Rooms<Icon name="users" size={17} /></Link>
           </div>
         </div>
       </section>
