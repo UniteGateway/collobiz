@@ -4,6 +4,9 @@ All notable changes to COLLABIZ. Format: [Keep a Changelog](https://keepachangel
 
 ## [Unreleased]
 
+### Screen registry moved to the admin console
+- The internal screen list (every route, access rule and build status) is no longer on the public site: `/registry` now shows "page not found". The Unite team finds it in Admin → Operations → Screen registry (`/screens`)
+
 ### Clearer names
 - "Business Offers" is now "Business deals" everywhere (web menu, pages, mobile, admin, notifications), the same name visitors see in the site header. Web addresses are unchanged
 - "Publish an offer" is now "Post a deal"; "My offers" is now "My posted deals"

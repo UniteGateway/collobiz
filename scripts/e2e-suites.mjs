@@ -40,10 +40,14 @@ const suites = [
     },
   },
   {
-    name: 'Stage 01 · registry lists 165 screens',
-    run: async ({ page, WEB, expect }) => {
-      await page.goto(WEB + '/registry');
-      await page.locator('table tbody tr').first().waitFor();
+    name: 'Stage 01 · registry lists 165 screens, for the Unite team only (not on the public site)',
+    run: async ({ page, WEB, ADMIN, expect }) => {
+      const pub = await page.goto(WEB + '/registry');
+      expect(pub?.status() === 404, `the public site must not show the registry (got ${pub?.status()})`);
+      expect(!(await page.locator('table tbody tr').count()), 'no screen list on the public site');
+      await adminLogin(page, ADMIN, 'superadmin@collabiz.local');
+      await page.goto(ADMIN + '/screens');
+      await page.locator('[data-screen-registry] table tbody tr').first().waitFor();
       const n = await page.locator('table tbody tr').count();
       expect(n === 165, `expected 165 rows, got ${n}`);
     },
