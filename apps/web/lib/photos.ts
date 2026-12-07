@@ -21,7 +21,7 @@ export const MODULE_PHOTO: Record<string, string> = {
 export const PROGRAMMES: { title: string; text: string; href: string; photo: string }[] = [
   { title: 'Unite Solar', text: 'Quote rooftop, EPC and PPA solar; franchise and store network.', href: '/unite-solar', photo: 'energy-panel-roof' },
   { title: 'Powertek products', text: '360+ power and solar products — anyone can sell and earn.', href: '/powertek', photo: 'energy-wind-sunset' },
-  { title: 'Business offers', text: 'Share capacity, find partners, close collaborations.', href: '/business-offers', photo: 'deal-handshake' },
+  { title: 'Business deals', text: 'Share capacity, find partners, close collaborations.', href: '/business-offers', photo: 'deal-handshake' },
   { title: 'Tenders & projects', text: 'Bid together, deliver milestones, get paid on certification.', href: '/tenders', photo: 'build-site-team' },
   { title: 'Trade & XCHANGE', text: 'RFQs, purchase orders, barter and part-cash deals.', href: '/xchange', photo: 'trade-port' },
   { title: 'Energy marketplace', text: 'Unite Green Park — plants, buyers, delivered cost and licensed traders.', href: '/energy', photo: 'energy-wind-solar' },

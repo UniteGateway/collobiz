@@ -1,11 +1,11 @@
 /**
- * COLLAB + BUSINESS OFFERS — the core journey (tested in test/collab.e2e.ts):
+ * COLLAB + BUSINESS DEALS — the core journey (tested in test/collab.e2e.ts):
  *
  *   What I have → What I need → Matching → Application → Commercial proposal → Agreement → Execution → Earnings
  *
  *  - Assets and needs are an organisation's own; resources marked "verified partners" are visible to verified partners
  *    for reverse matching. Verification of a resource covers that resource only.
- *  - A business offer is ONE opportunity record (route `partner_listing`) plus its offer details. Partners draft; only
+ *  - A business deal is ONE opportunity record (route `partner_listing`) plus its offer details. Partners draft; only
  *    verified organisations submit; COLLABIZ moderators approve with the checks they actually did. Regulated categories
  *    (business sale, acquisition, urgent exit, investment) are discovery only and never transacted here.
  *  - Applications reuse the opportunity application flow. Once the owner shortlists or accepts, either party may send a
@@ -300,7 +300,7 @@ export class CollabController implements OnModuleInit, OnModuleDestroy {
     return { offers, programs, partners, empty: false, note: 'Matches are suggestions from the rules shown with each one. They are not offers of work or guarantees of income.' };
   }
 
-  // ------------------------------------------------------------------ 4. business offers
+  // ------------------------------------------------------------------ 4. business deals
   /** Offers inside a Unite first-look window are visible only to that Unite company (and the publisher, via “mine”). */
   private visibleNow(ctx: RequestContext) {
     return or(isNull(businessOffers.uniteReviewUntil), sql`${businessOffers.uniteReleasedAt} is not null`, lt(businessOffers.uniteReviewUntil, new Date()), ctx.orgId ? eq(businessOffers.uniteReviewOrgId, ctx.orgId) : undefined);
@@ -355,7 +355,7 @@ export class CollabController implements OnModuleInit, OnModuleDestroy {
         code, title: b.title, summary: b.summary, sector: b.sector, kind: b.side === 'offering' ? 'service' : 'project', route: 'partner_listing', source: 'partner_listing', city: b.city, region: b.region, country: b.country,
         estimatedValue: b.estimatedValue, visibility: 'verified_partners', minLevel: 'verified', ownerOrgId: orgId, status: 'draft', listed: false, buyerConfidential: b.confidential, createdBy: ctx.userId,
       }).returning();
-      await tx.insert(opportunityEvents).values({ opportunityId: o.id, version: 1, fromStatus: null, toStatus: 'draft', reason: 'Business offer drafted', actorUserId: ctx.userId });
+      await tx.insert(opportunityEvents).values({ opportunityId: o.id, version: 1, fromStatus: null, toStatus: 'draft', reason: 'Business deal drafted', actorUserId: ctx.userId });
       await tx.insert(businessOffers).values({ opportunityId: o.id, category: b.category, side: b.side, expiresOn: b.expiresOn, upfrontRequired: b.upfrontRequired, upfrontAmount: b.upfrontAmount ?? null, eligibility: b.eligibility, territory: b.territory, assetIds: b.assetIds, uniteFirstConsent: b.uniteFirstConsent });
       await this.audit.record(ctx, { action: 'business_offer.created', objectType: 'opportunity', objectId: o.id, after: { code, category: b.category } }, tx as unknown as Db);
       return o.id;
@@ -462,7 +462,7 @@ export class CollabController implements OnModuleInit, OnModuleDestroy {
         if (org?.v !== 'verified') throw new ConflictException('The publisher is no longer verified');
         const v = await this.setOfferStatus(ctx, r.b, 'verified', { ...stamp, checks: b.checks }, t);
         await this.setOfferStatus(ctx, v, 'active', {}, t);
-        if (r.o.status === 'draft') await this.opps.transition(ctx, id, 'qualification', 'Business offer verified and published', t, undefined, { listed: true, publishedAt: new Date() });
+        if (r.o.status === 'draft') await this.opps.transition(ctx, id, 'qualification', 'Business deal verified and published', t, undefined, { listed: true, publishedAt: new Date() });
         // Unite first: with the publisher's consent, the matching Unite company gets a first look before everyone else.
         const reviewer = r.b.uniteFirstConsent && !r.b.uniteReviewUntil ? await this.uniteReviewerFor(r.o) : null;
         if (reviewer) {
@@ -476,7 +476,7 @@ export class CollabController implements OnModuleInit, OnModuleDestroy {
       else await this.setOfferStatus(ctx, r.b, 'active', stamp, t);
     });
     if (firstLook) await this.notifyOrg(firstLook, `First look: ${r.o.title}`, `A verified partner offered Unite companies the first look at ${r.o.code} for ${UNITE_FIRST_HOURS} hours before it is listed for everyone. Say whether you are interested or pass.`, `/business-offers/${id}`);
-    await this.notifyOrg(r.o.ownerOrgId, `Your offer ${r.o.code}: ${b.decision === 'approve' ? (firstLook ? `approved — Unite first look for ${UNITE_FIRST_HOURS} hours, then listed` : 'published') : b.decision === 'reinstate' ? 'reinstated' : b.decision === 'reject' ? 'not approved' : 'suspended'}`, b.note ?? 'Your business offer has been reviewed.', `/business-offers/${id}`);
+    await this.notifyOrg(r.o.ownerOrgId, `Your offer ${r.o.code}: ${b.decision === 'approve' ? (firstLook ? `approved — Unite first look for ${UNITE_FIRST_HOURS} hours, then listed` : 'published') : b.decision === 'reinstate' ? 'reinstated' : b.decision === 'reject' ? 'not approved' : 'suspended'}`, b.note ?? 'Your business deal has been reviewed.', `/business-offers/${id}`);
     return this.offerDetail(ctx, id);
   }
 
@@ -878,7 +878,7 @@ export class CollabController implements OnModuleInit, OnModuleDestroy {
     const share = t.sharePercent != null ? ` (${t.sharePercent}% ${t.pricingModel === 'commission' ? 'commission on sales' : 'revenue share'})` : '';
     const text = [
       `COLLABORATION AGREEMENT — ${code}`, 'DRAFT TEMPLATE — SUBJECT TO LEGAL REVIEW BEFORE USE', '',
-      `Client (pays): ${nm(payer)}`, `Provider (delivers): ${nm(provider)}`, `Reference: business offer ${r.o.code} — ${r.o.title} (${offerCategoryLabel(r.b.category)}), proposal round ${p.round}`, '',
+      `Client (pays): ${nm(payer)}`, `Provider (delivers): ${nm(provider)}`, `Reference: business deal ${r.o.code} — ${r.o.title} (${offerCategoryLabel(r.b.category)}), proposal round ${p.round}`, '',
       'Scope', t.scope, '', 'Deliverables', t.deliverables, '',
       'Consideration', `Pricing: ${PRICING_LABELS[t.pricingModel]}${share}. Total value for the term: ${inr(t.value)} (exclusive of applicable taxes).`, `Payment terms: ${t.paymentTerms}`, '',
       'Term', `${t.durationMonths} months from ${t.startDate}, unless ended earlier in writing.`, '',

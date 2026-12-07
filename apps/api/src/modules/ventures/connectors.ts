@@ -30,7 +30,7 @@ export class ConnectorService {
         return rows.map((r) => ({ id: r.id, type: 'capacity', title: r.title, subtitle: `${r.units} ${capacityTypeLabel(r.type).toLowerCase()} · ${[r.city, r.state].filter(Boolean).join(', ')} · ${r.fromDate} to ${r.toDate}`, ownerOrgId: r.orgId }));
       }
       case 'offers': {
-        // Same visibility as the public Business Offers list: open, not expired, and out of any Unite first-look window.
+        // Same visibility as the public Business deals list: open, not expired, and out of any Unite first-look window.
         const rows = await this.db.select({ b: businessOffers, o: opportunities }).from(businessOffers).innerJoin(opportunities, eq(opportunities.id, businessOffers.opportunityId))
           .where(and(inArray(businessOffers.status, OFFER_OPEN), sql`${businessOffers.expiresOn} >= current_date`, or(isNull(businessOffers.uniteReviewUntil), isNotNull(businessOffers.uniteReleasedAt), lt(businessOffers.uniteReviewUntil, new Date()))))
           .orderBy(desc(businessOffers.createdAt)).limit(8);

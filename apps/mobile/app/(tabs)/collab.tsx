@@ -80,7 +80,7 @@ export default function CollabTab() {
               </Pressable>
             ))}
             {m.data.programs.map((x) => <Row key={x.program.id} icon="business-outline" title={x.program.name} subtitle={`${x.reasons[0]?.text ?? ''} · Unite programme`} onPress={() => router.push('/ventures' as never)} chevron />)}
-            {!m.data.offers.length && !m.data.programs.length && <Row icon="search" title="No matches yet" subtitle="Publish an offer so others can find you" onPress={() => router.push('/post' as never)} chevron />}
+            {!m.data.offers.length && !m.data.programs.length && <Row icon="search" title="No matches yet" subtitle="Post a deal so others can find you" onPress={() => router.push('/post' as never)} chevron />}
           </>
         )}
       </Section>

@@ -23,10 +23,10 @@ export default function CollabMatches() {
       {m.error ? <ApiErrorView error={m.error} onRetry={m.reload} /> : !d ? <LoadingState /> : d.empty ? (
         <Card><EmptyState icon="teams" title="Tell us what you have and need first" action={<ButtonLink href="/collab">Start</ButtonLink>}>Matches come from the resources and needs you declare in Collab.</EmptyState></Card>
       ) : <>
-        <Segmented label="Show" value={tab} onChange={setTab} options={[{ value: 'all', label: 'Everything' }, { value: 'offers', label: `Business offers (${d.offers.length})` }, { value: 'programs', label: `Unite programmes (${d.programs.length})` }, { value: 'partners', label: `Businesses (${d.partners.length})` }]} />
+        <Segmented label="Show" value={tab} onChange={setTab} options={[{ value: 'all', label: 'Everything' }, { value: 'offers', label: `Business deals (${d.offers.length})` }, { value: 'programs', label: `Unite programmes (${d.programs.length})` }, { value: 'partners', label: `Businesses (${d.partners.length})` }]} />
         <p className="cz-muted" style={{ fontSize: 13 }}>Suggestions only. Matches are based on what businesses have declared; check details before you commit.</p>
         <div className="cz-stack" style={{ gap: 22 }}>
-          {(tab === 'all' || tab === 'offers') && <section aria-label="Business offers that fit"><h2 className="cz-collab-sub">Business offers that fit</h2>
+          {(tab === 'all' || tab === 'offers') && <section aria-label="Business deals that fit"><h2 className="cz-collab-sub">Business deals that fit</h2>
             {d.offers.length ? <div className="cz-product-grid">{d.offers.map((x) => <OfferCard key={x.offer.id} o={x.offer} score={x.score} reasons={x.reasons} />)}</div> : <p className="cz-muted">No live offer fits yet.</p>}</section>}
           {(tab === 'all' || tab === 'programs') && <section aria-label="Unite programmes"><h2 className="cz-collab-sub">Unite programmes</h2>
             {d.programs.length ? <div className="cz-product-grid">{d.programs.map((x) => (

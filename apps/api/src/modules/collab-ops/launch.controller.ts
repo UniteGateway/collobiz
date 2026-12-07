@@ -1,6 +1,6 @@
 /**
  * Launch — "Have something? Start something." Matches what a business has to business models (pure rules in
- * @collabiz/types), then to real records: live business offers in the model's categories, approved Unite programmes
+ * @collabiz/types), then to real records: live business deals in the model's categories, approved Unite programmes
  * (open ventures) and other businesses' declared needs. A plan tracks real applications made on COLLABIZ; later steps
  * (discussion, agreement, execution, first payment) are recorded by the business with a note, one step at a time.
  */

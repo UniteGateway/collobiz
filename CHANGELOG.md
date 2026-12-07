@@ -4,6 +4,12 @@ All notable changes to COLLABIZ. Format: [Keep a Changelog](https://keepachangel
 
 ## [Unreleased]
 
+### Clearer names
+- "Business Offers" is now "Business deals" everywhere (web menu, pages, mobile, admin, notifications), the same name visitors see in the site header. Web addresses are unchanged
+- "Publish an offer" is now "Post a deal"; "My offers" is now "My posted deals"
+- "My Industry Club board" is now "My Industry Club", so "board" means only Board Rooms
+- Sharper one-line menu descriptions for items that overlapped: Business deals, Opportunities, Tenders, Collaborations, Teams & partners, Board Rooms, Industry Club, Unite Club, Invest together
+
 ### Board Rooms
 - Anyone with a business account opens a board room for a deal, project, investment or general business talk: open (listed, join with the owner's approval), invite only, or one-on-one
 - Confidential rooms record each member's agreement to confidentiality before they come in

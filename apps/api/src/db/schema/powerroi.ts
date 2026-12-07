@@ -62,7 +62,7 @@ export const powerroiAssumptions = pgTable('powerroi_assumptions', {
   updatedAt: updatedAt(),
 });
 
-/** When a member turns a project into a business offer, what they chose to share (nothing is shared without it). */
+/** When a member turns a project into a business deal, what they chose to share (nothing is shared without it). */
 export const powerroiShares = pgTable('powerroi_shares', {
   id: id(),
   projectId: uuid('project_id').notNull().references(() => powerroiProjects.id),

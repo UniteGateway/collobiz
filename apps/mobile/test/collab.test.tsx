@@ -40,7 +40,7 @@ describe('COLLAB (native)', () => {
     await waitFor(() => expect(mockRequest).toHaveBeenCalledWith('POST', '/collab/assets', expect.objectContaining({ kind: 'store', title: 'Electronics store, MG Road' }), { idempotent: true }));
   });
 
-  it('Post submits a business offer for checks and opens it', async () => {
+  it('Post submits a business deal for checks and opens it', async () => {
     route({ '/collab/profile': { verified: true, canEdit: true } });
     mockRequest.mockResolvedValue({ id: 'new1' });
     render(<PostTab />);

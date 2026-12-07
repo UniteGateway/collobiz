@@ -15,7 +15,7 @@ const CHECKS: [string, string][] = [
   ['documents_reviewed', 'Supporting documents were reviewed'], ['duplicate_check_done', 'Checked for duplicate listings'], ['category_permitted', 'Category is permitted on COLLABIZ'],
 ];
 
-/** Business offer checks — COLLABIZ moderators approve, reject, suspend or reinstate partner offers, recording the checks done. */
+/** Business deal checks — COLLABIZ moderators approve, reject, suspend or reinstate partner offers, recording the checks done. */
 export default function BusinessOfferChecks() {
   const [status, setStatus] = useState('pending_verification');
   const q = useQuery<Offer[]>(`/admin/business-offers?status=${status}`);

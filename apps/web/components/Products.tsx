@@ -64,7 +64,7 @@ export const NEXT_INTEGRATION: Record<string, { title: string; text: string }> =
   elwin: { title: 'Capacity & Store', text: 'Charger availability and fleet enquiries.' },
   'green-wallet': { title: 'Data room', text: 'Permission-based project data rooms and EOI tracking.' },
   'power-partner': { title: 'Data room & Payment assurance', text: 'PPA document room and payment reconciliation.' },
-  '99offers': { title: 'Business offers', text: 'Counteroffer comparison and merchant attribution.' },
+  '99offers': { title: 'Business deals', text: 'Counteroffer comparison and merchant attribution.' },
   'nano-bazar': { title: 'Store & Business QR', text: 'Shop storefronts with a Business QR for each seller.' },
   weekend: { title: 'Announcements', text: 'Edition archive and advertiser reporting.' },
   'help-today': { title: 'Community', text: 'Request triage and outcome updates in COLLABIZ community.' },
@@ -73,7 +73,7 @@ export const NEXT_INTEGRATION: Record<string, { title: string; text: string }> =
   '99films': { title: 'Data room & Contracts', text: 'Rights ledger and milestone approvals.' },
   'moveon-video': { title: 'Contracts', text: 'Rights catalogue and revenue statements.' },
   withme: { title: 'Capacity bookings', text: 'Availability calendar, identity checks and booking scope.' },
-  freeticket: { title: 'Business offers', text: 'Published allocation rules and claim-expiry notifications.' },
+  freeticket: { title: 'Business deals', text: 'Published allocation rules and claim-expiry notifications.' },
   ugrow: { title: 'Launch', text: 'Entrepreneur launches backed by the partner network.' },
 };
 
@@ -104,8 +104,8 @@ export function worksWith(p: Product & { showcase?: { kind: string } | null; con
  * is exchanged with the product yet).
  */
 export const MEMBER_LINKS: Record<string, { title: string; href: string; text: string }> = {
-  socpost: { title: 'COLLABIZ Business offers', href: '/business-offers', text: 'Members publish and track offers that SOCPOST campaigns promote.' },
-  vidplay: { title: 'COLLABIZ Business offers', href: '/business-offers', text: 'Advertisers publish the offers that creators promote.' },
+  socpost: { title: 'COLLABIZ Business deals', href: '/business-offers', text: 'Members publish and track offers that SOCPOST campaigns promote.' },
+  vidplay: { title: 'COLLABIZ Business deals', href: '/business-offers', text: 'Advertisers publish the offers that creators promote.' },
   ibrain: { title: 'ACTION OS', href: '/action-os', text: 'Commitments and follow-ups for members live on the COLLABIZ action board.' },
   'u-meet': { title: 'COLLABIZ Meetings', href: '/meetings', text: 'Members schedule and join meetings inside COLLABIZ.' },
   'ev-saathi': { title: 'Capacity calendar', href: '/capacity', text: 'Members publish vehicle and driver availability as bookable capacity.' },
@@ -122,7 +122,7 @@ export const MEMBER_LINKS: Record<string, { title: string; href: string; text: s
   startsmart: { title: 'Launch', href: '/launch', text: 'Members turn an idea into a launch plan with partners.' },
   sunite: { title: 'Unite Solar desk', href: '/unite-solar', text: 'Partners quote, track and install solar projects.' },
   wakin: { title: 'Teams & partners', href: '/partners', text: 'Members find and invite delivery teams.' },
-  prizo: { title: 'Business offers', href: '/business-offers', text: 'Deals and negotiated offers for members.' },
+  prizo: { title: 'Business deals', href: '/business-offers', text: 'Deals and negotiated offers for members.' },
   leaddna: { title: 'Leads & CRM', href: '/crm', text: 'Qualified leads in the members sales pipeline.' },
   'digital-seed': { title: 'Commissions', href: '/commissions', text: 'Referral commissions under signed agreements.' },
 };

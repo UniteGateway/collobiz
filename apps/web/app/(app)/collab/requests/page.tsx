@@ -24,8 +24,8 @@ export default function CollabRequests() {
         <Segmented label="Direction" value={tab} onChange={setTab} options={[{ value: 'received', label: `Received (${nRecv})` }, { value: 'sent', label: `Sent (${nSent})` }]} />
         <div style={{ marginTop: 14 }} className="cz-stack">
           {!items.length && !invs.length ? (
-            <Card><EmptyState icon="teams" title={tab === 'received' ? 'Nothing received yet' : 'Nothing sent yet'} action={<ButtonLink href={tab === 'received' ? '/business-offers/new' : '/collab/matches'}>{tab === 'received' ? 'Post a business offer' : 'See matches'}</ButtonLink>}>
-              {tab === 'received' ? 'Post a business offer or describe what you have — businesses will reach out here.' : 'Apply to an offer that fits — your requests appear here.'}</EmptyState></Card>
+            <Card><EmptyState icon="teams" title={tab === 'received' ? 'Nothing received yet' : 'Nothing sent yet'} action={<ButtonLink href={tab === 'received' ? '/business-offers/new' : '/collab/matches'}>{tab === 'received' ? 'Post a business deal' : 'See matches'}</ButtonLink>}>
+              {tab === 'received' ? 'Post a business deal or describe what you have — businesses will reach out here.' : 'Apply to an offer that fits — your requests appear here.'}</EmptyState></Card>
           ) : <>
             {items.length > 0 && <Card title={tab === 'received' ? 'Applications to your offers' : 'Your applications'}>
               <ul className="cz-ws-list">{items.map((x) => <li key={x.applicationId}><span><Link href={`/collab/room/${x.applicationId}`}>{x.title}</Link> <span className="cz-muted">· {x.code} · {x.counterparty}</span></span>

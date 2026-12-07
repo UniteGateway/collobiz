@@ -23,7 +23,7 @@ const PLATFORM: { icon: IconName; title: string; text: string; href: string; pho
   { icon: 'value', title: 'Unite Solar & Green Park', text: 'Rooftop, EPC and PPA quotes from a bill; renewable capacity meets industrial demand with landed-cost estimates.', href: '/businesses/sunite', photo: 'energy-wind-coast', wide: true },
   { icon: 'building', title: 'Property & industrial parks', text: 'Unite residential projects and industrial parks with RERA details, live availability and site-visit booking.', href: '/businesses/prodeal', photo: 'property-tower', wide: true },
   { icon: 'briefcase', title: 'Micro-contracts & capacity', text: 'Small fixed-price jobs and bookable idle capacity.', href: '/businesses/xpert' },
-  { icon: 'trading', title: 'Business offers & XCHANGE', text: 'Franchises, dealerships, capacity — and barter or part-cash deals.', href: '/login?next=/business-offers' },
+  { icon: 'trading', title: 'Business deals & XCHANGE', text: 'Franchises, dealerships, capacity — and barter or part-cash deals.', href: '/login?next=/business-offers' },
   { icon: 'verify', title: 'Proof passport', text: 'Verified delivery and payment history that buyers can check.', href: '/login?next=/proof' },
   { icon: 'bell', title: 'ACTION OS', text: 'One board for every follow-up, deadline and approval.', href: '/login?next=/action-os' },
   { icon: 'learning', title: 'Learning & certificates', text: 'Short courses with certificates partners can share.', href: '/businesses/unite-learning' },
@@ -147,7 +147,7 @@ export default function HomePage() {
         <p className="cz-hx-lede">Unite Group publishes its demand here first — solar, infrastructure, property, trade and services. Verified businesses bring their own customers, form teams for bigger work, and every introduction, milestone and commission is recorded from start to finish.</p>
         <div className="cz-hx-pillars">
           {[
-            { icon: 'opportunities' as IconName, t: 'Find business', d: 'Unite Group opportunities, business offers, tenders and Unite products to sell.' },
+            { icon: 'opportunities' as IconName, t: 'Find business', d: 'Unite Group opportunities, business deals, tenders and Unite products to sell.' },
             { icon: 'teams' as IconName, t: 'Work together', d: 'Teams, consortiums, micro-contracts, capacity sharing and barter between businesses.' },
             { icon: 'earnings' as IconName, t: 'Get paid', d: 'Protected introductions and a commission ledger that pays when the customer pays.' },
           ].map((p) => <article key={p.t}><span><Icon name={p.icon} size={22} /></span><h3>{p.t}</h3><p>{p.d}</p></article>)}
@@ -166,8 +166,8 @@ export default function HomePage() {
         <div className="cz-hx-head"><p className="cz-hx-eyebrow">Get started</p><h2 id="ways-h">Three ways in. One network behind them.</h2></div>
         <div className="cz-hx-ways">
           {[
-            { tag: 'Collab', title: 'Resource-first matching', text: 'Describe what you have and need once. COLLABIZ matches you with business offers, Unite programmes and other businesses — and tells you why.', href: '/login?next=/collab', cta: 'Start a Collab', photo: 'team-desk' },
-            { tag: 'Business offers', title: 'A marketplace both sides publish to', text: `Partnerships, franchises, dealerships, EPC contracts, idle capacity and businesses for sale across ${OFFER_CATEGORIES.length} categories — checked before they go live.`, href: '/login?next=/business-offers', cta: 'Explore offers', photo: 'deal-handshake' },
+            { tag: 'Collab', title: 'Resource-first matching', text: 'Describe what you have and need once. COLLABIZ matches you with business deals, Unite programmes and other businesses — and tells you why.', href: '/login?next=/collab', cta: 'Start a Collab', photo: 'team-desk' },
+            { tag: 'Business deals', title: 'A marketplace both sides publish to', text: `Partnerships, franchises, dealerships, EPC contracts, idle capacity and businesses for sale across ${OFFER_CATEGORIES.length} categories — checked before they go live.`, href: '/login?next=/business-offers', cta: 'Explore offers', photo: 'deal-handshake' },
             { tag: 'Unite Green Park', title: 'Renewable energy marketplace', text: 'Solar, wind, hybrid and storage capacity meets industrial demand — with delivered-cost estimates and a staged deal room.', href: '/login?next=/energy', cta: 'Enter the marketplace', photo: 'energy-wind-solar' },
           ].map((w) => (
             <article key={w.tag} className="cz-hx-way">

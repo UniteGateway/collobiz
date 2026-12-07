@@ -129,7 +129,7 @@ suites.push({
   },
 });
 
-// POWERROI: BESS blueprint case, instant recalculation, save, report, convert to a draft business offer; hybrid and IEX.
+// POWERROI: BESS blueprint case, instant recalculation, save, report, convert to a draft business deal; hybrid and IEX.
 suites.push({
   name: 'POWERROI · BESS blueprint figures, save, report, convert to business opportunity; hybrid energy flow; IEX prices',
   run: async ({ page, WEB, label, shot }) => {
@@ -3209,7 +3209,7 @@ suites.push({
     await shot('collab-programmes');
     await page.goto(WEB + '/collab/matches');
     await page.getByRole('heading', { name: 'Matches for you' }).waitFor();
-    await page.getByText(/Business offers that fit|Tell us what you have and need first/).first().waitFor();
+    await page.getByText(/Business deals that fit|Tell us what you have and need first/).first().waitFor();
     await page.goto(WEB + '/collab/requests');
     await page.getByRole('button', { name: /^Received \(/ }).waitFor();
   },
@@ -3524,7 +3524,7 @@ suites.push({
     await page.getByRole('link', { name: 'I already have an account' }).click();
     await webLogin(page, WEB, 'ravi@sunrise.example');
     await page.goto(WEB + '/join');
-    await page.getByRole('button', { name: 'Join and open my club board' }).click();
+    await page.getByRole('button', { name: 'Join and open my Industry Club' }).click();
     await page.waitForURL(/\/board/);
     await page.locator('[data-board-card="solar_products"]').waitFor();
     await page.locator('[data-club-strip]').waitFor();

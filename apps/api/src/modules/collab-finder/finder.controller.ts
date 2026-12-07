@@ -8,7 +8,7 @@
  *    accepts applications only when its status is open (or invite-only, as a request). Opening one records who approved it.
  *  - Eligibility is deterministic and uses only what the member selected. Words read from the free text (by rules, or by
  *    an AI model when configured) widen the ranking but never satisfy a mandatory requirement.
- *  - Live offers come from Business Offers with the same visibility rules (open status, Unite first-look respected,
+ *  - Live offers come from Business deals with the same visibility rules (open status, Unite first-look respected,
  *    confidential publishers hidden). No contact details are returned.
  *  - Applications reuse the organisation's KYB/profile (snapshotted with consent), are unique per organisation and
  *    programme (API + DB), and move only along CA_FLOW. Nothing is approved automatically.
@@ -273,7 +273,7 @@ export class CollabFinderController implements OnModuleInit, OnModuleDestroy {
     return { programs, offers: await this.offers(ctx, widened), notices };
   }
 
-  /** Live business offers that fit the goals or industry, with the same visibility as Business Offers. */
+  /** Live business deals that fit the goals or industry, with the same visibility as Business deals. */
   private async offers(ctx: RequestContext, x: FinderInput) {
     const cats: string[] = uniq(FINDER_GOALS.filter((g) => x.goals.includes(g.code)).flatMap((g) => [...g.offers]));
     const sectors: string[] = uniq(FINDER_BUSINESS_TYPES.filter((b) => x.businessTypes.includes(b.code)).flatMap((b) => [...b.sectors]));
