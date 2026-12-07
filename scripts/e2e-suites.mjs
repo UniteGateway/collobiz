@@ -3948,9 +3948,10 @@ suites.push({
     if (label !== 'desktop') return;
     await webLogin(page, WEB, 'asha@voltepc.example');
     const side = page.locator('#cz-sidebar');
-    await side.getByRole('link', { name: 'Opportunities' }).first().waitFor();
-    if (await page.getByRole('button', { name: 'Expand menu' }).isVisible()) await page.getByRole('button', { name: 'Expand menu' }).click(); // the icon rail shows every group
     await side.getByRole('link', { name: 'Unite World' }).waitFor(); // the one door to Unite World
+    if (await page.getByRole('button', { name: 'Expand menu' }).isVisible()) await page.getByRole('button', { name: 'Expand menu' }).click(); // the icon rail shows every group
+    await side.getByRole('button', { name: 'Find work' }).click();
+    await side.getByRole('link', { name: 'Opportunities' }).first().waitFor();
     expect(!(await side.getByRole('link', { name: 'Buy together' }).isVisible()), 'groups start folded');
     expect(!(await side.getByRole('link', { name: 'Invoices & P&L' }).isVisible()), '"Money" starts folded');
     await side.getByRole('button', { name: 'Money' }).click();
@@ -4106,7 +4107,8 @@ suites.push({
     await page.goto(WEB + '/dashboard');
     await page.getByRole('heading', { level: 1, name: /Turn resources into/ }).waitFor();
     if (label === 'desktop') { await shot('home'); return; }
-    await page.getByRole('button', { name: 'Menu' }).click();
+    await page.locator('.cz-bottomnav').getByRole('link', { name: 'Deals' }).waitFor(); // phone bottom bar
+    await page.locator('.cz-bottomnav').getByRole('button', { name: 'More' }).click();
     const drawer = page.locator('#cz-sidebar');
     await drawer.getByRole('link', { name: 'Home' }).waitFor();
     const bg = await drawer.evaluate((el) => getComputedStyle(el).backgroundImage);
