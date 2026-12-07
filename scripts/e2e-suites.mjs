@@ -3608,7 +3608,10 @@ suites.push({
     await shot('wave3-ev-saathi');
     await first.getByRole('button', { name: 'Ask about this vehicle or driver' }).click();
     const form = page.locator('#contact');
-    expect((await form.getByLabel('About (optional)').locator('option:checked').textContent()).trim() === title, 'the request points at the listing the visitor chose');
+    const about = form.getByLabel('About (optional)');
+    let chosen = '';
+    for (let i = 0; i < 25 && chosen !== title; i++) { chosen = ((await about.locator('option:checked').textContent()) ?? '').trim(); if (chosen !== title) await page.waitForTimeout(200); }
+    expect(chosen === title, `the request points at the listing the visitor chose (chose "${title}", form shows "${chosen}")`);
     await form.getByLabel('Your name').fill('Lakshmi Devi');
     await form.getByLabel('Email').fill(`lakshmi.${label}@example.com`);
     await form.getByLabel('How can we help?').fill('I need this vehicle with a driver for two weeks next month.');
