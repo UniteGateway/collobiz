@@ -1,10 +1,10 @@
 /**
- * "Bold & premium" building blocks for the public website: a dark hero with a slowly moving gradient mesh, a gradient
- * headline, an eyebrow pill and a logo marquee. Server-safe (no hooks). Motion stops under prefers-reduced-motion (CSS).
+ * Apple-style building blocks for the public website: a large light hero, a coloured eyebrow, gradient words in a
+ * headline and a logo marquee. Server-safe (no hooks). Motion stops under prefers-reduced-motion (CSS).
  */
 import React from 'react';
 
-/** The glowing background: three blurred colour fields and a faint grid. Decorative only. */
+/** Optional background layer (hidden in the Apple style; kept so pages can opt in later). Decorative only. */
 export function PmMesh() {
   return (
     <div className="pm-mesh" aria-hidden>
@@ -22,13 +22,12 @@ export function PmEyebrow({ children, tone }: { children: React.ReactNode; tone?
 /** Gradient text inside a headline. */
 export const PmGlow = ({ children }: { children: React.ReactNode }) => <span className="pm-glow">{children}</span>;
 
-/** Dark page hero used by the inner public pages (deals, Board Rooms, How it works). */
-export function PmHero({ eyebrow, tone, title, lead, children, center, id }: {
-  eyebrow?: React.ReactNode; tone?: 'green' | 'gold' | 'blue'; title: React.ReactNode; lead?: React.ReactNode; children?: React.ReactNode; center?: boolean; id?: string;
+/** Large, light page hero used by the inner public pages (deals, Board Rooms, How it works). */
+export function PmHero({ eyebrow, tone, title, lead, children, center, soft, id }: {
+  eyebrow?: React.ReactNode; tone?: 'green' | 'gold' | 'blue'; title: React.ReactNode; lead?: React.ReactNode; children?: React.ReactNode; center?: boolean; soft?: boolean; id?: string;
 }) {
   return (
-    <section className={`pm-hero pm-dark${center ? ' is-center' : ''}`} aria-labelledby={id}>
-      <PmMesh />
+    <section className={`pm-hero${soft ? ' pm-soft' : ''}${center ? ' is-center' : ''}`} aria-labelledby={id}>
       <div className="pm-wrap pm-hero-in">
         {eyebrow && <PmEyebrow tone={tone}>{eyebrow}</PmEyebrow>}
         <h1 id={id}>{title}</h1>

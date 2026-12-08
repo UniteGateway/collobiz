@@ -4112,7 +4112,7 @@ suites.push({
     const drawer = page.locator('#cz-sidebar');
     await drawer.getByRole('link', { name: 'Home' }).waitFor();
     const bg = await drawer.evaluate((el) => getComputedStyle(el).backgroundImage);
-    expect(bg.includes('gradient'), 'drawer has a solid navy background');
+    expect(bg.includes('gradient'), 'drawer has a solid background');
     const box = await drawer.getByRole('link', { name: 'Home' }).boundingBox();
     expect(box && box.y > 40, 'Home is not hidden behind the top bar');
     await shot('drawer');
