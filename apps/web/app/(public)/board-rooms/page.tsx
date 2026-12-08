@@ -6,6 +6,7 @@ import { BOARD_ROOM_KINDS } from '@collabiz/types';
 import { Icon, Skeleton, type IconName } from '@collabiz/ui';
 import { useQuery } from '@/lib/hooks';
 import { RoomCard, type RoomSummary } from '@/components/BoardRooms';
+import { PmGlow, PmHero } from '@/components/Premium';
 
 const HOW: [IconName, string, string][] = [
   ['plus', 'Anyone opens a room', 'For a business deal, a project, an investment or any business talk. Open rooms are listed here; invite-only and one-on-one rooms are private.'],
@@ -20,18 +21,17 @@ function Rooms() {
   const q = useQuery<RoomSummary[]>('/public/board-rooms', kind ? { kind } : undefined);
   const live = q.data?.filter((r) => r.live).length ?? 0;
   return (
-    <div className="cz-dr" data-board-rooms-page>
-      <section className="cz-dl-hero cz-br-hero">
-        <div className="cz-dr-wrap">
-          <p className="cz-hx-eyebrow" style={{ color: '#fcd34d' }}>Board Rooms</p>
-          <h1>Sit down with the other side and close the deal.</h1>
-          <p>Open a board room for a business deal, a project or an investment. The other side asks to join, you let them in, and you discuss, negotiate and go live on video together. Keep it open, invite only, or one-on-one.</p>
-          <div className="cz-row" style={{ gap: 10, flexWrap: 'wrap', marginTop: 18 }}>
-            <Link className="cz-dr-cta" href="/board-rooms/new" data-create-room style={{ width: 'auto', padding: '12px 22px' }}><Icon name="plus" size={16} />Create a board room</Link>
-            <Link className="cz-dr-cta ghost cz-br-ghost" href="/board-rooms/mine" style={{ width: 'auto', padding: '12px 22px' }}>My board rooms</Link>
-          </div>
+    <div className="cz-dr pm-page" data-board-rooms-page>
+      <PmHero eyebrow="Board Rooms" tone="gold" id="rooms-h1" title={<>Sit down with the other side and <PmGlow>close the deal.</PmGlow></>}
+        lead="Open a board room for a business deal, a project or an investment. The other side asks to join, you let them in, and you discuss, negotiate and go live on video together. Keep it open, invite only, or one-on-one.">
+        <div className="pm-ctas">
+          <Link className="pm-btn pm-btn-glow" href="/board-rooms/new" data-create-room><Icon name="plus" size={16} />Create a board room</Link>
+          <Link className="pm-btn pm-btn-glass" href="/board-rooms/mine">My board rooms</Link>
         </div>
-      </section>
+        <ul className="pm-hero-facts" aria-label="Room types">
+          <li><Icon name="globe" size={15} />Open</li><li><Icon name="lock" size={15} />Invite only</li><li><Icon name="users" size={15} />One-on-one</li><li><Icon name="messages" size={15} />Live on video in U meet</li>
+        </ul>
+      </PmHero>
       <div className="cz-dr-wrap">
         <ol className="cz-br-how" aria-label="How board rooms work">
           {HOW.map(([icon, t, x], i) => <li key={t}><span className="cz-br-step"><Icon name={icon} size={18} /></span><div><strong>{i + 1}. {t}</strong><p>{x}</p></div></li>)}

@@ -6,6 +6,7 @@ import { useSession } from '@/lib/session';
 import { GuideChat } from './GuideChat';
 import { AppDownload, PageVideos, SocialIcons } from './SiteKit';
 import { MegaAccordion, MegaNav, PUBLIC_MENUS } from './MegaMenu';
+import { PmReveal } from './PmReveal';
 
 /**
  * Corporate header: logo, five drop-down menus, Board Rooms, Sign in and Get started. On phones and tablets: logo,
@@ -141,6 +142,7 @@ export function PublicPage({ children }: { children: React.ReactNode }) {
       <main id="main"><PathBand />{children}<PageVideos /></main>
       <SiteFooter />
       <GuideChat />
+      <PmReveal />
     </>
   );
 }

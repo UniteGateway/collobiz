@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Icon, Skeleton } from '@collabiz/ui';
 import { useQuery } from '@/lib/hooks';
 import { RISK_DOT, rupees } from '@/components/DealRoom';
+import { PmGlow, PmHero } from '@/components/Premium';
 
 interface Item {
   id: string; code: string; title: string; summary: string; category: string; categoryLabel: string; side: string; sectorName: string; city: string | null; region: string | null;
@@ -46,18 +47,17 @@ function Deals() {
   const current = types.find((t) => t.category === category);
   const groups = types.map((t) => ({ ...t, items: (data.data?.items ?? []).filter((i) => i.category === t.category) })).filter((g) => g.items.length);
   return (
-    <div className="cz-dr" data-deals-page>
-      <section className="cz-dl-hero">
-        <div className="cz-dr-wrap">
-          <p className="cz-hx-eyebrow" style={{ color: '#86efac' }}>Business deals</p>
-          <h1>{all.data ? `${all.data.total} business ${all.data.total === 1 ? 'deal' : 'deals'} open now` : 'Business deals open now'}</h1>
-          <p>Franchises, dealerships, joint ventures, contracts and more, checked by the Unite team before they go live. Open any deal for its dashboard: return chart, risk meter, protections, market study, documents and expert advice.</p>
-          <form className="cz-dl-search" role="search" onSubmit={(e) => { e.preventDefault(); go(category, term.trim()); }}>
-            <input aria-label="Search business deals" placeholder="Search by business, product or place" value={term} onChange={(e) => setTerm(e.target.value)} />
-            <button type="submit">Search</button>
-          </form>
-        </div>
-      </section>
+    <div className="cz-dr pm-page" data-deals-page>
+      <PmHero eyebrow="Business deals" id="deals-h1" title={all.data?.total ? <>{all.data.total} business {all.data.total === 1 ? 'deal' : 'deals'} <PmGlow>open now</PmGlow></> : <>Business deals, <PmGlow>checked before they go live</PmGlow></>}
+        lead="Franchises, dealerships, joint ventures, contracts and more, checked by the Unite team before they go live. Open any deal for its dashboard: return chart, risk meter, protections, market study, documents and expert advice.">
+        <form className="pm-search" role="search" onSubmit={(e) => { e.preventDefault(); go(category, term.trim()); }}>
+          <input aria-label="Search business deals" placeholder="Search by business, product or place" value={term} onChange={(e) => setTerm(e.target.value)} />
+          <button type="submit">Search</button>
+        </form>
+        <ul className="pm-hero-facts" aria-label="Every deal has">
+          <li><Icon name="verify" size={15} />Checked by the Unite team</li><li><Icon name="trend" size={15} />Return chart &amp; risk meter</li><li><Icon name="lock" size={15} />Protections &amp; documents</li>
+        </ul>
+      </PmHero>
       <div className="cz-dr-wrap">
         <div className="cz-dl-layout">
           <nav className="cz-dl-cats" aria-label="Deal categories" data-deal-categories>
