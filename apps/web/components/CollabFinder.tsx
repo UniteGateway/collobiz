@@ -180,7 +180,7 @@ export function CollabFinder() {
                   {list.length ? list.map((p) => <ProgramCard key={p.code} p={p} onApply={setApplyTo} onWatch={() => undefined} top={tab === 'rec' && !nothing && p === list[0] && !!p.eligible} />)
                     : <EmptyState title="No matches yet" icon="sparkles">Pick a goal or something you have — or open <button className="cz-link" onClick={() => setTab('all')}>all collaboration options</button>.</EmptyState>}
                   {tab === 'rec' && result.offers.length > 0 && <>
-                    <h3 className="cz-finder-sub">Live business offers</h3>
+                    <h3 className="cz-finder-sub">Live business deals</h3>
                     {result.offers.map((o) => <OfferCard key={o.id} o={o} />)}
                   </>}
                   {tab === 'rec' && !!result.notices?.length && <>

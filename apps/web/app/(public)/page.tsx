@@ -23,7 +23,7 @@ const PLATFORM: { icon: IconName; title: string; text: string; href: string; pho
   { icon: 'value', title: 'Unite Solar & Green Park', text: 'Rooftop, EPC and PPA quotes from a bill; renewable capacity meets industrial demand with landed-cost estimates.', href: '/businesses/sunite', photo: 'energy-wind-coast', wide: true },
   { icon: 'building', title: 'Property & industrial parks', text: 'Unite residential projects and industrial parks with RERA details, live availability and site-visit booking.', href: '/businesses/prodeal', photo: 'property-tower', wide: true },
   { icon: 'briefcase', title: 'Micro-contracts & capacity', text: 'Small fixed-price jobs and bookable idle capacity.', href: '/businesses/xpert' },
-  { icon: 'trading', title: 'Business offers & XCHANGE', text: 'Franchises, dealerships, capacity — and barter or part-cash deals.', href: '/login?next=/business-offers' },
+  { icon: 'trading', title: 'Business deals & XCHANGE', text: 'Franchises, dealerships, capacity — and barter or part-cash deals.', href: '/login?next=/business-offers' },
   { icon: 'verify', title: 'Proof passport', text: 'Verified delivery and payment history that buyers can check.', href: '/login?next=/proof' },
   { icon: 'bell', title: 'ACTION OS', text: 'One board for every follow-up, deadline and approval.', href: '/login?next=/action-os' },
   { icon: 'learning', title: 'Learning & certificates', text: 'Short courses with certificates partners can share.', href: '/businesses/unite-learning' },
@@ -87,20 +87,36 @@ export default function HomePage() {
   const logos = (products.data ?? []).filter((p) => appBrand(p.slug)?.logo).slice(0, 18);
   return (
     <div data-screen="001" className="cz-hx">
-      {/* ---------- Full hero ---------- */}
-      <section className="cz-hx-hero" aria-labelledby="hx-h">
-        <img className="cz-hx-hero-img" src="/photos/collab-hands.webp" alt="" aria-hidden fetchPriority="high" />
-        <div className="cz-hx-hero-in">
-          <span className="cz-hx-kicker">The Unite-first B2B collaboration network</span>
-          <h1 id="hx-h">Win more business,<br />together.</h1>
-          <p>COLLABIZ connects consultants, EPC contractors, traders, manufacturers and developers with Unite Group and with each other — with protected leads, verified partners and commissions you can trace from introduction to payment.</p>
-          <div className="cz-hx-ctas">
-            <Link href="/signup" className="cz-hx-btn cz-hx-btn-light">Join as a partner<Icon name="arrow" size={17} /></Link>
-            <Link href={signInTo('/collab')} className="cz-hx-btn cz-hx-btn-glass" data-collab-cta>Collab with us<Icon name="teams" size={17} /></Link>
-            <Link href="/deals" className="cz-hx-btn cz-hx-btn-glass" data-hero-deals>Business deals</Link>
+      {/* ---------- Hero: one message, one main action, one secondary ---------- */}
+      <section className="cz-hx-hero cz-hv5" aria-labelledby="hx-h">
+        <div className="cz-hv5-in">
+          <div className="cz-hv5-text">
+            <span className="cz-hx-kicker">The Unite-first B2B collaboration network</span>
+            <h1 id="hx-h">Win more business, together.</h1>
+            <p>COLLABIZ connects consultants, EPC contractors, traders, manufacturers and developers with Unite Group and with each other — with protected leads, verified partners and commissions you can trace from introduction to payment.</p>
+            <div className="cz-hx-ctas">
+              <Link href="/signup" className="cz-btn cz-btn-accent cz-btn-lg">Join as a partner<Icon name="arrow" size={17} /></Link>
+              <Link href={signInTo('/collab')} className="cz-btn cz-btn-secondary cz-btn-lg" data-collab-cta>Collab with us</Link>
+            </div>
+            <ul className="cz-hv5-proof" aria-label="Why businesses trust COLLABIZ">
+              <li><Icon name="verify" size={16} />Verified businesses</li>
+              <li><Icon name="lock" size={16} />Protected introductions</li>
+              <li><Icon name="earnings" size={16} />Traceable commissions</li>
+            </ul>
+          </div>
+          <div className="cz-hv5-media" aria-hidden>
+            <img src="/photos/collab-hands.webp" alt="" fetchPriority="high" />
           </div>
         </div>
       </section>
+
+      {/* ---------- Four clear ways in ---------- */}
+      <nav className="cz-hv5-paths" aria-label="Ways in">
+        <Link href="/deals" data-hero-deals><span><Icon name="briefcase" size={20} /></span><strong>Business deals</strong><small>Franchises, dealerships and partnerships, checked by the Unite team</small><em>Browse deals <Icon name="arrow" size={14} /></em></Link>
+        <Link href="/board-rooms" data-hero-board-rooms><span><Icon name="users" size={20} /></span><strong>Board Rooms</strong><small>Sit down with the other side to discuss and negotiate live</small><em>Open rooms <Icon name="arrow" size={14} /></em></Link>
+        <Link href="/opportunities/public"><span><Icon name="opportunities" size={20} /></span><strong>Find work</strong><small>Projects, orders and requirements from verified buyers</small><em>See opportunities <Icon name="arrow" size={14} /></em></Link>
+        <Link href="/partner-with-unite"><span><Icon name="store" size={20} /></span><strong>Sell Unite products</strong><small>Become a dealer and earn on every sale</small><em>Partner with Unite <Icon name="arrow" size={14} /></em></Link>
+      </nav>
 
       {/* ---------- Business deals: the live count, newest deals and Connect ---------- */}
       <section id="deals" className="cz-hx-section" aria-labelledby="deals-h" data-home-deals>
@@ -146,7 +162,7 @@ export default function HomePage() {
         <p className="cz-hx-lede">Unite Group publishes its demand here first — solar, infrastructure, property, trade and services. Verified businesses bring their own customers, form teams for bigger work, and every introduction, milestone and commission is recorded from start to finish.</p>
         <div className="cz-hx-pillars">
           {[
-            { icon: 'opportunities' as IconName, t: 'Find business', d: 'Unite Group opportunities, business offers, tenders and Unite products to sell.' },
+            { icon: 'opportunities' as IconName, t: 'Find business', d: 'Unite Group opportunities, business deals, tenders and Unite products to sell.' },
             { icon: 'teams' as IconName, t: 'Work together', d: 'Teams, consortiums, micro-contracts, capacity sharing and barter between businesses.' },
             { icon: 'earnings' as IconName, t: 'Get paid', d: 'Protected introductions and a commission ledger that pays when the customer pays.' },
           ].map((p) => <article key={p.t}><span><Icon name={p.icon} size={22} /></span><h3>{p.t}</h3><p>{p.d}</p></article>)}
@@ -165,8 +181,8 @@ export default function HomePage() {
         <div className="cz-hx-head"><p className="cz-hx-eyebrow">Get started</p><h2 id="ways-h">Three ways in. One network behind them.</h2></div>
         <div className="cz-hx-ways">
           {[
-            { tag: 'Collab', title: 'Resource-first matching', text: 'Describe what you have and need once. COLLABIZ matches you with business offers, Unite programmes and other businesses — and tells you why.', href: '/login?next=/collab', cta: 'Start a Collab', photo: 'team-desk' },
-            { tag: 'Business offers', title: 'A marketplace both sides publish to', text: `Partnerships, franchises, dealerships, EPC contracts, idle capacity and businesses for sale across ${OFFER_CATEGORIES.length} categories — checked before they go live.`, href: '/login?next=/business-offers', cta: 'Explore offers', photo: 'deal-handshake' },
+            { tag: 'Collab', title: 'Resource-first matching', text: 'Describe what you have and need once. COLLABIZ matches you with business deals, Unite programmes and other businesses — and tells you why.', href: '/login?next=/collab', cta: 'Start a Collab', photo: 'team-desk' },
+            { tag: 'Business deals', title: 'A marketplace both sides publish to', text: `Partnerships, franchises, dealerships, EPC contracts, idle capacity and businesses for sale across ${OFFER_CATEGORIES.length} categories — checked before they go live.`, href: '/login?next=/business-offers', cta: 'Explore offers', photo: 'deal-handshake' },
             { tag: 'Unite Green Park', title: 'Renewable energy marketplace', text: 'Solar, wind, hybrid and storage capacity meets industrial demand — with delivered-cost estimates and a staged deal room.', href: '/login?next=/energy', cta: 'Enter the marketplace', photo: 'energy-wind-solar' },
           ].map((w) => (
             <article key={w.tag} className="cz-hx-way">

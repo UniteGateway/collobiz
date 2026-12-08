@@ -64,7 +64,7 @@ export class ProgrammesController {
     const steps = [
       { key: 'verify', title: 'Verify your business', text: 'Unlocks applying, publishing and protected leads.', href: '/onboarding/kyc', done: ctx.orgVerificationStatus === 'verified' },
       { key: 'have_need', title: 'Tell us what you have and need', text: 'Space, team, machines, skills — we match you to work.', href: '/collab', done: await one(sql`select exists(select 1 from collab_assets where org_id = ${o}) or exists(select 1 from collab_needs where org_id = ${o}) as v`) },
-      { key: 'offer', title: 'Post your first business offer', text: 'Partnership, contract, capacity or a sale.', href: '/business-offers/new', done: await one(sql`select exists(select 1 from business_offers b join opportunities p on p.id = b.opportunity_id where p.owner_org_id = ${o}) as v`) },
+      { key: 'offer', title: 'Post your first business deal', text: 'Partnership, contract, capacity or a sale.', href: '/business-offers/new', done: await one(sql`select exists(select 1 from business_offers b join opportunities p on p.id = b.opportunity_id where p.owner_org_id = ${o}) as v`) },
       { key: 'team', title: 'Invite your team', text: 'Colleagues act on deals with their own sign-in.', href: '/company/team', done: Number(team?.n ?? 0) > 1 },
       { key: 'qr', title: 'Publish your Business QR', text: 'One QR for counter, truck or card — shows your Proof record.', href: '/business-qr', done: !!share?.enabled },
     ];

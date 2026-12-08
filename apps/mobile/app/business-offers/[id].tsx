@@ -12,7 +12,7 @@ interface Detail extends OfferView {
 }
 const APP: Record<string, string> = { submitted: 'New', shortlisted: 'Shortlisted', accepted: 'Accepted', rejected: 'Declined' };
 
-/** Business offer (native): details and checks; apply; the publisher shortlists and opens the proposal room. */
+/** Business deal (native): details and checks; apply; the publisher shortlists and opens the proposal room. */
 export default function BusinessOffer() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();

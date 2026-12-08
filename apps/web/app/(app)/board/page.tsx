@@ -18,14 +18,14 @@ interface Board {
   peers: number; note: string;
 }
 
-/** My collaboration board — what this business can do with Unite Group, live. */
+/** My Industry Club — what this business can do with Unite Group, live. */
 export default function BoardPage() {
   const b = useQuery<Board>('/join/board');
   const [editing, setEditing] = useState(false);
   const none = b.error instanceof ApiError && b.error.status === 404;
   const d = b.data;
   return (
-    <Screen page={{ key: 'board', title: 'My Industry Club board', access: 'partner' }} eyebrow="UNITE INDUSTRY CLUB"
+    <Screen page={{ key: 'board', title: 'My Industry Club', access: 'partner' }} eyebrow="UNITE INDUSTRY CLUB"
       description="Everything your business can do with Unite Group — sell under the Unite brand with free power, buy green power, and grow through the network. Each card is live.">
       {none || editing ? (
         <div className="cz-card">
@@ -93,7 +93,7 @@ export default function BoardPage() {
           </section>
 
           <section className="cz-card" aria-labelledby="board-offers">
-            <h2 id="board-offers">Business offers from members</h2>
+            <h2 id="board-offers">Business deals from members</h2>
             {d.offers.length ? (
               <ul className="cz-board-list">
                 {d.offers.map((o) => (
@@ -103,7 +103,7 @@ export default function BoardPage() {
                   </li>
                 ))}
               </ul>
-            ) : <p className="cz-muted">No open offers in your industry right now. <Link href="/business-offers/new">Publish an offer</Link> so others can find you.</p>}
+            ) : <p className="cz-muted">No open offers in your industry right now. <Link href="/business-offers/new">Post a deal</Link> so others can find you.</p>}
           </section>
 
           <p className="cz-muted" style={{ fontSize: 14 }}>{d.note} For deeper matching on what you have and need, use <Link href="/collab">Collab</Link>.</p>

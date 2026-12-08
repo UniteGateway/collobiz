@@ -38,7 +38,7 @@ export default function Collab() {
   return (
     <Screen page={{ key: 'collab-have-need', title: 'What I have and need', access: 'partner' }} eyebrow="COLLAB"
       description="Your space. Your skills. Your resources. Our network. Tell COLLABIZ what you have and what you need — we find businesses, offers and programmes that fit."
-      actions={<><ButtonLink href="/collab/matches" variant="accent">See matches</ButtonLink><ButtonLink href="/business-offers/new" variant="secondary">Publish an offer</ButtonLink></>}>
+      actions={<><ButtonLink href="/collab/matches" variant="accent">See matches</ButtonLink><ButtonLink href="/business-offers/new" variant="secondary">Post a deal</ButtonLink></>}>
       {p.error ? <ApiErrorView error={p.error} onRetry={p.reload} /> : !d ? <LoadingState /> : (
         <div className="cz-stack" style={{ gap: 20 }}>
           {!d.canEdit && <Alert tone="info">Only your business owner or an admin can change what it offers and needs. You can still browse matches.</Alert>}
@@ -46,7 +46,7 @@ export default function Collab() {
 
           <nav className="cz-pathways" aria-label="Ways to start">
             {([['/collab', 'Pathway 1', 'Smart Collab Finder', 'Tell us what you do, why and what you have — see programmes and offers that fit.', false],
-              ['/business-offers', 'Pathway 2', 'Explore business offers', 'Partnerships, franchises, contracts, idle capacity and businesses for sale.', false],
+              ['/business-offers', 'Pathway 2', 'Explore business deals', 'Partnerships, franchises, contracts, idle capacity and businesses for sale.', false],
               ['/launch', 'Pathway 3', 'Start a business with what I have', 'Turn your space, team, machines or skills into a business model — and track it until it earns.', false]] as const).map(([h, k, t, x, here]) => (
               <Link key={k} href={h} className="cz-pathway" aria-current={here ? 'page' : undefined}><span>{k}</span><strong>{t}</strong><small>{x}</small></Link>
             ))}
@@ -109,9 +109,9 @@ export default function Collab() {
             ) : (
               <div className="cz-stack" style={{ gap: 16 }}>
                 <div>
-                  <h3 className="cz-collab-sub">Business offers</h3>
+                  <h3 className="cz-collab-sub">Business deals</h3>
                   {m.data.offers.length ? <div className="cz-product-grid">{m.data.offers.map((x) => <OfferCard key={x.offer.id} o={x.offer} score={x.score} reasons={x.reasons} />)}</div>
-                    : <p className="cz-muted">No open offers fit yet. <Link href="/business-offers/new">Publish an offer</Link> so others can find you.</p>}
+                    : <p className="cz-muted">No open offers fit yet. <Link href="/business-offers/new">Post a deal</Link> so others can find you.</p>}
                 </div>
                 {m.data.programs.length > 0 && (
                   <div>
@@ -164,7 +164,7 @@ function CollabJourney({ assets, needs, matched, items, liveOffers, myOffers }: 
       <p className="cz-muted">From what you have to what you earn</p>
       <ol className="cz-journey-steps">{JOURNEY.map((t, i) => <li key={t} data-state={done[i] ? 'done' : i === current ? 'current' : 'todo'} aria-current={i === current ? 'step' : undefined}><span className="cz-journey-dot" />{t}</li>)}</ol>
       <p className="cz-journey-counts"><span><strong>{waiting}</strong> waiting for your reply</span><span><strong>{talking}</strong> in discussion or agreed</span>
-        {liveOffers != null && <span><strong>{liveOffers}</strong> live business offers</span>}{myOffers != null && <span><strong>{myOffers}</strong> offers you posted</span>}</p>
+        {liveOffers != null && <span><strong>{liveOffers}</strong> live business deals</span>}{myOffers != null && <span><strong>{myOffers}</strong> offers you posted</span>}</p>
     </section>
   );
 }

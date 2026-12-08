@@ -24,7 +24,7 @@ const TILES: { label: string; sub: string; href: string; icon: IconName; tone: s
   { label: 'COMEARN', sub: 'Earn · Offer commissions', href: '/comearn', icon: 'coins', tone: 'green', img: '/brands/comearn-mark.png' },
   { label: 'Energy & Solar', sub: 'PPA · EPC · Captive', href: '/energy', icon: 'sun', tone: 'blue' },
   { label: 'ROOFZ', sub: 'Rooftop business & leasing', href: '/businesses/roofz', icon: 'roof', tone: 'red' },
-  { label: 'Business Offers', sub: 'Buy · Sell · Source', href: '/business-offers', icon: 'briefcase', tone: 'indigo' },
+  { label: 'Business deals', sub: 'Buy · Sell · Source', href: '/business-offers', icon: 'briefcase', tone: 'indigo' },
   { label: 'Trade & Exports', sub: 'Import · Export · Global', href: '/trading', icon: 'globe', tone: 'green' },
   { label: 'XCHANGE', sub: 'Barter · Part-cash', href: '/xchange', icon: 'barter', tone: 'violet' },
   { label: 'Franchise', sub: 'Distribute · Partner · Grow', href: '/franchise', icon: 'building', tone: 'amber' },

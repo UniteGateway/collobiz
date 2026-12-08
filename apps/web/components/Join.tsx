@@ -117,7 +117,7 @@ export function JoinWizard({ initial, onSaved }: { initial?: Partial<JoinDraft>;
           <div className="cz-join-actions">
             <Button variant="ghost" onClick={() => setStep(1)}>Back</Button>
             {loading ? null : hasOrg ? (
-              <Button onClick={save} disabled={busy || !intents.length}>{busy ? 'Saving…' : 'Join and open my club board'}</Button>
+              <Button onClick={save} disabled={busy || !intents.length}>{busy ? 'Saving…' : 'Join and open my Industry Club'}</Button>
             ) : me ? (
               <Link className="cz-btn cz-btn-primary" href="/onboarding/account-type" onClick={keep}>Create my business account</Link>
             ) : (

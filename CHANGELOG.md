@@ -4,6 +4,43 @@ All notable changes to COLLABIZ. Format: [Keep a Changelog](https://keepachangel
 
 ## [Unreleased]
 
+### BIZO and Property sales dashboards
+- BIZO (inside COLLABIZ) is now a branded dashboard: BIZO hero with log-in and sign-up, four figures (customers ready for BIZO, with outreach consent, last sent to BIZO, your industry), quick actions, a picture of how leads move between BIZO and COLLABIZ, and what BIZO does
+- Property sales is now a Real Bricks · ProDeal dashboard: projects open to you, units available, your buyers on hold, commission on sold units; your buyers as a pipeline (on hold, booked, sold); project cards with photos and an availability bar
+- Each project page has a unit map coloured by status (available, your buyers, held by others, booked or sold)
+- Every figure comes from your own COLLABIZ data; nothing is estimated
+
+### Unite Apps: each app has its own page design
+- Every Unite App page is now designed for what the app does, in nine styles: software (dark, product window), energy (warm, sloped photo, feature strip), shopping (bright, phone picture), media (full-screen photo, dark programme), learning (soft, speech bubbles), work (photo with floating card), property (full photo with a card), community (warm, round photo) and finance (navy, at-a-glance panel)
+- Each page uses the app's own logo, brand colours, photo, features and steps; text colour on brand colours is chosen for contrast
+- The product-window and phone pictures are labelled "Illustration": they are built from the app's feature list and show no figures or user data
+- 19 new Pexels photos so each app's photo matches what it does (credits in `apps/web/public/photos/CREDITS.md`)
+- Businesses that are not apps (for example Unite Cement) keep the standard page
+
+### New look: corporate design, simpler menus, phone first
+- New typeface (Inter, OFL licence) and a refreshed design layer: cleaner cards, headings and buttons
+- Site header rebuilt: five menus (Business deals first, then Unite World, Partner & earn, Industry Club, Company) with Board Rooms, Sign in and Get started on the right. Only one menu is marked as the current section
+- Phone and tablet: a full-screen menu with Business deals and Board Rooms as quick cards, the menus as an accordion, and Get started / Sign in buttons at the bottom
+- Home page: a split hero (message and photo) with "Join as a partner" and "Collab with us", followed by four cards: Business deals, Board Rooms, Find work, Sell Unite products
+- Signed-in app: the sidebar now shows labels by default (it can still be folded to icons); on phones a bottom bar gives Home, Deals, Rooms, Messages and More; page banners are shorter on phones
+
+### Screen registry moved to the admin console
+- The internal screen list (every route, access rule and build status) is no longer on the public site: `/registry` now shows "page not found". The Unite team finds it in Admin → Operations → Screen registry (`/screens`)
+
+### Clearer names
+- "Business Offers" is now "Business deals" everywhere (web menu, pages, mobile, admin, notifications), the same name visitors see in the site header. Web addresses are unchanged
+- "Publish an offer" is now "Post a deal"; "My offers" is now "My posted deals"
+- "My Industry Club board" is now "My Industry Club", so "board" means only Board Rooms
+- Sharper one-line menu descriptions for items that overlapped: Business deals, Opportunities, Tenders, Collaborations, Teams & partners, Board Rooms, Industry Club, Unite Club, Invest together
+
+### Board Rooms
+- Anyone with a business account opens a board room for a deal, project, investment or general business talk: open (listed, join with the owner's approval), invite only, or one-on-one
+- Confidential rooms record each member's agreement to confidentiality before they come in
+- Discussion stored encrypted; proposals the other side accepts or declines; "Go live" starts a U meet call for every member
+- After signing: "Open board room" on an executed agreement makes one private room for both businesses
+- Links: site header, home hero, footer, app menu (My deals), the deal dashboard's Board room section
+- Migration 0088; docs: `docs/board-rooms.md`; tests: API `board-rooms.e2e.ts`, browser suite "Board Rooms"
+
 ### Business deals and Collab with us
 - Home page: Business deals section with the live count, counts by deal type, the newest deals and a Connect button; "Collab with us" and "See business deals" buttons in the hero, and "Collab with us" in the closing section
 - Connect: an expression of interest (reference EOI-…) the deal owner accepts or declines; contact details are shared only after acceptance

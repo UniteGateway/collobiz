@@ -57,7 +57,7 @@ introduction-to-payment steps, platform guarantees and "Not sure where to start?
 
 ### Defect found by the comparison and fixed here
 - `/registry` is the internal developer screen list. It had been linked from the new menu as "Business registry";
-  the link has been removed. It is still reachable by URL on both sites and should be hidden in production.
+  the link has been removed. It is still reachable by URL on the live site. On this branch it is now in the admin console (`/screens`, Unite administrators only) and `/registry` returns "page not found" (7 Dec 2026).
 
 ## 29 Nov 2026: signed-in pages
 **Method:** signed in on both sites and opened every link in the menu (133 paths). Read-only: nothing was submitted

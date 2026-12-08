@@ -201,7 +201,7 @@ export class PowerroiController {
     return rep;
   }
 
-  /** The member chooses what to share before a project becomes a business offer or proposal; nothing is shared otherwise. */
+  /** The member chooses what to share before a project becomes a business deal or proposal; nothing is shared otherwise. */
   @Post('powerroi/projects/:id/share')
   @HttpCode(201)
   async share(@Ctx() ctx: RequestContext, @Param('id', ParseUUIDPipe) id: string, @Body(body(ShareBody)) b: z.infer<typeof ShareBody>) {

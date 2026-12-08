@@ -40,10 +40,14 @@ const suites = [
     },
   },
   {
-    name: 'Stage 01 · registry lists 165 screens',
-    run: async ({ page, WEB, expect }) => {
-      await page.goto(WEB + '/registry');
-      await page.locator('table tbody tr').first().waitFor();
+    name: 'Stage 01 · registry lists 165 screens, for the Unite team only (not on the public site)',
+    run: async ({ page, WEB, ADMIN, expect }) => {
+      const pub = await page.goto(WEB + '/registry');
+      expect(pub?.status() === 404, `the public site must not show the registry (got ${pub?.status()})`);
+      expect(!(await page.locator('table tbody tr').count()), 'no screen list on the public site');
+      await adminLogin(page, ADMIN, 'superadmin@collabiz.local');
+      await page.goto(ADMIN + '/screens');
+      await page.locator('[data-screen-registry] table tbody tr').first().waitFor();
       const n = await page.locator('table tbody tr').count();
       expect(n === 165, `expected 165 rows, got ${n}`);
     },
@@ -129,7 +133,7 @@ suites.push({
   },
 });
 
-// POWERROI: BESS blueprint case, instant recalculation, save, report, convert to a draft business offer; hybrid and IEX.
+// POWERROI: BESS blueprint case, instant recalculation, save, report, convert to a draft business deal; hybrid and IEX.
 suites.push({
   name: 'POWERROI · BESS blueprint figures, save, report, convert to business opportunity; hybrid energy flow; IEX prices',
   run: async ({ page, WEB, label, shot }) => {
@@ -3209,7 +3213,7 @@ suites.push({
     await shot('collab-programmes');
     await page.goto(WEB + '/collab/matches');
     await page.getByRole('heading', { name: 'Matches for you' }).waitFor();
-    await page.getByText(/Business offers that fit|Tell us what you have and need first/).first().waitFor();
+    await page.getByText(/Business deals that fit|Tell us what you have and need first/).first().waitFor();
     await page.goto(WEB + '/collab/requests');
     await page.getByRole('button', { name: /^Received \(/ }).waitFor();
   },
@@ -3524,7 +3528,7 @@ suites.push({
     await page.getByRole('link', { name: 'I already have an account' }).click();
     await webLogin(page, WEB, 'ravi@sunrise.example');
     await page.goto(WEB + '/join');
-    await page.getByRole('button', { name: 'Join and open my club board' }).click();
+    await page.getByRole('button', { name: 'Join and open my Industry Club' }).click();
     await page.waitForURL(/\/board/);
     await page.locator('[data-board-card="solar_products"]').waitFor();
     await page.locator('[data-club-strip]').waitFor();
@@ -3608,7 +3612,10 @@ suites.push({
     await shot('wave3-ev-saathi');
     await first.getByRole('button', { name: 'Ask about this vehicle or driver' }).click();
     const form = page.locator('#contact');
-    expect((await form.getByLabel('About (optional)').locator('option:checked').textContent()).trim() === title, 'the request points at the listing the visitor chose');
+    const about = form.getByLabel('About (optional)');
+    let chosen = '';
+    for (let i = 0; i < 25 && chosen !== title; i++) { chosen = ((await about.locator('option:checked').textContent()) ?? '').trim(); if (chosen !== title) await page.waitForTimeout(200); }
+    expect(chosen === title, `the request points at the listing the visitor chose (chose "${title}", form shows "${chosen}")`);
     await form.getByLabel('Your name').fill('Lakshmi Devi');
     await form.getByLabel('Email').fill(`lakshmi.${label}@example.com`);
     await form.getByLabel('How can we help?').fill('I need this vehicle with a driver for two weeks next month.');
@@ -3941,9 +3948,10 @@ suites.push({
     if (label !== 'desktop') return;
     await webLogin(page, WEB, 'asha@voltepc.example');
     const side = page.locator('#cz-sidebar');
-    await side.getByRole('link', { name: 'Opportunities' }).first().waitFor();
-    if (await page.getByRole('button', { name: 'Expand menu' }).isVisible()) await page.getByRole('button', { name: 'Expand menu' }).click(); // the icon rail shows every group
     await side.getByRole('link', { name: 'Unite World' }).waitFor(); // the one door to Unite World
+    if (await page.getByRole('button', { name: 'Expand menu' }).isVisible()) await page.getByRole('button', { name: 'Expand menu' }).click(); // the icon rail shows every group
+    await side.getByRole('button', { name: 'Find work' }).click();
+    await side.getByRole('link', { name: 'Opportunities' }).first().waitFor();
     expect(!(await side.getByRole('link', { name: 'Buy together' }).isVisible()), 'groups start folded');
     expect(!(await side.getByRole('link', { name: 'Invoices & P&L' }).isVisible()), '"Money" starts folded');
     await side.getByRole('button', { name: 'Money' }).click();
@@ -4099,7 +4107,8 @@ suites.push({
     await page.goto(WEB + '/dashboard');
     await page.getByRole('heading', { level: 1, name: /Turn resources into/ }).waitFor();
     if (label === 'desktop') { await shot('home'); return; }
-    await page.getByRole('button', { name: 'Menu' }).click();
+    await page.locator('.cz-bottomnav').getByRole('link', { name: 'Deals' }).waitFor(); // phone bottom bar
+    await page.locator('.cz-bottomnav').getByRole('button', { name: 'More' }).click();
     const drawer = page.locator('#cz-sidebar');
     await drawer.getByRole('link', { name: 'Home' }).waitFor();
     const bg = await drawer.evaluate((el) => getComputedStyle(el).backgroundImage);
@@ -4757,3 +4766,74 @@ suites.push({
   },
 });
 
+
+suites.push({
+  name: 'Board Rooms · a business opens a confidential room from the header link; another asks to join and is let in; they negotiate with a proposal and go live in U meet; the deal dashboard shows its rooms',
+  only: 'desktop',
+  run: async ({ page, WEB, expect, shot }) => {
+    await page.context().clearCookies();
+    await page.goto(WEB + '/');
+    await page.locator('[data-board-rooms-nav]').click();
+    await page.locator('[data-board-rooms-page]').waitFor();
+    await shot('board-rooms-list', { fullPage: true });
+    // Deepak opens a room
+    await webLogin(page, WEB, 'deepak@deccan.example');
+    await page.goto(WEB + '/board-rooms/new');
+    const f = page.locator('[data-form="board-room"]');
+    await f.getByLabel('Room name').fill('Hanamkonda warehouse sharing');
+    await f.getByLabel('What is the room for?').fill('Share a warehouse and delivery routes in Hanamkonda with one or two distributors.');
+    await f.locator('[data-access="open"] input').check();
+    await f.getByLabel(/^Confidential/).check();
+    await shot('board-rooms-new');
+    await f.getByRole('button', { name: 'Create the room' }).click();
+    await page.locator('[data-board-room]').waitFor();
+    const roomPath = new URL(page.url()).pathname;
+    const c = page.locator('[data-form="message"]');
+    await c.getByLabel('Message').fill('Welcome. We have 8,000 sq ft free from January.');
+    await c.getByRole('button', { name: 'Send' }).click();
+    await page.locator('[data-messages] [data-msg="message"]', { hasText: '8,000 sq ft' }).waitFor();
+    await c.getByLabel('Send as a proposal').check();
+    await c.getByLabel(/^Your proposal/).fill('₹18 per sq ft a month, 3-year term, shared loading bay.');
+    await c.getByRole('button', { name: 'Make proposal' }).click();
+    await page.locator('[data-proposal-status="open"]').waitFor();
+    // Ravi finds it in the list and asks to join, agreeing to confidentiality
+    await page.context().clearCookies();
+    await webLogin(page, WEB, 'ravi@sunrise.example');
+    await page.goto(WEB + '/board-rooms');
+    await page.locator('[data-room-card]', { hasText: 'Hanamkonda warehouse sharing' }).getByRole('link').first().click();
+    const j = page.locator('[data-form="join-room"]');
+    await j.getByLabel('Who you are and why you want to join').fill('Sunrise runs 40 delivery vans across Warangal district.');
+    expect(await j.getByRole('button', { name: 'Ask to join' }).isDisabled(), 'confidentiality must be agreed first');
+    await j.getByLabel(/keep what is shared in this room confidential/).check();
+    await j.getByRole('button', { name: 'Ask to join' }).click();
+    await page.locator('[data-join-status="requested"]').waitFor();
+    // Deepak lets Ravi in
+    await page.context().clearCookies();
+    await webLogin(page, WEB, 'deepak@deccan.example');
+    await page.goto(WEB + roomPath);
+    await page.locator('[data-requests] [data-request]').getByRole('button', { name: 'Let in' }).click();
+    await page.locator('[data-members]').getByText('agreed to confidentiality').nth(1).waitFor();
+    // Ravi accepts the proposal and goes live
+    await page.context().clearCookies();
+    await webLogin(page, WEB, 'ravi@sunrise.example');
+    await page.goto(WEB + roomPath);
+    const p = page.locator('[data-proposal-status="open"]');
+    await p.getByRole('button', { name: 'Accept' }).click();
+    await page.locator('[data-proposal-status="accepted"]').waitFor();
+    await page.locator('[data-msg="system"]', { hasText: 'accepted' }).waitFor();
+    await shot('board-room-discussion');
+    await page.locator('[data-go-live]').click();
+    await page.waitForURL(/\/meetings\/[^/]+\/room/);
+    await page.goto(WEB + roomPath);
+    await page.locator('[data-join-live]').waitFor();
+    await page.goto(WEB + '/board-rooms/mine');
+    await page.locator('[data-room-card]', { hasText: 'Hanamkonda warehouse sharing' }).getByText('You are in').waitFor();
+    // The deal dashboard has a Board room section
+    await page.goto(WEB + '/deals');
+    await page.locator('[data-deals-page] [data-deal-card], [data-deals-empty]').first().waitFor();
+    if (await page.locator('[data-deal-card]').count()) {
+      await page.locator('[data-deal-card]').first().getByRole('link').first().click();
+      await page.locator('[data-dr-section="board-room"]').waitFor();
+    }
+  },
+});

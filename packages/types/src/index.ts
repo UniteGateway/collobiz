@@ -31,6 +31,7 @@ export * from './plans';
 export * from './one';
 export * from './collab';
 export * from './deal-room';
+export * from './board-rooms';
 export * from './unite-solar';
 export * from './product-sales';
 export * from './module-documents';

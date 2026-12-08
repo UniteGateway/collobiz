@@ -57,17 +57,18 @@ export interface NavItem { href: string; label: string; screen?: string; icon?: 
 /** A titled section can be collapsed; items with children show an expandable sub-menu. Open/closed state is remembered. */
 export interface NavSection { title?: string; items: NavItem[]; collapsible?: boolean; /** Start folded (opens when one of its pages is open or the user unfolds it). */ collapsed?: boolean }
 export function AppShell({
-  topNav = [], sections, currentPath, userInitials, userMenu, children, brandLabel, logoSrc, product, tools, banner, sidebarFooter, subbar, search, sidebarHeader, railable = false, world,
+  topNav = [], sections, currentPath, userInitials, userMenu, children, brandLabel, logoSrc, product, tools, banner, sidebarFooter, subbar, search, sidebarHeader, railable = false, world, bottomNav = [],
 }: {
   topNav?: NavItem[]; sections: NavSection[]; currentPath: string; userInitials?: string; userMenu?: React.ReactNode;
   children: React.ReactNode; brandLabel?: string; logoSrc?: string; product?: string; tools?: React.ReactNode; banner?: React.ReactNode; sidebarFooter?: React.ReactNode; /** Full-width row under the header (e.g. mega menus). */ subbar?: React.ReactNode;
   /** Search field shown in the header. */ search?: React.ReactNode; /** Top of the sidebar (e.g. a New menu). */ sidebarHeader?: React.ReactNode; /** Desktop sidebar can fold to an icon rail. */ railable?: boolean;
   /** A separate space with its own look (e.g. "unite" for Unite World); styles key off data-world. */ world?: string;
+  /** Phones: a bar of the most-used pages along the bottom of the screen, ending with a More button for everything else. An item is highlighted on its own page and under the paths given as its children. */ bottomNav?: NavItem[];
 }) {
   const [open, setOpen] = useState(false);
-  // Desktop sidebar can fold to a slim icon rail; remembered per browser. Phones always use the drawer.
-  const [railPref, setRail] = useState(true);
-  useEffect(() => { try { setRail(localStorage.getItem('cz-rail') !== '0'); } catch { /* storage unavailable */ } }, []);
+  // Desktop sidebar shows labels; it can fold to a slim icon rail, remembered per browser. Phones always use the drawer.
+  const [railPref, setRail] = useState(false);
+  useEffect(() => { try { setRail(localStorage.getItem('cz-rail') === '1'); } catch { /* storage unavailable */ } }, []);
   const rail = railable && railPref;
   const toggleRail = () => setRail((r) => { try { localStorage.setItem('cz-rail', r ? '0' : '1'); } catch { /* ignore */ } return !r; });
   const all = [...topNav, ...sections.flatMap((s) => s.items.flatMap((n) => [n, ...(n.children ?? [])]))].map((n) => n.href);
@@ -133,8 +134,18 @@ export function AppShell({
           })}
           {sidebarFooter && <div className="cz-sidebar-foot">{sidebarFooter}</div>}
         </aside>
-        <main id="main" className="cz-main" tabIndex={-1}>{children}</main>
+        <main id="main" className="cz-main" tabIndex={-1} data-bottomnav={bottomNav.length ? true : undefined}>{children}</main>
       </div>
+      {bottomNav.length > 0 && (
+        <nav className="cz-bottomnav" aria-label="Quick menu">
+          {bottomNav.map((n) => (
+            <UiLink key={n.href} href={n.href} aria-current={[n.href, ...(n.children ?? []).map((c) => c.href)].some((h) => currentPath === h || currentPath.startsWith(h + '/')) ? 'page' : undefined} onClick={() => setOpen(false)}>
+              {n.icon && <Icon name={n.icon} size={22} />}<span>{n.label}</span>{n.count ? <span className="cz-dot">{n.count > 99 ? '99+' : n.count}</span> : null}
+            </UiLink>
+          ))}
+          <button type="button" aria-controls="cz-sidebar" aria-expanded={open} onClick={() => setOpen(!open)}><Icon name={open ? 'close' : 'menu'} size={22} /><span>{open ? 'Close' : 'More'}</span></button>
+        </nav>
+      )}
     </>
   );
 }

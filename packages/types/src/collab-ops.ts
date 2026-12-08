@@ -58,7 +58,7 @@ export const BUSINESS_MODELS: BusinessModel[] = [
   { code: 'trade_desk', title: 'Trade products wholesale', summary: 'Buy and sell stock using RFQs, pools and barter.', core: ['products', 'capital'], helps: ['warehouse', 'customers'], minInvest: '5_25l', time: ['full_time'],
     offerCategories: ['wholesale', 'import_export'], ventures: ['99offers', 'prizo'], servesNeeds: ['suppliers', 'customers'], earns: 'Trading margin', firstSteps: ['Join or start a demand pool', 'Ask for quotes', 'Agree terms per order', 'Deliver and invoice'] },
   { code: 'opportunity_partner', title: 'Bring an opportunity and find partners', summary: 'Turn a project or contract you hold into a collaboration.', core: ['opportunity', 'contracts'], helps: ['customers'], minInvest: 'none', time: ['part_time', 'full_time'],
-    offerCategories: ['strategic_partnership', 'joint_venture'], ventures: ['xpert'], servesNeeds: ['business_partner', 'project_work'], earns: 'A share of the work or an agreed referral fee', firstSteps: ['Post a business offer', 'Protect the customer as a lead', 'Pick partners from applications', 'Sign the collaboration agreement'] },
+    offerCategories: ['strategic_partnership', 'joint_venture'], ventures: ['xpert'], servesNeeds: ['business_partner', 'project_work'], earns: 'A share of the work or an agreed referral fee', firstSteps: ['Post a business deal', 'Protect the customer as a lead', 'Pick partners from applications', 'Sign the collaboration agreement'] },
   { code: 'ev_fleet', title: 'Run an EV fleet or charging point', summary: 'Use vehicles or a roadside site for EV mobility services.', core: ['vehicles', 'land'], helps: ['capital'], minInvest: '5_25l', time: ['part_time', 'full_time'],
     offerCategories: ['idle_capacity', 'franchise'], ventures: ['ev-saathi', 'elwin'], servesNeeds: ['service_provider'], earns: 'Trip fees or charging revenue', firstSteps: ['Check site and power availability', 'Apply to an EV programme', 'Agree revenue share', 'Start operations'] },
 ];
@@ -187,7 +187,7 @@ export const INTENT_RULES: { href: string; label: string; words: RegExp }[] = [
   { href: '/pools', label: 'Demand pools — buy together in bulk', words: /\b(bulk|together|pool|group buy|combine)\b/i },
   { href: '/capacity', label: 'Capacity — book spare people, seats, vehicles or machines', words: /\b(spare|crew|crews|book|rent|hire|seats? for|machines?|vehicles?|trucks?|capacity)\b/i },
   { href: '/launch', label: 'Launch — start a business with what you have', words: /\b(start|launch|new business|side business|earn from|use my)\b/i },
-  { href: '/business-offers/new', label: 'Post a business offer', words: /\b(post|publish|franchise offer|sell my business|offer)\b/i },
+  { href: '/business-offers/new', label: 'Post a business deal', words: /\b(post|publish|franchise offer|sell my business|offer)\b/i },
   { href: '/micro', label: 'Micro-contracts — small fixed-price jobs', words: /\b(calls?|survey|quotation|design|small job|gig|micro)\b/i },
   { href: '/energy', label: 'Unite Green Park — energy marketplace', words: /\b(mw|solar park|open access|ppa|power purchase|wind|renewable)\b/i },
   { href: '/collab', label: 'Collab — tell us what you have and need', words: /\b(i have|we have|office|warehouse|factory|land|team|showroom|store)\b/i },

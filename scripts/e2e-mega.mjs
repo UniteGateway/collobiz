@@ -107,14 +107,17 @@ try {
   const mp = await m.newPage();
   await mp.goto(WEB + '/');
   check(!(await mp.locator('.cz-mm-trigger').first().isVisible()), 'phone: desktop triggers hidden');
-  await mp.locator('.cz-public-menu > summary').click();
+  await mp.locator('.cz-ph-burger').click();
+  await mp.locator('.cz-ph-drawer').waitFor();
+  check(await mp.locator('.cz-ph-quick [data-deals-nav]').count() === 1, 'phone: menu opens full screen with Business deals first');
   await mp.locator('.cz-mma-group summary', { hasText: 'Unite businesses' }).click();
   const ml = mp.locator('.cz-mma-group[open] a.cz-mm-link');
   check((await ml.count()) >= 10, `phone: accordion lists ${await ml.count()} businesses with thumbnails`);
   await shot(mp, 'phone-menu');
   const over = await mp.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   check(over <= 1, 'phone: no horizontal scroll');
-  await mp.locator('.cz-public-menu > summary').click();
+  await mp.locator('.cz-ph-burger').click();
+  await mp.locator('.cz-ph-drawer').waitFor({ state: 'hidden' });
   await checkFooter(mp, 'phone', false);
 
   // ── After sign-in, desktop ──────────────────────────────────────────────
@@ -130,9 +133,9 @@ try {
   check(await ap.locator('.cz-mm-trigger[data-active]', { hasText: 'Money' }).count() === 1, 'app: the current section is highlighted in the bar');
   // Live-site updates: header tools, slim sidebar, dashboard, Collab start page, sentence case.
   await ap.goto(WEB + '/dashboard'); await ap.locator('.v5-hero').waitFor();
-  check(await ap.locator('.cz-sidebar[data-rail]').count() === 1, 'live: sidebar starts as a slim icon rail');
+  check(await ap.locator('.cz-sidebar[data-rail]').count() === 0, 'live: sidebar starts with labels');
   await ap.locator('.cz-rail-btn').click();
-  check(await ap.locator('.cz-sidebar[data-rail]').count() === 0, 'live: rail button opens the full sidebar');
+  check(await ap.locator('.cz-sidebar[data-rail]').count() === 1, 'live: rail button folds it to a slim icon rail');
   await ap.locator('.cz-rail-btn').click();
   check(/Turn resources into/.test(await ap.locator('.v5-hero h1').innerText()), 'live: dashboard hero');
   check(await ap.locator('.v5-plan').count() === 1 && await ap.locator('.v5-tiles').getByText('Launch').count() === 1, 'live: action plan and Launch tile');

@@ -4,7 +4,7 @@
  *   What I have  → collab assets (store, office, team, factory, land, skills, capital, customers …)
  *   What I need  → collab needs (customers, partners, contracts, suppliers, finance …)
  *   Matching     → deterministic and explainable: every score is a sum of named reasons; nothing is invented.
- *   Business offers are opportunities published by partners (one canonical opportunity record + offer details).
+ *   Business deals are opportunities published by partners (one canonical opportunity record + offer details).
  *   Proposal → counter-proposal → mutual acceptance → agreement in Contracts → project → invoices → earnings.
  *
  * Money is in paise. Investment-type offers are discovery only and are routed to a regulated channel, never transacted.
@@ -33,7 +33,7 @@ export const NEED_LABELS: Record<NeedKind, string> = {
   joint_venture: 'A joint venture', business_buyer: 'A buyer for my business', project_work: 'Project work', extra_income: 'Additional income from what I have', service_provider: 'A service provider or outsourced team',
 };
 
-/** Business Offers categories (Master Upgrade §6). `regulated` categories are discovery only and need a regulated channel. */
+/** Business deals categories (Master Upgrade §6). `regulated` categories are discovery only and need a regulated channel. */
 export const OFFER_CATEGORIES = [
   { code: 'business_for_sale', label: 'Business for sale', regulated: true },
   { code: 'acquisition', label: 'Business acquisition / takeover', regulated: true },

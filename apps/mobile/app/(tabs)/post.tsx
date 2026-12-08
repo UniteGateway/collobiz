@@ -9,7 +9,7 @@ import { send } from '@/collab';
 const inTwoMonths = () => new Date(Date.now() + 60 * 86400000).toISOString().slice(0, 10);
 const COMMON = ['idle_capacity', 'bpo_contract', 'franchise', 'distribution', 'manufacturing', 'marketing_work', 'construction', 'land_property', 'joint_venture', 'wholesale'];
 
-/** Post (native tab): publish a business offer from the phone. Publishing needs KYB; COLLABIZ checks it before it goes live. */
+/** Post (native tab): publish a business deal from the phone. Publishing needs KYB; COLLABIZ checks it before it goes live. */
 export default function PostTab() {
   const router = useRouter();
   const p = useApi<{ verified: boolean; canEdit: boolean }>('/collab/profile');
@@ -23,7 +23,7 @@ export default function PostTab() {
   const can = !!p.data?.canEdit;
   const cats = f.more ? OFFER_CATEGORIES.map((c) => c.code) : COMMON;
   return (
-    <ScreenView id="post" tab eyebrow="BUSINESS OFFERS" title="Post an offer" subtitle="Offer what you have, or say what partner you are seeking. COLLABIZ checks it before it goes live."
+    <ScreenView id="post" tab eyebrow="BUSINESS DEALS" title="Post a deal" subtitle="Offer what you have, or say what partner you are seeking. COLLABIZ checks it before it goes live."
       footer={<Button title="Submit for checks" onPress={() => save.run(true)} loading={save.busy} disabled={!can || !p.data?.verified || !f.title || f.summary.length < 30} testID="submit-offer" />}>
       {!can && <Notice tone="warning">Only your business owner or an admin can publish offers.</Notice>}
       {can && !p.data?.verified && <Notice tone="info" title="Verification needed">You can save a draft now; publishing needs your business verification.</Notice>}

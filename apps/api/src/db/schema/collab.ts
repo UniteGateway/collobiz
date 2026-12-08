@@ -1,5 +1,5 @@
 /**
- * COLLAB — resource-first collaboration (Master Upgrade §5–§7). Business offers extend the canonical `opportunities`
+ * COLLAB — resource-first collaboration (Master Upgrade §5–§7). Business deals extend the canonical `opportunities`
  * record (route `partner_listing`) instead of creating a second opportunity store. Proposals hang off an application;
  * mutual acceptance generates the agreement in Contracts. Money in paise.
  */

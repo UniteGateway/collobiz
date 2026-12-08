@@ -5,7 +5,7 @@
  *    admin of the business changes it; every change is audited.
  *  - The board shows one card per chosen collaboration with live counts from the module behind it. Counts only include
  *    records the member could already open in that module (others' open listings, never drafts, never private data).
- *  - Unite businesses and business offers are matched by rules — industry and chosen collaborations — and every match
+ *  - Unite businesses and business deals are matched by rules — industry and chosen collaborations — and every match
  *    carries the reasons it was shown. Nothing is labelled AI unless a model ranked it.
  */
 import { Body, Controller, ForbiddenException, Get, Module, NotFoundException, Put } from '@nestjs/common';
@@ -81,12 +81,12 @@ export class JoinController {
     const vs = await this.db.select().from(uniteVentures).where(or(isNull(uniteVentures.regulatedReason), isNotNull(uniteVentures.clearedAt))).limit(200);
     const ventures = vs.map((v) => ({ v, reasons: ventureReasons(v, p) })).filter((x) => x.reasons).sort((a, b) => b.reasons!.length - a.reasons!.length || a.v.num - b.v.num).slice(0, 12)
       .map((x) => ({ slug: x.v.slug, name: x.v.name, tagline: x.v.tagline, open: x.v.open, reasons: x.reasons }));
-    // Business offers from other members in the same industry, or in the industries behind the chosen collaborations.
+    // Business deals from other members in the same industry, or in the industries behind the chosen collaborations.
     const sectors = [...new Set([p.sector, ...p.intents.flatMap((c) => [...(joinIntent(c)?.sectors ?? [])])])];
     const rows = await this.db.select({ b: businessOffers, o: opportunities, owner: organizations.displayName }).from(businessOffers)
       .innerJoin(opportunities, eq(opportunities.id, businessOffers.opportunityId)).innerJoin(organizations, eq(organizations.id, opportunities.ownerOrgId))
       .where(and(inArray(businessOffers.status, OFFER_OPEN), ne(opportunities.ownerOrgId, orgId), inArray(opportunities.sector, sectors), sql`${businessOffers.expiresOn} >= current_date`,
-        // Offers in a Unite first-look window stay hidden until released, as on the Business Offers page.
+        // Offers in a Unite first-look window stay hidden until released, as on the Business deals page.
         or(isNull(businessOffers.uniteReviewUntil), isNotNull(businessOffers.uniteReleasedAt), lt(businessOffers.uniteReviewUntil, new Date()), eq(businessOffers.uniteReviewOrgId, orgId))))
       .orderBy(desc(businessOffers.createdAt)).limit(10);
     const offers = rows.map((r) => ({

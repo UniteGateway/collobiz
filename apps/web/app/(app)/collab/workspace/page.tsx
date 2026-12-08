@@ -8,14 +8,14 @@ import { useQuery } from '@/lib/hooks';
 interface Item { applicationId: string; offerId: string; code: string; title: string; category: string; side: 'publisher' | 'applicant'; counterparty: string; role: 'provider' | 'client' | null; stage: string; waitingOnYou: boolean; agreement: { id: string; code: string; status: string } | null; project: { id: string; code: string } | null; money: Money }
 interface Res { items: Item[]; totals: Money & { toReceive: number; toPay: number }; note?: string }
 
-/** My collaborations: every application you made or received on a business offer, from first contact to earnings. */
+/** My collaborations: every application you made or received on a business deal, from first contact to earnings. */
 export default function CollabWorkspace() {
   const r = useQuery<Res>('/collab/workspace');
   const d = r.data;
   return (
     <Screen page={{ key: 'collab-workspace', title: 'My collaborations', access: 'partner' }} eyebrow="COLLAB">
       {r.error ? <ApiErrorView error={r.error} onRetry={r.reload} /> : !d ? <LoadingState /> : !d.items.length ? (
-        <Card><EmptyState icon="teams" title="No collaborations yet" action={<ButtonLink href="/collab">Find collaborations</ButtonLink>}>Apply to a business offer, or publish one — every conversation, agreement and payment then appears here.</EmptyState></Card>
+        <Card><EmptyState icon="teams" title="No collaborations yet" action={<ButtonLink href="/collab">Find collaborations</ButtonLink>}>Apply to a business deal, or publish one — every conversation, agreement and payment then appears here.</EmptyState></Card>
       ) : (
         <div className="cz-stack" style={{ gap: 16 }}>
           <div className="cz-grid cz-grid-4">

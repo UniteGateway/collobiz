@@ -12,7 +12,7 @@ export default function JoinPage() {
   return (
     <div className="cz-page" data-screen="join">
       <PageHero layout="split" tone="sunrise" image="industry-worker" second="growth-green-energy" eyebrow="Unite Industry Club" title="Join the Unite Industry Club — any industry."
-        lead="Sell your products under the Unite Powertek brand with free power, buy green power for your factory, and grow through the Unite network. Tell us what you do and what you want — you get your own club board." />
+        lead="Sell your products under the Unite Powertek brand with free power, buy green power for your factory, and grow through the Unite network. Tell us what you do and what you want — you get your own Industry Club page." />
       <div className="cz-container">
         <section>
           <PhotoCards items={[

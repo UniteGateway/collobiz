@@ -8,7 +8,7 @@ import { send } from '@/components/Collab';
 import { useMutation, useQuery } from '@/lib/hooks';
 
 const inAMonth = () => new Date(Date.now() + 60 * 86400000).toISOString().slice(0, 10);
-/** Publish a business offer. Drafts can be saved by any business; publishing needs KYB and goes to COLLABIZ for checks. */
+/** Publish a business deal. Drafts can be saved by any business; publishing needs KYB and goes to COLLABIZ for checks. */
 export default function PublishOffer() {
   const router = useRouter();
   const p = useQuery<{ assets: { id: string; kind: AssetKind; title: string }[]; verified: boolean; canEdit: boolean }>('/collab/profile');
@@ -32,7 +32,7 @@ export default function PublishOffer() {
   const e = save.fieldErrors;
   const regulated = isRegulatedCategory(f.category);
   return (
-    <Screen page={{ key: 'business-offers-new', title: 'Publish a business offer', access: 'partner' }} eyebrow="BUSINESS OFFERS"
+    <Screen page={{ key: 'business-offers-new', title: 'Publish a business deal', access: 'partner' }} eyebrow="BUSINESS DEALS"
       description="Offer what you have, or say what kind of partner you are seeking. COLLABIZ checks every offer before it goes live.">
       {!p.data ? <LoadingState /> : (
         <form className="cz-stack" style={{ gap: 16, maxWidth: 860 }} onSubmit={(ev) => { ev.preventDefault(); save.run(true); }} noValidate>

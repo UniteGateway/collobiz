@@ -46,7 +46,7 @@ export default function OfferDetail() {
   const until = (iso?: string) => (iso ? new Date(iso).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '');
   const canInvite = !!d && d.isOwner && ['active', 'negotiating'].includes(d.status) && !d.uniteFirst?.open;
   return (
-    <Screen page={{ key: 'business-offer', title: d?.title ?? 'Business offer', access: 'partner' }} eyebrow={d ? `${d.code} · ${d.categoryLabel}` : 'BUSINESS OFFERS'}
+    <Screen page={{ key: 'business-offer', title: d?.title ?? 'Business deal', access: 'partner' }} eyebrow={d ? `${d.code} · ${d.categoryLabel}` : 'BUSINESS DEALS'}
       actions={d ? <><StatusBadge status={d.status} tone={STATUS_TONE[d.status]} label={d.statusLabel} /><ButtonLink href={`/deals/${d.id}`} variant="secondary" size="sm">Deal dashboard</ButtonLink>{d.isOwner && <ButtonLink href={`/deals/${d.id}/edit`} size="sm">Edit dashboard</ButtonLink>}</> : undefined}>
       {r.error ? <ApiErrorView error={r.error} onRetry={r.reload} /> : !d ? <LoadingState /> : (
         <div className="cz-collab-detail">
@@ -184,7 +184,7 @@ export default function OfferDetail() {
                 )}
               </Card>
             )}
-            <Link href="/business-offers" className="cz-muted" style={{ fontSize: 13 }}>← All business offers</Link>
+            <Link href="/business-offers" className="cz-muted" style={{ fontSize: 13 }}>← All business deals</Link>
           </aside>
         </div>
       )}

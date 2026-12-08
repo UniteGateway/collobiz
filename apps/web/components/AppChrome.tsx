@@ -107,7 +107,7 @@ export function AccountMenu({ me, logout, switchOrg }: { me: Me; logout: () => v
 
 /** The one place to create something. Each name is the same as the button on the page it opens. */
 const NEW: [string, string, string, IconName][] = [
-  ['/business-offers/new', 'Publish an offer', 'Partnership, contract, capacity, sale', 'briefcase'],
+  ['/business-offers/new', 'Post a deal', 'Partnership, contract, capacity, sale', 'briefcase'],
   ['/collab', 'Say what you have or need', 'Get matched with businesses', 'teams'],
   ['/leads/new', 'Register a lead', 'Protect a customer introduction', 'leads'],
   ['/energy/register?side=plant', 'Register energy', 'Plant capacity or power demand', 'sun'],

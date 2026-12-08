@@ -208,7 +208,7 @@ function ConvertDialog({ projectId, onClose }: { projectId: string; onClose: () 
   return (
     <div className="pr-dialog" role="dialog" aria-modal="true" aria-label="Convert to Business Opportunity">
       <Card title="Convert to Business Opportunity">
-        <p>Choose what to share. Nothing is published now: a draft business offer opens for you to review, and COLLABIZ checks every offer before it goes live.</p>
+        <p>Choose what to share. Nothing is published now: a draft business deal opens for you to review, and COLLABIZ checks every offer before it goes live.</p>
         <div className="pr-checks">{all.map(([k, l]) => <Checkbox key={k} label={l} checked={fields.includes(k)} onChange={(e) => setFields(e.target.checked ? [...fields, k] : fields.filter((x) => x !== k))} />)}</div>
         {go.error && <Alert tone="danger">{go.error}</Alert>}
         <div className="cz-row" style={{ gap: 8 }}><Button onClick={() => void go.run()} loading={go.pending} disabled={!fields.length}>Share these and open the draft</Button><Button variant="ghost" onClick={onClose}>Cancel</Button></div>
