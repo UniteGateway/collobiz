@@ -49,18 +49,18 @@ export function bannerPhoto(path: string, moduleKey?: string): string {
 
 /** Royalty-free photo (Pexels, see public/photos/CREDITS.md) chosen for what each Unite business does. */
 export const VENTURE_PHOTO: Record<string, string> = {
-  roofz: 'property-modern-house', ugrow: 'growth-seedling', zuppo: 'trade-warehouse-team', socpost: 'team-laptop',
-  sunite: 'energy-control-room', wakin: 'team-desk', prizo: 'finance-mobile', 'nano-bazar': 'trade-warehouse',
-  'goodtime-live': 'team-handshake', leaddna: 'tech-data', 'ai-teacher': 'person-laptop', sungate: 'energy-panel-roof',
-  'digital-seed': 'team-startup', 'green-wallet': 'energy-wind-solar', vidplay: 'office-loft', xpert: 'team-meeting',
-  '99offers': 'trade-forklift', sunx: 'energy-rooftop-install', ibrain: 'tech-data', withme: 'team-handshake',
-  'ev-saathi': 'energy-ev-carport', 'u-meet': 'team-boardroom', 'real-bricks': 'property-tower', 'hnw-club': 'global-skyline',
-  freeticket: 'global-city', 'payslip-app': 'finance-report', sunglow: 'energy-solar-sky', '99films': 'office-loft',
-  weekend: 'office-open', solcart: 'property-solar-home', 'solar-village-mission': 'energy-wind-sunset', elwin: 'energy-ev-carport',
+  roofz: 'property-modern-house', ugrow: 'growth-seedling', zuppo: 'trade-grocery-delivery', socpost: 'tech-social-phone',
+  sunite: 'energy-control-room', wakin: 'work-interview', prizo: 'trade-phone-shopping', 'nano-bazar': 'trade-local-market',
+  'goodtime-live': 'people-seniors-talking', leaddna: 'tech-data', 'ai-teacher': 'edu-child-tablet', sungate: 'energy-panel-roof',
+  'digital-seed': 'team-startup', 'green-wallet': 'energy-wind-solar', vidplay: 'media-creator', xpert: 'team-meeting',
+  '99offers': 'trade-shopping-bags', sunx: 'energy-rooftop-install', ibrain: 'tech-data', withme: 'people-friends-cafe',
+  'ev-saathi': 'mobility-driver', 'u-meet': 'tech-video-call', 'real-bricks': 'property-tower', 'hnw-club': 'global-skyline',
+  freeticket: 'event-concert', 'payslip-app': 'finance-report', sunglow: 'energy-solar-sky', '99films': 'media-film-set',
+  weekend: 'media-newspaper', solcart: 'property-solar-home', 'solar-village-mission': 'energy-wind-sunset', elwin: 'energy-ev-carport',
   unitif: 'build-excavator', prodeal: 'deal-signing', 'unite-powertek': 'industry-engineer', 'power-partner': 'energy-installer',
   powerbank: 'finance-charts', 'unite-digital-bank': 'finance-mobile', bestpe: 'finance-analysis', 'universal-trade-coin': 'trade-port',
-  'moveon-video': 'team-startup', 'unite-learning': 'team-meeting', partimer: 'industry-worker', startsmart: 'team-startup',
-  'help-today': 'growth-green-energy', 'unite-biofix': 'build-site-team', 'unite-aqua': 'trade-ship', bizo: 'finance-charts',
+  'moveon-video': 'media-cinema', 'unite-learning': 'team-meeting', partimer: 'work-barista', startsmart: 'edu-young-founders',
+  'help-today': 'people-volunteers', 'unite-biofix': 'build-site-team', 'unite-aqua': 'trade-ship', bizo: 'finance-charts',
 };
 const SECTOR_PHOTO: Record<string, string> = { solar: 'energy-wind-sunset', real_estate: 'property-tower', financial_services: 'finance-analysis', technology: 'tech-data', local_commerce: 'trade-warehouse', media: 'office-loft', education: 'team-meeting', employment: 'team-desk', ev: 'energy-ev-carport', infrastructure: 'build-excavator', power_equipment: 'industry-engineer', social_impact: 'team-handshake', agri_food: 'growth-seedling', consulting: 'team-boardroom' };
 export function venturePhoto(slug: string, sector?: string): string {

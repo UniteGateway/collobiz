@@ -10,6 +10,7 @@ import { SOLAR_LEAD_SOURCES, channelProduct, isUniteApp, productSubdomain } from
 import { useEffect, useState } from 'react';
 import { PhotoCards } from '@/components/PageHero';
 import { venturePhoto } from '@/lib/photos';
+import { AppFeatures, AppHero, AppSteps, appFamily, inkOn } from '@/components/AppSite';
 import { isNotFound, useQuery } from '@/lib/hooks';
 
 const url0 = (m: Record<string, string>) => Object.values(m)[0];
@@ -39,8 +40,20 @@ export default function ProductPage() {
   const pill = stagePill(p.stage);
   const summary = p.summary.replace(/\s*www\.[^\s]+$/, '');
   const accent = b?.accent ?? ['#0B3D91', '#1F9D55'];
+  const family = appFamily(p.slug);
+  const heroCtas = <><a href="#contact" className="cz-btn cz-btn-primary">{p.stage === 'live' || p.stage === 'pilot' ? 'Talk to the team' : 'Notify me at launch'}</a>
+            {b?.app && <a className="cz-btn cz-btn-accent" href={b.app.signup} target="_blank" rel="noopener noreferrer" data-app-link="signup">Start free on {p.name} <Icon name="external" size={14} /></a>}
+            {b?.app && <a className="cz-btn cz-btn-ghost" href={b.app.login} target="_blank" rel="noopener noreferrer" data-app-link="login">Log in to {p.name}</a>}
+            {b?.website && <a className="cz-btn cz-btn-secondary" href={b.website} target="_blank" rel="noopener noreferrer">Visit {b.website.replace(/^https?:\/\//, '')} <Icon name="external" size={14} /></a>}</>;
+  const heroFacts = <dl className="cz-gp-facts">
+            <div><dt>Status</dt><dd><span className={`cz-gp-pill cz-gp-pill-${pill.tone}`}>{pill.label}</span></dd></div>
+            <div><dt>Category</dt><dd>{p.category}</dd></div>
+            {p.company && <div><dt>Operated by</dt><dd>{p.company}</dd></div>}
+            {process.env.NEXT_PUBLIC_PRODUCTS_DOMAIN && <div><dt>Web address</dt><dd>{p.brand?.subdomain ?? productSubdomain(p.slug)}.{process.env.NEXT_PUBLIC_PRODUCTS_DOMAIN}</dd></div>}
+          </dl>;
+  const heroNote = <>{p.microsite && !b?.app && isUniteApp(p.slug) && <p className="cz-muted cz-gp-microsite" data-testid="microsite-note"><Icon name="info" size={14} /> The {p.name} app is coming soon. This page tells you what it will do; leave your details below and the team will contact you.</p>}</>;
   return (
-    <div className="cz-gp cz-gp-product" style={{ ['--a1' as string]: accent[0], ['--a2' as string]: accent[1] }} data-screen="product">
+    <div className={`cz-gp cz-gp-product${family ? ' ax' : ''}`} style={{ ['--a1' as string]: accent[0], ['--a2' as string]: accent[1], ['--a1-ink' as string]: inkOn(accent[0]), ['--a2-ink' as string]: inkOn(accent[1]) }} data-screen="product" data-family={family ?? undefined}>
       <nav className="cz-gp-subnav" aria-label={`${p.name} page`}>
         <div className="cz-gp-subnav-in">
           <Link href="/businesses" className="cz-gp-subnav-brand"><VentureMark name={p.name} sector={p.sector} slug={p.slug} size={30} /><span>{p.name}</span></Link>
@@ -49,34 +62,31 @@ export default function ProductPage() {
         </div>
       </nav>
 
+      {family ? (
+        <AppHero family={family} slug={p.slug} name={p.name} tagline={p.tagline} summary={summary} category={p.category}
+          image={p.brand?.heroImage ?? venturePhoto(p.slug, p.sector)} imageAlt="" artwork={b?.artwork} logo={b?.logo}
+          mark={<VentureMark name={p.name} sector={p.sector} size={40} />} crumb={<><Link href="/businesses">Unite products</Link> <span aria-hidden>›</span> {groupName(p.sector)}</>}
+          ctas={heroCtas} facts={heroFacts} note={heroNote} features={b?.features ?? []} />
+      ) : (
       <section id="overview" className="cz-gp-phero">
         <div className="cz-gp-phero-text">
           <p className="cz-gp-crumb"><Link href="/businesses">Unite products</Link> <span aria-hidden>›</span> {groupName(p.sector)}</p>
           <h1>{p.name}</h1>
           <p className="cz-gp-phero-tag">{p.tagline}</p>
           <p className="cz-gp-lede">{summary}</p>
-          <div className="cz-row" style={{ gap: 10, flexWrap: 'wrap' }}>
-            <a href="#contact" className="cz-btn cz-btn-primary">{p.stage === 'live' || p.stage === 'pilot' ? 'Talk to the team' : 'Notify me at launch'}</a>
-            {b?.app && <a className="cz-btn cz-btn-accent" href={b.app.signup} target="_blank" rel="noopener noreferrer" data-app-link="signup">Start free on {p.name} <Icon name="external" size={14} /></a>}
-            {b?.app && <a className="cz-btn cz-btn-ghost" href={b.app.login} target="_blank" rel="noopener noreferrer" data-app-link="login">Log in to {p.name}</a>}
-            {b?.website && <a className="cz-btn cz-btn-secondary" href={b.website} target="_blank" rel="noopener noreferrer">Visit {b.website.replace(/^https?:\/\//, '')} <Icon name="external" size={14} /></a>}
-          </div>
-          <dl className="cz-gp-facts">
-            <div><dt>Status</dt><dd><span className={`cz-gp-pill cz-gp-pill-${pill.tone}`}>{pill.label}</span></dd></div>
-            <div><dt>Category</dt><dd>{p.category}</dd></div>
-            {p.company && <div><dt>Operated by</dt><dd>{p.company}</dd></div>}
-            {process.env.NEXT_PUBLIC_PRODUCTS_DOMAIN && <div><dt>Web address</dt><dd>{p.brand?.subdomain ?? productSubdomain(p.slug)}.{process.env.NEXT_PUBLIC_PRODUCTS_DOMAIN}</dd></div>}
-          </dl>
-          {p.microsite && !b?.app && isUniteApp(p.slug) && <p className="cz-muted cz-gp-microsite" data-testid="microsite-note"><Icon name="info" size={14} /> The {p.name} app is coming soon. This page tells you what it will do; leave your details below and the team will contact you.</p>}
+          <div className="cz-row" style={{ gap: 10, flexWrap: 'wrap' }}>{heroCtas}</div>
+          {heroFacts}
+          {heroNote}
         </div>
         <div className="cz-gp-phero-media">
           <img src={b?.artwork ?? p.brand?.heroImage ?? venturePhoto(p.slug, p.sector)} alt={b?.artwork ? `${p.name} artwork` : p.brand?.heroImage ? `${p.name} product` : ''} className={p.brand?.heroImage ? 'cz-gp-phero-product' : undefined} />
           {!b?.artwork && <span className="cz-gp-phero-logo">{b?.logo ? <img src={b.logo} alt={`${p.name} logo`} /> : <VentureMark name={p.name} sector={p.sector} size={64} />}</span>}
         </div>
       </section>
+      )}
 
       <div className="cz-gp-body">
-        {b?.features?.length ? (
+        {family ? <AppFeatures family={family} name={p.name} features={b?.features ?? []} /> : b?.features?.length ? (
           <section id="features" className="cz-gp-section" aria-labelledby="f-h">
             <h2 id="f-h">{b.features.every((x) => x.planned) ? `Planned for ${p.name}` : `What you can do with ${p.name}`}</h2>
             {b.features.some((x) => x.planned) && <p className="cz-muted" style={{ marginTop: -6 }}>Features marked “Planned” are on the roadmap and not available yet.</p>}
@@ -110,7 +120,7 @@ export default function ProductPage() {
           </section>
         )}
 
-        {b?.workflow?.length ? (
+        {family ? <AppSteps family={family} steps={b?.workflow ?? []} /> : b?.workflow?.length ? (
           <section className="cz-gp-section" aria-labelledby="w-h">
             <h2 id="w-h">How it works</h2>
             <ol className="cz-gp-steps">{b.workflow.map((x, i) => <li key={x.title}><span>{i + 1}</span><strong>{x.title}</strong><p>{x.text}</p></li>)}</ol>
