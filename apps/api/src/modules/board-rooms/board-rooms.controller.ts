@@ -27,7 +27,6 @@ import { Idempotent } from '../../common/idempotency';
 import { decryptField, encryptField, randomDigits, randomToken } from '../../common/crypto';
 
 type Room = typeof boardRooms.$inferSelect;
-type Member = typeof boardRoomMembers.$inferSelect;
 const LIVE_MINUTES = 60;
 const OPEN_SEATS = ['active', 'invited'];
 
