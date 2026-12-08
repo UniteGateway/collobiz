@@ -16,7 +16,7 @@ export default function MyClub() {
   const [sent, setSent] = useState(false);
   return (
     <Screen page={{ key: 'my-club', title: 'Unite Club', access: 'partner' }} header={false}>
-      <div className="cz-umeet-hero" style={{ background: 'linear-gradient(135deg, #032A4A, #0F6CBD)' }} data-screen="my-club">
+      <div className="cz-umeet-hero" data-screen="my-club">
         <div>
           <p className="cz-ph-eyebrow" style={{ color: '#8FD3FF' }}>Unite Club</p>
           <h1>Your business club.</h1>
