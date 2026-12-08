@@ -23,6 +23,12 @@ export default function PropertyProject() {
       {q.error ? <ApiErrorView error={q.error} onRetry={q.reload} /> : !p ? <Skeleton height={300} /> : (
         <div className="cz-stack" style={{ gap: 14 }}>
           <p style={{ margin: 0 }}>{p.description}</p>
+          <section className="adash-unitmap" aria-labelledby="umap-h">
+            <h2 id="umap-h">Unit map</h2>
+            <p className="cz-muted">{p.units.filter((u) => u.status === 'available').length} of {p.units.length} units available{p.units.some((u) => u.mine) ? ` · ${p.units.filter((u) => u.mine).length} held or booked for your buyers` : ''}.</p>
+            <ul>{p.units.map((u) => <li key={u.id} data-status={u.mine ? 'mine' : u.status} title={`${u.unitNo} · ${UNIT_TYPE_LABELS[u.unitType]} · ${u.mine ? 'Yours' : UNIT_STATUS_LABELS[u.status]}`}>{u.unitNo}</li>)}</ul>
+            <p className="adash-legend"><span data-status="available">Available</span><span data-status="mine">Your buyers</span><span data-status="held">Held by others</span><span data-status="sold">Booked or sold</span></p>
+          </section>
           {release.error && <Alert tone="danger">{release.error}</Alert>}
           <div className="cz-table-wrap"><table className="cz-table cz-table-stack"><caption className="cz-sr-only">Units</caption>
             <thead><tr><th scope="col">Unit</th><th scope="col">Type</th><th scope="col" style={{ textAlign: 'right' }}>Area (sq ft)</th><th scope="col" style={{ textAlign: 'right' }}>Price</th><th scope="col" style={{ textAlign: 'right' }}>Your commission</th><th scope="col">Status</th><th scope="col"><span className="cz-sr-only">Action</span></th></tr></thead>

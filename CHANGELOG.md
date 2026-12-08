@@ -4,6 +4,12 @@ All notable changes to COLLABIZ. Format: [Keep a Changelog](https://keepachangel
 
 ## [Unreleased]
 
+### BIZO and Property sales dashboards
+- BIZO (inside COLLABIZ) is now a branded dashboard: BIZO hero with log-in and sign-up, four figures (customers ready for BIZO, with outreach consent, last sent to BIZO, your industry), quick actions, a picture of how leads move between BIZO and COLLABIZ, and what BIZO does
+- Property sales is now a Real Bricks · ProDeal dashboard: projects open to you, units available, your buyers on hold, commission on sold units; your buyers as a pipeline (on hold, booked, sold); project cards with photos and an availability bar
+- Each project page has a unit map coloured by status (available, your buyers, held by others, booked or sold)
+- Every figure comes from your own COLLABIZ data; nothing is estimated
+
 ### Unite Apps: each app has its own page design
 - Every Unite App page is now designed for what the app does, in nine styles: software (dark, product window), energy (warm, sloped photo, feature strip), shopping (bright, phone picture), media (full-screen photo, dark programme), learning (soft, speech bubbles), work (photo with floating card), property (full photo with a card), community (warm, round photo) and finance (navy, at-a-glance panel)
 - Each page uses the app's own logo, brand colours, photo, features and steps; text colour on brand colours is chosen for contrast
